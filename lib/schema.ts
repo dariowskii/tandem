@@ -101,3 +101,64 @@ export function parseAnalysis(raw: unknown, allowedIds: ReadonlySet<string>): Su
   }
   return out;
 }
+
+/** Varianti per l'allenamento a swipe: 3 risposte con stili diversi per ogni post. */
+export const VariantsSchema = z.object({
+  posts: z.array(
+    z.object({
+      postId: z.string(),
+      variants: z.array(z.object({ text: z.string(), style: z.enum(STYLES).nullable().catch(null) })),
+    }),
+  ),
+});
+
+export const VARIANTS_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['posts'],
+  properties: {
+    posts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['postId', 'variants'],
+        properties: {
+          postId: { type: 'string' },
+          variants: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['text', 'style'],
+              properties: {
+                text: { type: 'string' },
+                style: { anyOf: [{ type: 'string', enum: [...STYLES] }, { type: 'null' }] },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+export function parseVariants(raw: unknown, allowedIds: ReadonlySet<string>): Map<string, { text: string; style: ReplyStyle | null }[]> {
+  const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const out = new Map<string, { text: string; style: ReplyStyle | null }[]>();
+  for (const p of VariantsSchema.parse(data).posts) {
+    if (!allowedIds.has(p.postId)) continue;
+    const seen = new Set<string>();
+    const list = p.variants
+      .map((v) => ({ text: v.text.trim(), style: v.style }))
+      .filter((v) => {
+        const key = v.text.toLowerCase().replace(/\s+/g, ' ');
+        if (v.text.length <= 2 || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 3);
+    if (list.length) out.set(p.postId, list);
+  }
+  return out;
+}

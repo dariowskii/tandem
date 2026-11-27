@@ -1,7 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { ANALYSIS_JSON_SCHEMA, parseAnalysis } from '../schema';
-import { buildSystemPrompt, buildUserPrompt } from './prompt';
-import { ConfigError, RetryableError, type ProviderFactory } from './types';
+import { analyzeViaJson } from './analyze';
+import { ConfigError, RetryableError, type AiProvider, type ProviderFactory } from './types';
 
 export const createAnthropicProvider: ProviderFactory = (config) => {
   const client = new Anthropic({
@@ -12,41 +11,32 @@ export const createAnthropicProvider: ProviderFactory = (config) => {
   });
   const model = config.model || 'claude-opus-5-5';
 
-  return {
-    async analyze(posts, profile, signal) {
-      const { text, idToUrn } = buildUserPrompt(posts, profile);
+  const provider: AiProvider = {
+    analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
+
+    async generateJson(req, signal) {
       try {
         const response = await client.beta.messages.create(
           {
             model,
-            max_tokens: 16000,
+            max_tokens: req.maxTokens ?? 16000,
             betas: ['server-side-fallback-2026-07-01'],
             fallbacks: 'default',
-            system: [
-              { type: 'text', text: buildSystemPrompt(profile), cache_control: { type: 'ephemeral' } },
-            ],
-            messages: [{ role: 'user', content: text }],
-            output_config: {
-              effort: 'low',
-              format: { type: 'json_schema', schema: ANALYSIS_JSON_SCHEMA as unknown as Record<string, unknown> },
-            },
+            // Prompt di sistema stabile: in cache tra un batch e l'altro.
+            system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
+            messages: [{ role: 'user', content: req.user }],
+            output_config: { effort: 'low', format: { type: 'json_schema', schema: req.schema } },
           },
           { signal },
         );
         if (response.stop_reason === 'refusal') {
-          throw new Error(`Il modello ha rifiutato il batch (${response.stop_details?.category ?? 'n/d'})`);
+          throw new Error(`Il modello ha rifiutato la richiesta (${response.stop_details?.category ?? 'n/d'})`);
         }
         if (response.stop_reason === 'max_tokens') {
           throw new Error('Risposta troncata (max_tokens): riduci la dimensione del batch');
         }
-        const json = response.content
-          .map((b) => (b.type === 'text' ? b.text : ''))
-          .join('');
-        const suggestions = parseAnalysis(json, new Set(idToUrn.keys())).map((s) => ({
-          ...s,
-          postId: idToUrn.get(s.postId)!,
-        }));
-        return { suggestions, model: response.model };
+        const json = response.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
+        return { data: json, model: response.model };
       } catch (err) {
         throw mapError(err);
       }
@@ -60,6 +50,7 @@ export const createAnthropicProvider: ProviderFactory = (config) => {
       }
     },
   };
+  return provider;
 };
 
 function mapError(err: unknown): unknown {

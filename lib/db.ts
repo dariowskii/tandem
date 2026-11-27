@@ -23,6 +23,8 @@ export interface PostRecord {
   model?: string;
   error?: string;
   analyzedAt?: number;
+  /** Varianti generate per l'allenamento (stili diversi dalla bozza principale). */
+  variants?: { text: string; style: string | null }[];
 }
 
 /** Vettore di embedding quantizzato int8 per un'interazione (RAG opzionale). */

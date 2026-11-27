@@ -4,6 +4,7 @@ import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
 import { migrateLegacyAnswers, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
+import { generateVariants, rateReply } from '@/lib/memory/training';
 
 const FLUSH_ALARM = 'interactor-flush';
 
@@ -33,6 +34,13 @@ export default defineBackground(() => {
       void badgeStatuses(msg.urns).then(sendResponse, () => sendResponse([]));
       return true;
     }
+    if (msg.type === 'train:variants') {
+      void generateVariants(msg.limit ?? 10).then(
+        (count) => sendResponse({ ok: true, count }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
     switch (msg.type) {
       case 'posts:captured':
         void onPostsCaptured(msg.posts);
@@ -57,6 +65,9 @@ export default defineBackground(() => {
         break;
       case 'interaction:reaction':
         void onReaction(msg.urn, msg.reaction);
+        break;
+      case 'train:rate':
+        void rateReply(msg);
         break;
       case 'interaction:unreact':
         void getActiveProfile().then((p) => removeReaction(msg.urn, p.id));

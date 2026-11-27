@@ -1,34 +1,25 @@
 import { ApiError, GoogleGenAI } from '@google/genai';
-import { ANALYSIS_JSON_SCHEMA, parseAnalysis } from '../schema';
-import { buildSystemPrompt, buildUserPrompt } from './prompt';
-import { ConfigError, RetryableError, type ProviderFactory } from './types';
+import { analyzeViaJson } from './analyze';
+import { ConfigError, RetryableError, type AiProvider, type ProviderFactory } from './types';
 
 export const createGeminiProvider: ProviderFactory = (config) => {
   const ai = new GoogleGenAI({ apiKey: config.apiKey });
   const model = config.model;
 
-  return {
-    async analyze(posts, profile, signal) {
+  const provider: AiProvider = {
+    analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
+
+    async generateJson(req, signal) {
       if (!model) throw new ConfigError('Nessun modello configurato');
-      const { text, idToUrn } = buildUserPrompt(posts, profile);
       try {
         const res = await ai.models.generateContent({
           model,
-          contents: text,
-          config: {
-            systemInstruction: buildSystemPrompt(profile),
-            responseMimeType: 'application/json',
-            responseJsonSchema: ANALYSIS_JSON_SCHEMA,
-            abortSignal: signal,
-          },
+          contents: req.user,
+          config: { systemInstruction: req.system, responseMimeType: 'application/json', responseJsonSchema: req.schema, abortSignal: signal },
         });
         const content = res.text;
         if (!content) throw new Error('Risposta vuota da Gemini');
-        const suggestions = parseAnalysis(content, new Set(idToUrn.keys())).map((s) => ({
-          ...s,
-          postId: idToUrn.get(s.postId)!,
-        }));
-        return { suggestions, model };
+        return { data: content, model };
       } catch (err) {
         throw mapError(err);
       }
@@ -43,6 +34,7 @@ export const createGeminiProvider: ProviderFactory = (config) => {
       }
     },
   };
+  return provider;
 };
 
 function mapError(err: unknown): unknown {

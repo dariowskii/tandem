@@ -18,7 +18,10 @@ export type BackgroundMessage =
   | { type: 'answer:save'; urn: string; text: string }
   /** Reazione lasciata (o cambiata) su LinkedIn su un post tracciato. */
   | { type: 'interaction:reaction'; urn: string; reaction: import('./schema').Reaction }
-  | { type: 'interaction:unreact'; urn: string };
+  | { type: 'interaction:unreact'; urn: string }
+  /** Allenamento: genera varianti (risponde con { ok, count } o { ok: false, error }). */
+  | { type: 'train:variants'; limit?: number }
+  | { type: 'train:rate'; urn: string; text: string; style?: string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5 };
 
 /** Stato di un post per i badge in pagina (niente dati sensibili, solo ciò che serve a disegnare). */
 export interface PostBadgeStatus {

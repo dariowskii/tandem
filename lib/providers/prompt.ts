@@ -4,7 +4,7 @@ import type { Interaction } from '../memory/types';
 import type { Profile } from '../profiles';
 
 /** Profilo con, opzionalmente, gli esempi della memoria personale per ogni post (urn → esempi). */
-export type PromptProfile = Profile & { memory?: Map<string, Interaction[]> };
+export type PromptProfile = Profile & { memory?: Map<string, Interaction[]>; styleRules?: string[] };
 
 const ORIGIN_NOTE: Record<string, string> = {
   curated: 'saved by the user as a good example',
@@ -56,7 +56,7 @@ const LANGUAGE_RULE: Record<string, string> = {
  * Prompt di sistema: stabile per tutta la sessione (profilo incluso), così il
  * prefisso resta in cache tra un batch e l'altro.
  */
-export function buildSystemPrompt(profile: Profile): string {
+export function buildSystemPrompt(profile: Profile & { styleRules?: string[] }): string {
   const examples = profile.examples.filter(Boolean);
   return `You help a LinkedIn user decide how to engage with posts from their feed.
 
@@ -85,7 +85,7 @@ ${LANGUAGE_RULE[profile.language] ?? LANGUAGE_RULE.it}
 ${relationsSection(profile)}
 ${examples.length ? `\nExamples of comments the user has written (match this style):\n${examples.map((e) => `- ${e}`).join('\n')}` : ''}
 
-Some posts include <past_replies>: replies the user gave to similar posts in the past, most relevant first. Learn the user's voice, length and angle from them and adapt to the new post; never copy them.
+${profile.styleRules?.length ? `## What the user likes (learned from their feedback)\n${profile.styleRules.map((r) => `- ${r}`).join('\n')}\n\n` : ''}Some posts include <past_replies>: replies the user gave to similar posts in the past, most relevant first. Learn the user's voice, length and angle from them and adapt to the new post; never copy them.
 
 Some posts are reposts: someone shares another author's post, optionally with their own comment. The suggestion applies to the repost (engaging there reaches the sharer's network). Consider both the sharer and the original author: a repost by a colleague of a lead's post is a great opportunity; a repost of a competitor's post should not be amplified.
 
@@ -130,4 +130,13 @@ export function buildUserPrompt(posts: RawPost[], profile?: PromptProfile): { te
 /** Impedisce a un post di chiudere il proprio tag e iniettarne altri. */
 function escapeTags(text: string): string {
   return text.replace(/<\/?post\b/gi, (m) => m.replace('<', '‹'));
+}
+
+/** Richiesta di varianti per l'allenamento: 3 risposte con stili diversi per post. */
+export function buildVariantsPrompt(posts: RawPost[], profile: PromptProfile): { text: string; idToUrn: Map<string, string> } {
+  const { text, idToUrn } = buildUserPrompt(posts, profile);
+  return {
+    text: `${text}\n\nFor each post, write 3 alternative replies (comment, or repost text if a comment does not fit) in clearly different styles, e.g. a specific question, an expert insight, a short warm support or a light anecdote. Each variant 1-3 sentences, specific to the post, in the drafts language. Return them as "variants" with their "style", using the post id as postId.`,
+    idToUrn,
+  };
 }

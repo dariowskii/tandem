@@ -1,6 +1,7 @@
 import { storage } from 'wxt/utils/storage';
 import { retrieveExamples } from './memory';
 import { listInteractions } from './memory/store';
+import { styleRulesFor } from './memory/training';
 import { getPost, listPosts, updatePosts } from './db';
 import { ConfigError, createProvider, RetryableError } from './providers';
 import { getActiveProfile, getProviderConfig, settingsItem, statusItem, type RuntimeStatus } from './settings';
@@ -168,7 +169,8 @@ async function processOne(now: () => number): Promise<boolean> {
     // Le risposte usate o salvate dall'utente diventano esempi di stile per il modello.
     // Esempi per post dalla memoria personale (le risposte passate più simili, pesate per origine).
     const examples = await retrieveExamples(posts, base, await listInteractions(base.id), { k: settings.examplesPerPost ?? 3 });
-    const profile = { ...base, memory: examples };
+    // Regole di stile apprese dall'allenamento (nel prompt di sistema).
+    const profile = { ...base, memory: examples, styleRules: await styleRulesFor(base.id) };
     const providerId = settings.activeProvider;
     const provider = createProvider(providerId, await getProviderConfig(providerId));
     const t0 = now();
