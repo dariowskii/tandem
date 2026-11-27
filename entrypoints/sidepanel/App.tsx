@@ -1,4 +1,4 @@
-import { AlertTriangle, Crosshair, Download, GalleryVerticalEnd, History, Inbox, Lightbulb, Settings, UserRound } from 'lucide-react';
+import { AlertTriangle, Crosshair, Download, GalleryVerticalEnd, History, Inbox, Lightbulb, MessageSquare, Repeat2, Settings, ThumbsUp, UserRound } from 'lucide-react';
 import logoUrl from '@/assets/logo.svg';
 import { useEffect, useMemo, useState } from 'react';
 import { listPosts, type PostRecord } from '@/lib/db';
@@ -40,11 +40,12 @@ const TABS: { id: Tab; label: string; icon: typeof Inbox }[] = [
   { id: 'train', label: 'Allena', icon: GalleryVerticalEnd },
   { id: 'history', label: 'Storico', icon: History },
 ];
-const ACTION_FILTERS: { id: ActionFilter; label: string }[] = [
+// Icona + numero: quattro segmenti stanno anche in 320px.
+const ACTION_FILTERS: { id: ActionFilter; label: string; icon?: typeof Inbox }[] = [
   { id: 'all', label: 'Tutte' },
-  { id: 'comment', label: 'Commenti' },
-  { id: 'repost', label: 'Condivisioni' },
-  { id: 'react', label: 'Reazioni' },
+  { id: 'comment', label: 'Commenti', icon: MessageSquare },
+  { id: 'repost', label: 'Condivisioni', icon: Repeat2 },
+  { id: 'react', label: 'Reazioni', icon: ThumbsUp },
 ];
 const HISTORY_FILTERS: { id: HistoryFilter; label: string }[] = [
   { id: 'all', label: 'Tutti' },
@@ -380,13 +381,15 @@ export default function App() {
                         role="tab"
                         aria-selected={active}
                         disabled={!n && !active}
+                        aria-label={`${f.label}: ${n}`}
+                        title={f.label}
                         onClick={() => setActionFilter(f.id)}
                         className={cx(
                           'flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-full px-1.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-40',
                           active ? 'bg-green-600 text-white' : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800',
                         )}
                       >
-                        <span className="truncate">{f.label}</span>
+                        {f.icon ? <f.icon size={13} aria-hidden /> : <span className="truncate">{f.label}</span>}
                         <span className={cx('tabular-nums', active ? 'opacity-90' : 'opacity-60')}>{n}</span>
                       </button>
                     );

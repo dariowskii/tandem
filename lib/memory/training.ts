@@ -54,7 +54,7 @@ export { ratingKey };
  * Valutazione dall'allenamento a swipe: registra l'interazione (esempio
  * positivo pesato per stelle, o negativo) e aggiorna il modello di preferenze.
  */
-export async function rateReply(params: { urn: string; text: string; style?: ReplyStyle | string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5 }): Promise<Interaction | null> {
+export async function rateReply(params: { urn: string; text: string; style?: ReplyStyle | string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; variant?: boolean }): Promise<Interaction | null> {
   const rec = await getPost(params.urn);
   if (!rec) return null;
   const profile = await getActiveProfile();
@@ -77,6 +77,7 @@ export async function rateReply(params: { urn: string; text: string; style?: Rep
     rating: { liked: params.liked, stars: params.liked ? params.stars : undefined },
     style: params.style ?? undefined,
     action,
+    variant: params.variant || undefined,
   };
   await putInteraction(interaction);
   const features = styleFeatures(params.text, { style: params.style, relation: context.relation, action });

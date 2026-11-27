@@ -104,7 +104,8 @@ export function profileStats(list: Interaction[], now = Date.now()): ProfileStat
   const questionRate = texts.length ? texts.filter((i) => i.text!.includes('?')).length / texts.length : null;
 
   // Accettazione: bozze AI usate intatte o valutate con il sì, sul totale delle bozze giudicate.
-  const judged = list.filter((i) => i.type === 'rating' || ((i.type === 'comment' || i.type === 'repost') && (i.origin === 'ai_used' || i.origin === 'ai_edited')));
+  // Le varianti hanno uno stile volutamente diverso: non dicono quanto è precisa la proposta.
+  const judged = list.filter((i) => (i.type === 'rating' && !i.variant) || ((i.type === 'comment' || i.type === 'repost') && (i.origin === 'ai_used' || i.origin === 'ai_edited')));
   const accepted = (i: Interaction) => (i.type === 'rating' ? !!i.rating?.liked : i.origin === 'ai_used');
   const acceptance = judged.length ? judged.filter(accepted).length / judged.length : null;
 

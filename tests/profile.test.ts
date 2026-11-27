@@ -123,3 +123,13 @@ describe('ritratto nel prompt di sistema', async () => {
     expect(p).toContain('Never:\n- Hashtag');
   });
 });
+
+describe('varianti fuori dalla precisione', () => {
+  it('le valutazioni delle varianti non contano nell’accettazione', () => {
+    const list = [
+      make({ type: 'rating', text: 'a', rating: { liked: true } }),
+      make({ type: 'rating', text: 'b', rating: { liked: false }, variant: true }),
+    ];
+    expect(profileStats(list, now).acceptance).toBe(1);
+  });
+});

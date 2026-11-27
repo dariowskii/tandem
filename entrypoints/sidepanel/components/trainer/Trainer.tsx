@@ -72,7 +72,7 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
     setSession((s) => [...s, { key: top.key, at: Date.now() }]);
     setSkipped((s) => s.filter((k) => k !== top.key));
     setPhase('idle');
-    void sendToBackground({ type: 'train:rate', urn: top.urn, text: top.text, style: top.style, liked, stars });
+    void sendToBackground({ type: 'train:rate', urn: top.urn, text: top.text, style: top.style, liked, stars, variant: !top.primary });
   };
 
   const skip = () => {

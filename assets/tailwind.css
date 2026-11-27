@@ -68,19 +68,21 @@
   color-scheme: light dark;
 }
 
-/* Superfici del browser nella palette: focus da tastiera e selezione del testo. */
-:focus-visible {
-  outline: 2px solid var(--color-sky-600);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-::selection {
-  background: var(--color-sky-100);
-  color: var(--color-sky-800);
-}
-@media (prefers-color-scheme: dark) {
-  :focus-visible { outline-color: var(--color-sky-300); }
-  ::selection { background: var(--color-sky-800); color: #fff; }
+/* Superfici del browser nella palette: focus da tastiera e selezione del testo.
+   In @layer base, così le utility (outline-none, ring…) restano libere di sovrascriverle. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-sky-600);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-sky-100);
+    color: var(--color-sky-800);
+  }
+  @media (prefers-color-scheme: dark) {
+    :focus-visible { outline-color: var(--color-sky-300); }
+    ::selection { background: var(--color-sky-800); color: #fff; }
+  }
 }
 
 @keyframes progress {

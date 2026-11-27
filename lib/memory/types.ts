@@ -41,6 +41,8 @@ export interface Interaction {
   editRatio?: number;
   /** Bozza AI di partenza, se c'era. */
   aiDraft?: string | null;
+  /** Valutazione di una variante (stile volutamente diverso), non della proposta principale. */
+  variant?: boolean;
   /** Valutazione nell'allenamento a swipe. */
   rating?: { liked: boolean; stars?: 1 | 2 | 3 | 4 | 5 };
   /** Stile dichiarato dal modello per la risposta (question, insight, praise…). */

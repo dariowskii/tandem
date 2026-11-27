@@ -1,5 +1,5 @@
 import { MessageSquare, Repeat2 } from 'lucide-react';
-import { useImperativeHandle, useRef, useState, type PointerEvent as ReactPointerEvent, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type PointerEvent as ReactPointerEvent, type Ref } from 'react';
 import type { TrainingItem } from '@/lib/memory/trainer-queue';
 import { cx } from '@/lib/ui';
 import { Avatar, Meta } from '../PostCard';
@@ -53,6 +53,11 @@ export function SwipeCard({
   const [exit, setExit] = useState<0 | 1 | -1>(0);
   const start = useRef<{ x: number; y: number; t: number; id: number } | null>(null);
   const top = depth === 0;
+  // Una sola decisione per carta: tasti o click ripetuti durante l'attesa non contano.
+  const decided = useRef(false);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
   const setPhase = (p: typeof phase) => {
     setPhaseState(p);
@@ -62,27 +67,30 @@ export function SwipeCard({
   const leave = (dir: 1 | -1, liked: boolean, value?: StarValue) => {
     setPhase('leaving');
     setExit(dir);
-    window.setTimeout(() => onDone(liked, value), reducedMotion() ? 120 : LEAVE_MS);
+    later(() => onDone(liked, value), reducedMotion() ? 120 : LEAVE_MS);
   };
 
   const like = () => {
-    if (phase !== 'idle') return;
+    if (phase !== 'idle' || decided.current) return;
     setDx(0);
     setPhase('stars');
   };
   const dislike = () => {
-    if (phase === 'leaving') return;
+    if (decided.current) return;
+    decided.current = true;
     leave(-1, false);
   };
   const rate = (n: StarValue) => {
-    if (phase === 'leaving') return;
+    if (decided.current) return;
+    decided.current = true;
     setStars(n);
     setPhase('stars');
     // Il tempo di vedere lo scatto delle stelle, poi la carta vola via.
-    window.setTimeout(() => leave(1, true, n), reducedMotion() ? 150 : 520 + n * 40);
+    later(() => leave(1, true, n), reducedMotion() ? 150 : 520 + n * 40);
   };
   const skipStars = () => {
-    if (phase !== 'stars') return;
+    if (phase !== 'stars' || decided.current) return;
+    decided.current = true;
     leave(1, true);
   };
 
