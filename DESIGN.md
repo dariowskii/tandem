@@ -28,6 +28,11 @@ colors:
   reaction-insightful: "#c37d16"
   reaction-funny: "#1a707e"
 typography:
+  metric:
+    fontFamily: "-apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
+    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: 1.2
   title:
     fontFamily: "-apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
     fontSize: "16px"
@@ -118,7 +123,7 @@ Il logo resta indigo con la scintilla ambra, perché il prodotto non deve sembra
   - titoli di card 14–16px semibold;
   - corpo 13px;
   - etichette e meta 11px, con grigio secondario o muted.
-- **Numeri delle metriche**: 18–24px semibold, con `tabular-nums`.
+- **Numeri delle metriche**: 20px semibold, con `tabular-nums`.
 
 ## Layout
 

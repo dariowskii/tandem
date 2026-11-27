@@ -106,7 +106,14 @@
   to { opacity: 1; transform: none; }
 }
 
+/* Profilo: il poligono del radar si apre dal centro. */
+@keyframes ix-radar {
+  from { opacity: 0; transform: scale(.4); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  @keyframes ix-radar { from { opacity: 0; } to { opacity: 1; } }
   @keyframes ix-star { from, to { transform: none; } }
   @keyframes ix-rise { from { opacity: 0; } to { opacity: 1; } }
 }

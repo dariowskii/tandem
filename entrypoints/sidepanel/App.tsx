@@ -1,4 +1,4 @@
-import { AlertTriangle, Crosshair, Download, GalleryVerticalEnd, History, Inbox, Lightbulb, Settings } from 'lucide-react';
+import { AlertTriangle, Crosshair, Download, GalleryVerticalEnd, History, Inbox, Lightbulb, Settings, UserRound } from 'lucide-react';
 import logoUrl from '@/assets/logo.svg';
 import { useEffect, useMemo, useState } from 'react';
 import { listPosts, type PostRecord } from '@/lib/db';
@@ -27,12 +27,14 @@ import { countRelations, filterByRelation, RelationFilterBar, RelationsContext, 
 import { normalizeProfile } from '@/lib/profiles';
 import { StatusStrip, type PipelineState } from './components/StatusStrip';
 import { Trainer } from './components/trainer/Trainer';
+import { ProfileView } from './components/profile/ProfileView';
 
-type Tab = 'collected' | 'proposals' | 'train' | 'history';
+type Tab = 'me' | 'collected' | 'proposals' | 'train' | 'history';
 type ActionFilter = 'all' | 'comment' | 'repost' | 'react';
 type HistoryFilter = 'all' | 'collected' | 'analyzed' | 'pending' | 'filtered' | 'error';
 
 const TABS: { id: Tab; label: string; icon: typeof Inbox }[] = [
+  { id: 'me', label: 'Tu', icon: UserRound },
   { id: 'collected', label: 'Raccolti', icon: Inbox },
   { id: 'proposals', label: 'Proposte', icon: Lightbulb },
   { id: 'train', label: 'Allena', icon: GalleryVerticalEnd },
@@ -120,8 +122,8 @@ export default function App() {
   }, [records, minRelevance, showBelow, historyFilter, relations, relationFilter, actionFilter]);
 
   if (!settings || !profiles || !status || !secrets) return null;
-  // Vista iniziale: i raccolti se ce ne sono, altrimenti i commenti.
-  const activeView: Tab = view ?? (lists.collected.length && settings.analysisMode !== 'auto' ? 'collected' : 'proposals');
+  // Vista iniziale: ciò che aspetta l'utente (raccolti o proposte), altrimenti il suo profilo.
+  const activeView: Tab = view ?? (lists.collected.length && settings.analysisMode !== 'auto' ? 'collected' : lists.actionCounts.all ? 'proposals' : 'me');
 
   const provider = settings.activeProvider;
   const providerReady =
@@ -288,7 +290,7 @@ export default function App() {
         </div>
 
         {(!showSetup || records.length > 0) && (<>
-        <nav className="sticky top-0 z-10 grid grid-cols-4 border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" role="tablist">
+        <nav className="sticky top-0 z-10 grid grid-cols-5 border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" role="tablist">
           {TABS.map(({ id, label, icon: Icon }) => {
             const count = id === 'collected' ? lists.collected.length : id === 'proposals' ? proposals : 0;
             const active = activeView === id;
@@ -333,6 +335,8 @@ export default function App() {
                 </p>
               </div>
             )
+          ) : activeView === 'me' ? (
+            profile ? <ProfileView profileId={profile.id} autoSynthesis={settings.analysisMode === 'auto'} onTrain={() => setView('train')} /> : null
           ) : activeView === 'train' ? (
             profile ? <Trainer records={records} profileId={profile.id} /> : null
           ) : activeView === 'history' ? (

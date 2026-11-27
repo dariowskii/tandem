@@ -1,9 +1,10 @@
-import { insertNewPosts, updatePosts, clearAll } from '@/lib/db';
+import { insertNewPosts, updatePosts, clearAll, clearMemory } from '@/lib/db';
 import { secretsItem, settingsItem, statusItem, DEFAULT_SETTINGS, profilesItem, selectorHealthItem } from '@/lib/settings';
 import type { RawPost } from '@/lib/types';
 import { normalizeProfile } from '@/lib/profiles';
 import type { Suggestion } from '@/lib/schema';
-import { getPost } from '@/lib/db';
+import { getPost, putSnapshot } from '@/lib/db';
+import type { Interaction } from '@/lib/memory/types';
 import { contextOf, putInteraction } from '@/lib/memory/store';
 import { preferenceItem } from '@/lib/memory/preference';
 
@@ -35,6 +36,7 @@ const POSTS: [Partial<RawPost>, SeedSuggestion | null][] = [
 export async function seed(scenario: string) {
   localStorage.clear();
   await clearAll();
+  await clearMemory();
   const base = { ...DEFAULT_SETTINGS };
   await settingsItem.setValue(base);
   if (scenario === 'setup') {
@@ -103,6 +105,53 @@ export async function seed(scenario: string) {
   if (scenario === 'broken') await selectorHealthItem.setValue({ state: 'broken', candidates: 6, extracted: 0, checkedAt: now });
 
   if (scenario === 'allena') await seedTraining(now);
+  if (scenario === 'tu') await seedProfile(now, true);
+  if (scenario === 'tu-locale') await seedProfile(now, false);
+}
+
+/** Otto settimane di interazioni finte (reazioni, commenti, valutazioni) e, a richiesta, una sintesi AI. */
+async function seedProfile(now: number, withSynthesis: boolean) {
+  const profile = normalizeProfile((await profilesItem.getValue())[0]!);
+  const day = 86_400_000;
+  const topics = [['.NET', 'Architetture'], ['AI', 'Agenti'], ['Flutter'], ['AI', 'Governance'], ['Leadership', 'Team'], ['Fintech']];
+  const relations = ['lead', 'colleague', 'other', 'other', 'lead', 'competitor', 'watch'] as const;
+  const reactions = ['like', 'like', 'like', 'insightful', 'insightful', 'celebrate', 'celebrate', 'support', 'funny', 'love'] as const;
+  const comments = [
+    'Come avete gestito la migrazione dei dati storici? È sempre lì che si nascondono le sorprese.',
+    'Ottimo spunto. Noi abbiamo visto lo stesso con gli agenti: senza valutazioni automatiche non si va in produzione.',
+    'Concordo sul punto 2, ma aggiungerei l’osservabilità fin dal primo sprint.',
+    'Bel traguardo! Quali metriche guardate per capire se il team è davvero più sereno?',
+    'Su Flutter abbiamo avuto risultati simili, ma i dispositivi entry-level restano il vero banco di prova.',
+    'Interessante: la governance come acceleratore e non come freno è un cambio di prospettiva che serve.',
+  ];
+  const list: Interaction[] = [];
+  for (let i = 0; i < 64; i++) {
+    const at = now - Math.floor((i * 56 * day) / 64) - (i % 3) * 3_600_000;
+    const recent = i < 24;
+    const t = recent && i % 4 === 0 ? topics[1]! : topics[i % topics.length]!;
+    const context = { author: `Autore ${i}`, relation: relations[i % relations.length]!, topics: t, sentiment: [0.7, 0.4, 0.2, -0.3, 0.8][i % 5], excerpt: 'Post di esempio' };
+    const base = { id: `seed-${i}`, urn: `urn:li:activity:${9000 + i}`, profileId: profile.id, at, updatedAt: at, usedCount: 0, context };
+    if (i % 3 !== 0) list.push({ ...base, type: 'reaction', reaction: reactions[i % reactions.length]! });
+    else if (i % 6 === 0) list.push({ ...base, type: 'comment', text: comments[(i / 6) % comments.length]!, origin: i < 30 ? 'ai_used' : i % 12 === 0 ? 'ai_used' : 'ai_edited', style: i % 12 === 0 ? 'question' : 'insight', action: 'comment' });
+    else list.push({ ...base, type: 'rating', text: comments[i % comments.length]!, origin: 'ai_used', rating: { liked: i < 30 || i % 9 === 0, stars: 4 }, style: 'question', action: 'comment' });
+  }
+  for (const i of list) await putInteraction(i);
+  await preferenceItem.setValue({
+    [profile.id]: { bias: 0.1, weights: { question: 0.9, style_praise: -0.7, 'lead:question': 0.5 }, samples: 18, likes: 11, updatedAt: now },
+  });
+  if (withSynthesis)
+    await putSnapshot({
+      profileId: profile.id,
+      at: now - 2 * day,
+      basedOn: list.length - 6,
+      data: {
+        headline: 'Il tecnico curioso che fa domande concrete',
+        summary: 'Ti fermi sui post di architettura, AI e Flutter, soprattutto quando li scrivono lead e colleghi. Rispondi con una domanda precisa o un dettaglio tecnico vissuto, mai con complimenti di rito.',
+        toneAxes: { technical: 0.82, curious: 0.74, ironic: 0.18, empathetic: 0.45, concise: 0.62 },
+        rules: ['Parti da un dettaglio concreto del post', 'Porta un’esperienza diretta del tuo team'],
+        avoid: ['Complimenti generici', 'Hashtag ed emoji'],
+      },
+    });
 }
 
 /** Varianti, qualche valutazione dei giorni scorsi (per la serie) e un modello con regole. */

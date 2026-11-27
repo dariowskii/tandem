@@ -2,7 +2,7 @@ import { storage } from 'wxt/utils/storage';
 import { retrieveExamples } from './memory';
 import { listInteractions } from './memory/store';
 import { styleRulesFor } from './memory/training';
-import { getPost, listPosts, updatePosts } from './db';
+import { getPost, getSnapshot, listPosts, updatePosts } from './db';
 import { ConfigError, createProvider, RetryableError } from './providers';
 import { getActiveProfile, getProviderConfig, settingsItem, statusItem, type RuntimeStatus } from './settings';
 import type { RawPost } from './types';
@@ -170,7 +170,9 @@ async function processOne(now: () => number): Promise<boolean> {
     // Esempi per post dalla memoria personale (le risposte passate più simili, pesate per origine).
     const examples = await retrieveExamples(posts, base, await listInteractions(base.id), { k: settings.examplesPerPost ?? 3 });
     // Regole di stile apprese dall'allenamento (nel prompt di sistema).
-    const profile = { ...base, memory: examples, styleRules: await styleRulesFor(base.id) };
+    const snapshot = await getSnapshot(base.id);
+    const portrait = snapshot ? { summary: snapshot.data.summary, rules: snapshot.data.rules, avoid: snapshot.data.avoid } : undefined;
+    const profile = { ...base, memory: examples, styleRules: await styleRulesFor(base.id), portrait };
     const providerId = settings.activeProvider;
     const provider = createProvider(providerId, await getProviderConfig(providerId));
     const t0 = now();

@@ -1,7 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { RawPost } from './types';
 import type { Interaction } from './memory/types';
-import type { Suggestion } from './schema';
+import type { ProfileSynthesis, Suggestion } from './schema';
 import { dbVersionItem } from './settings';
 
 /**
@@ -41,7 +41,7 @@ export interface ProfileSnapshot {
   profileId: string;
   at: number;
   basedOn: number;
-  data: unknown;
+  data: ProfileSynthesis;
 }
 
 interface InteractorDB extends DBSchema {
@@ -122,6 +122,15 @@ export async function updatePosts(
     if (rec) await tx.store.put({ ...rec, ...patch(rec) });
   }
   await tx.done;
+  await bump();
+}
+
+export async function getSnapshot(profileId: string): Promise<ProfileSnapshot | undefined> {
+  return (await db()).get('profileSnapshots', profileId);
+}
+
+export async function putSnapshot(snapshot: ProfileSnapshot): Promise<void> {
+  await (await db()).put('profileSnapshots', snapshot);
   await bump();
 }
 

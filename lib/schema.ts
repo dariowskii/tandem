@@ -162,3 +162,45 @@ export function parseVariants(raw: unknown, allowedIds: ReadonlySet<string>): Ma
   }
   return out;
 }
+
+/** Sintesi AI del profilo dell'utente (tab "Tu"). */
+const axis = z.number().catch(0.5).transform((n) => Math.max(0, Math.min(1, n)));
+export const ProfileSynthesisSchema = z.object({
+  headline: z.string(),
+  summary: z.string(),
+  toneAxes: z.object({ technical: axis, curious: axis, ironic: axis, empathetic: axis, concise: axis }),
+  rules: z.array(z.string()).catch([]),
+  avoid: z.array(z.string()).catch([]),
+});
+export type ProfileSynthesis = z.infer<typeof ProfileSynthesisSchema>;
+
+export const PROFILE_SYNTHESIS_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['headline', 'summary', 'toneAxes', 'rules', 'avoid'],
+  properties: {
+    headline: { type: 'string' },
+    summary: { type: 'string' },
+    toneAxes: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['technical', 'curious', 'ironic', 'empathetic', 'concise'],
+      properties: {
+        technical: { type: 'number' },
+        curious: { type: 'number' },
+        ironic: { type: 'number' },
+        empathetic: { type: 'number' },
+        concise: { type: 'number' },
+      },
+    },
+    rules: { type: 'array', items: { type: 'string' } },
+    avoid: { type: 'array', items: { type: 'string' } },
+  },
+} as const;
+
+export function parseProfileSynthesis(raw: unknown): ProfileSynthesis {
+  const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const s = ProfileSynthesisSchema.parse(data);
+  const clean = (list: string[]) => [...new Set(list.map((r) => r.trim()).filter(Boolean))].slice(0, 5);
+  return { ...s, headline: s.headline.trim(), summary: s.summary.trim(), rules: clean(s.rules), avoid: clean(s.avoid) };
+}

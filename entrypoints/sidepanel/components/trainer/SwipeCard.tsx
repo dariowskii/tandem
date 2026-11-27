@@ -92,7 +92,11 @@ export function SwipeCard({
     if (!top || phase !== 'idle' || e.button !== 0) return;
     if ((e.target as HTMLElement).closest('button, a, textarea')) return;
     start.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* puntatore già rilasciato: si continua senza cattura */
+    }
     setDragging(true);
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {

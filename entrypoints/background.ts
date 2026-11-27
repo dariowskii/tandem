@@ -5,6 +5,7 @@ import { backoffItem, enqueue, flush, isPaused, reconcile, resetBackoff, retryAl
 import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
 import { migrateLegacyAnswers, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 import { generateVariants, rateReply } from '@/lib/memory/training';
+import { synthesizeProfile } from '@/lib/memory/synthesis';
 
 const FLUSH_ALARM = 'interactor-flush';
 
@@ -37,6 +38,13 @@ export default defineBackground(() => {
     if (msg.type === 'train:variants') {
       void generateVariants(msg.limit ?? 10).then(
         (count) => sendResponse({ ok: true, count }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
+    if (msg.type === 'profile:synthesize') {
+      void synthesizeProfile({ force: msg.force }).then(
+        (snapshot) => sendResponse({ ok: true, updated: !!snapshot }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
       return true;

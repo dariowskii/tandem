@@ -1,4 +1,4 @@
-import { getPost, listPosts, updatePosts } from '../db';
+import { getPost, getSnapshot, listPosts, updatePosts } from '../db';
 import { createProvider } from '../providers';
 import { buildSystemPrompt, buildVariantsPrompt } from '../providers/prompt';
 import { logEvent } from '../queue';
@@ -27,7 +27,9 @@ export async function generateVariants(limit = 10): Promise<number> {
   const profile = await getActiveProfile();
   const settings = await settingsItem.getValue();
   const provider = createProvider(settings.activeProvider, await getProviderConfig(settings.activeProvider));
-  const withRules = { ...profile, styleRules: await styleRulesFor(profile.id) };
+  const snapshot = await getSnapshot(profile.id);
+  const portrait = snapshot ? { summary: snapshot.data.summary, rules: snapshot.data.rules, avoid: snapshot.data.avoid } : undefined;
+  const withRules = { ...profile, styleRules: await styleRulesFor(profile.id), portrait };
   const { text, idToUrn } = buildVariantsPrompt(
     records.map((r) => r.post),
     withRules,
