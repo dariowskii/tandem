@@ -259,6 +259,9 @@
     "basedOn": "Why: {reason}",
     "copyAndWrite": "Copy and write",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "slide": "Idea {n} of {total}",
+    "prev": "Previous idea",
+    "next": "Next idea"
   }
 }

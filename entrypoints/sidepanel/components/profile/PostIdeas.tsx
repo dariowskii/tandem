@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { t } from '@/lib/i18n';
 import { imageSearchUrl, postIdeasItem, type PostIdea } from '@/lib/post-ideas-store';
 import { btn, btnPrimary, cx, input, useStorageItem } from '@/lib/ui';
+import { Carousel } from '../Carousel';
 
 /** Apre il box «Crea post» di LinkedIn. */
 const COMPOSER_URL = 'https://www.linkedin.com/feed/?shareActive=true';
@@ -90,10 +91,12 @@ export function PostIdeas() {
         </p>
       )}
       {last?.ideas.length ? (
-        <div className={cx('mt-3 flex flex-col gap-2.5 transition-opacity', state.busy && 'opacity-50')}>
-          {last.ideas.map((idea, i) => (
-            <IdeaCard key={`${last.at}-${i}`} idea={idea} />
-          ))}
+        <div className={cx('mt-3 transition-opacity', state.busy && 'opacity-50')}>
+          <Carousel key={last.at} label={t('panel.ideas.title')} slideLabel={(n, total) => t('panel.ideas.slide', { n, total })}>
+            {last.ideas.map((idea, i) => (
+              <IdeaCard key={`${last.at}-${i}`} idea={idea} />
+            ))}
+          </Carousel>
         </div>
       ) : null}
     </section>

@@ -44,6 +44,9 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
   scrollbar-width: none; align-items: flex-start;
 }
 .ideas::-webkit-scrollbar { display: none; }
+.ideas { cursor: grab; }
+.ideas.dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+.ideas.dragging * { user-select: none; }
 .idea { flex: 0 0 100%; scroll-snap-align: start; border-radius: 8px; padding: 12px; box-shadow: inset 0 0 0 1px rgba(140,140,140,.3); animation: rise .3s cubic-bezier(.16,1,.3,1) both; }
 /* Indicatore di pagina: il punto attivo si allunga in una pillola */
 .pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
@@ -429,6 +432,42 @@ export class ComposerIdeas {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(update);
     });
+    // Trascinamento col mouse (con touch e trackpad lo scorrimento è già nativo).
+    let drag: { x: number; left: number; t: number; moved: boolean; id: number; from: number } | null = null;
+    list.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as HTMLElement).closest('button, a, input')) return;
+      drag = { x: e.clientX, left: list.scrollLeft, t: performance.now(), moved: false, id: e.pointerId, from: current };
+    });
+    list.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        list.classList.add('dragging');
+        list.setPointerCapture(e.pointerId);
+        window.getSelection()?.removeAllRanges();
+      }
+      list.scrollLeft = drag.left - dx;
+    });
+    const endDrag = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      if (!d.moved) return;
+      const dx = e.clientX - d.x;
+      const velocity = dx / Math.max(1, performance.now() - d.t);
+      list.classList.remove('dragging');
+      // Basta un trascinamento deciso (distanza o velocità) per passare alla card vicina.
+      const step = Math.abs(dx) > list.clientWidth * 0.2 || Math.abs(velocity) > 0.5 ? (dx < 0 ? 1 : -1) : 0;
+      go(d.from + step);
+      // Il click che segue il rilascio non deve attivare pulsanti o link (solo quello, non i successivi).
+      const swallow = (c: Event) => (c.stopPropagation(), c.preventDefault());
+      list.addEventListener('click', swallow, { capture: true, once: true });
+      window.setTimeout(() => list.removeEventListener('click', swallow, { capture: true }), 0);
+    };
+    list.addEventListener('pointerup', endDrag);
+    list.addEventListener('pointercancel', endDrag);
     prev.addEventListener('click', () => go(current - 1));
     next.addEventListener('click', () => go(current + 1));
     list.addEventListener('keydown', (e) => {
