@@ -149,6 +149,9 @@
     "copy": "Copia",
     "copied": "Copiato",
     "insert": "Inserisci nel post",
-    "copiedFallback": "Copiato: incollalo nel box"
+    "copiedFallback": "Copiato: incollalo nel box",
+    "slide": "Idea {n} di {total}",
+    "prev": "Idea precedente",
+    "next": "Idea successiva"
   }
 }

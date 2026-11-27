@@ -39,8 +39,25 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
 .load { display: flex; align-items: center; gap: 10px; padding: 18px 2px; font-size: 13px; color: rgba(0,0,0,.6); }
 .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #b6cee8; border-top-color: #0a66c2; animation: spin .8s linear infinite; flex: none; }
 .err { margin: 12px 0 0; font-size: 13px; color: #cc1016; }
-.ideas { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
-.idea { border-radius: 8px; padding: 12px; box-shadow: inset 0 0 0 1px rgba(140,140,140,.3); animation: rise .3s cubic-bezier(.16,1,.3,1) both; }
+.ideas {
+  display: flex; gap: 12px; margin-top: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  scrollbar-width: none; align-items: flex-start;
+}
+.ideas::-webkit-scrollbar { display: none; }
+.idea { flex: 0 0 100%; scroll-snap-align: start; border-radius: 8px; padding: 12px; box-shadow: inset 0 0 0 1px rgba(140,140,140,.3); animation: rise .3s cubic-bezier(.16,1,.3,1) both; }
+/* Indicatore di pagina: il punto attivo si allunga in una pillola */
+.pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+.dots { display: flex; align-items: center; gap: 6px; }
+.dot { all: unset; cursor: pointer; width: 8px; height: 8px; border-radius: 999px; background: rgba(0,0,0,.22); transition: width .4s cubic-bezier(.16,1,.3,1), background .25s ease, transform .2s ease; }
+.dot:hover { background: rgba(0,0,0,.4); }
+.dot[aria-current="true"] { width: 24px; background: #0a66c2; }
+.dot:focus-visible { outline: 2px solid #0a66c2; outline-offset: 2px; }
+.nav { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: rgba(0,0,0,.6); transition: background .15s ease, opacity .2s ease; }
+.nav:hover { background: rgba(0,0,0,.08); color: rgba(0,0,0,.9); }
+.nav[disabled] { opacity: .3; cursor: default; background: none; }
+.nav svg { width: 16px; height: 16px; }
+.nav:focus-visible { outline: 2px solid #0a66c2; outline-offset: 1px; }
+.count { min-width: 34px; text-align: center; font-size: 12px; color: rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
 .idea h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
 .angle { margin: 0 0 8px; font-size: 12px; color: rgba(0,0,0,.6); }
 .text { margin: 0; font-size: 13px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; user-select: text; }
@@ -71,6 +88,11 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
   .img svg { color: #7fd0dc; }
   .link { color: #71b7fb; }
   .based { color: rgba(255,255,255,.5); }
+  .dot { background: rgba(255,255,255,.25); }
+  .dot:hover { background: rgba(255,255,255,.45); }
+  .dot[aria-current="true"] { background: #71b7fb; }
+  .nav, .count { color: rgba(255,255,255,.6); }
+  .nav:hover { background: rgba(255,255,255,.08); color: #fff; }
   .err { color: #f5987e; }
 }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
@@ -81,6 +103,7 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
 `);
 
 const SPARK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1.5c.5 2.9 1.7 4.1 4.6 4.6-2.9.5-4.1 1.7-4.6 4.6-.5-2.9-1.7-4.1-4.6-4.6 2.9-.5 4.1-1.7 4.6-4.6zM12.8 10.2c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z"/></svg>';
+const CHEVRON = (d: string) => `<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const PHOTO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.7" y="2.7" width="12.6" height="10.6" rx="2"/><circle cx="5.5" cy="6.3" r="1.3"/><path d="M2.5 12l3.8-3.6 2.6 2.4 2.2-2 2.9 2.9" stroke-linejoin="round"/></svg>';
 
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
@@ -306,9 +329,14 @@ export class ComposerIdeas {
 
   private renderIdeas(body: HTMLElement, ideas: PostIdea[]): void {
     const list = h('div', 'ideas');
+    list.setAttribute('role', 'region');
+    list.setAttribute('aria-roledescription', 'carousel');
+    list.setAttribute('aria-label', t('content.ideas.title'));
+    list.tabIndex = 0;
     ideas.forEach((idea, n) => {
       const card = h('article', 'idea');
-      card.style.animationDelay = `${n * 70}ms`;
+      card.setAttribute('aria-roledescription', 'slide');
+      card.setAttribute('aria-label', t('content.ideas.slide', { n: n + 1, total: ideas.length }));
       card.append(h('h3', '', idea.title));
       if (idea.angle) card.append(h('p', 'angle', idea.angle));
       const text = h('p', 'text', idea.text);
@@ -356,7 +384,62 @@ export class ComposerIdeas {
       card.append(actions);
       list.append(card);
     });
-    body.replaceChildren(list);
+    body.replaceChildren(list, this.pager(list, ideas.length));
+  }
+
+  /** Frecce, puntini e contatore sotto il carosello; seguono lo scorrimento (anche con trackpad o tastiera). */
+  private pager(list: HTMLElement, total: number): HTMLElement {
+    const pager = h('div', 'pager');
+    if (total < 2) return pager;
+    const prev = h('button', 'nav');
+    prev.type = 'button';
+    prev.innerHTML = CHEVRON('M10 3.5L5.5 8l4.5 4.5');
+    prev.setAttribute('aria-label', t('content.ideas.prev'));
+    const next = h('button', 'nav');
+    next.type = 'button';
+    next.innerHTML = CHEVRON('M6 3.5L10.5 8 6 12.5');
+    next.setAttribute('aria-label', t('content.ideas.next'));
+    const dots = h('div', 'dots');
+    const count = h('span', 'count');
+    count.setAttribute('aria-live', 'polite');
+    const go = (i: number) => {
+      const card = list.children[Math.max(0, Math.min(total - 1, i))] as HTMLElement | undefined;
+      if (card) list.scrollTo({ left: card.offsetLeft - list.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    const buttons = Array.from({ length: total }, (_, i) => {
+      const d = h('button', 'dot');
+      d.type = 'button';
+      d.setAttribute('aria-label', t('content.ideas.slide', { n: i + 1, total }));
+      d.addEventListener('click', () => go(i));
+      dots.append(d);
+      return d;
+    });
+    let current = -1;
+    const update = () => {
+      const i = Math.round(list.scrollLeft / Math.max(1, list.clientWidth + 12));
+      if (i === current) return;
+      current = i;
+      buttons.forEach((b, n) => b.setAttribute('aria-current', String(n === i)));
+      prev.disabled = i === 0;
+      next.disabled = i === total - 1;
+      count.textContent = `${i + 1} / ${total}`;
+    };
+    let raf = 0;
+    list.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    });
+    prev.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+    list.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(current + 1);
+      else if (e.key === 'ArrowLeft') go(current - 1);
+      else return;
+      e.preventDefault();
+    });
+    update();
+    pager.append(prev, dots, count, next);
+    return pager;
   }
 
   /**
