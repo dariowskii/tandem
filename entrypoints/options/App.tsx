@@ -25,6 +25,7 @@ import {
 import { btn, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
 import { MemorySettings } from './MemorySettings';
+import { LANGUAGES as UI_LANGUAGES, t } from '@/lib/i18n';
 
 type Section = 'providers' | 'profiles' | 'memory' | 'autoscroll' | 'filters' | 'privacy';
 const SECTIONS: { id: Section; label: string; icon: typeof Plug }[] = [
@@ -67,6 +68,21 @@ export default function App() {
         <div className="mb-2 flex items-center gap-2 px-2 py-1.5 font-semibold">
           <img src={logoUrl} alt="" className="h-6 w-6 rounded-md" /> Tandem
         </div>
+        <label className="mb-2 flex flex-col gap-1 px-2 text-xs text-neutral-500">
+          {t('options.language.label')}
+          <select
+            className={`${input} py-1 text-[13px]`}
+            value={settings.uiLanguage ?? 'auto'}
+            onChange={(e) => void setSettings({ ...settings, uiLanguage: e.target.value })}
+          >
+            <option value="auto">{t('options.language.auto')}</option>
+            {UI_LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
         {SECTIONS.map(({ id, label: l, icon: Icon }) => (
           <button
             key={id}

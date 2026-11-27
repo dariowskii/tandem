@@ -1,4 +1,5 @@
 import { getPost, insertNewPosts, updatePosts } from '@/lib/db';
+import { initI18n } from '@/lib/i18n/setup';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
@@ -12,6 +13,8 @@ import { reportProgress } from '@/lib/memory/embedders';
 const FLUSH_ALARM = 'tandem-flush';
 
 export default defineBackground(() => {
+  // Lingua dei messaggi generati qui (errori, diagnostica, notifiche).
+  void initI18n();
   // Il click sull'icona apre il pannello: side panel su Chromium, sidebar su Firefox.
   if (import.meta.env.FIREFOX) {
     browser.action.onClicked.addListener(() => {

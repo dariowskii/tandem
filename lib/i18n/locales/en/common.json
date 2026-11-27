@@ -1,0 +1,17 @@
+{
+  "relation": {
+    "colleague": "Colleague",
+    "competitor": "Competitor",
+    "watch": "Following",
+    "lead": "Lead",
+    "other": "Other"
+  },
+  "reaction": {
+    "like": "Like",
+    "celebrate": "Celebrate",
+    "support": "Support",
+    "love": "Love",
+    "insightful": "Insightful",
+    "funny": "Funny"
+  }
+}

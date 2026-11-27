@@ -1,4 +1,5 @@
 import type { ContentMessage } from '@/lib/messaging';
+import { initI18n } from '@/lib/i18n/setup';
 import { autoscrollStateItem, selectorHealthItem, selectorOverridesItem } from '@/lib/settings';
 import { SelectorPicker } from './picker/overlay';
 import { resolveSelectors } from './selectors';
@@ -11,6 +12,7 @@ export default defineContentScript({
   matches: ['https://www.linkedin.com/*'],
   runAt: 'document_idle',
   main(ctx) {
+    void initI18n();
     let observer: FeedObserver | null = null;
     let scroller: AutoScroller | null = null;
     let picker: SelectorPicker | null = null;

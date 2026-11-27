@@ -26,6 +26,8 @@ export interface Settings {
   examplesPerPost: number;
   /** Ricerca semantica (RAG locale) sugli esempi: opzionale, con ripiego sulla lessicale. */
   memory: MemorySettings;
+  /** Lingua dell'interfaccia: "auto" segue il browser. */
+  uiLanguage: string;
   activeProfileId: string;
   autoscroll: { maxPosts: number; maxMinutes: number; minDelaySec: number; maxDelaySec: number };
   filters: { skipPromoted: boolean; minChars: number; blockedAuthors: string[] };
@@ -91,6 +93,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pageBadges: true,
   examplesPerPost: 3,
   memory: DEFAULT_MEMORY,
+  uiLanguage: 'auto',
   activeProfileId: defaultProfile.id,
   autoscroll: { maxPosts: 40, maxMinutes: 10, minDelaySec: 2, maxDelaySec: 6 },
   filters: { skipPromoted: true, minChars: 40, blockedAuthors: [] },
@@ -99,7 +102,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** Impostazioni (senza chiavi): solo storage.local, mai sync. */
 export const settingsItem = storage.defineItem<Settings>('local:settings', {
   fallback: DEFAULT_SETTINGS,
-  version: 6,
+  version: 7,
   migrations: {
     // v2: provider "Claude Code (locale)"; aggiunge i provider mancanti con i default.
     2: (old: Settings): Settings => ({ ...old, providers: { ...DEFAULT_SETTINGS.providers, ...old.providers } }),
@@ -111,6 +114,8 @@ export const settingsItem = storage.defineItem<Settings>('local:settings', {
     5: (old: Settings): Settings => ({ ...old, examplesPerPost: old.examplesPerPost ?? 3 }),
     // v6: ricerca semantica opzionale (spenta di default).
     6: (old: Settings): Settings => ({ ...old, memory: { ...DEFAULT_MEMORY, ...old.memory } }),
+    // v7: lingua dell'interfaccia (segue il browser).
+    7: (old: Settings): Settings => ({ ...old, uiLanguage: old.uiLanguage ?? 'auto' }),
   },
 });
 

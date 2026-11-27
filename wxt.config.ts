@@ -33,8 +33,9 @@ export default defineConfig({
   },
   manifest: ({ browser }) => ({
     name: 'Tandem',
-    description:
-      "Suggerisce con l'AI quali post LinkedIn commentare, ricondividere o a cui reagire.",
+    // Testi del manifest tradotti in public/_locales (nome del prodotto invariato).
+    default_locale: 'en',
+    description: '__MSG_extDescription__',
     // nativeMessaging è obbligatorio: se concesso a runtime, Chrome non espone
     // runtime.connectNative al service worker già avviato finché non viene riavviato.
     // offscreen (solo Chromium): pagina nascosta per gli embedding locali, il service worker non basta.
@@ -44,7 +45,7 @@ export default defineConfig({
     optional_host_permissions: ['http://localhost/*', 'http://127.0.0.1/*', 'https://*/*', 'https://huggingface.co/*', 'https://*.hf.co/*'],
     // transformers.js compila WebAssembly: serve 'wasm-unsafe-eval' (niente eval di JavaScript).
     content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';" },
-    action: { default_title: 'Apri Tandem' },
+    action: { default_title: '__MSG_actionTitle__' },
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {

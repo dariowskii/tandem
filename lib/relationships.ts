@@ -1,5 +1,6 @@
 import type { Profile, Relations } from './profiles';
 import type { RawPost } from './types';
+import { t } from './i18n';
 
 export type Relationship = 'colleague' | 'competitor' | 'watch' | 'lead' | 'other';
 
@@ -9,12 +10,23 @@ export interface RelationTag {
   match: string;
 }
 
+/** Etichette tradotte (getter: seguono la lingua corrente). */
 export const RELATIONSHIP_LABELS: Record<Relationship, string> = {
-  colleague: 'Collega',
-  competitor: 'Competitor',
-  watch: 'Da seguire',
-  lead: 'Lead',
-  other: 'Altro',
+  get colleague() {
+    return t('common.relation.colleague');
+  },
+  get competitor() {
+    return t('common.relation.competitor');
+  },
+  get watch() {
+    return t('common.relation.watch');
+  },
+  get lead() {
+    return t('common.relation.lead');
+  },
+  get other() {
+    return t('common.relation.other');
+  },
 };
 
 const norm = (s: string) =>
