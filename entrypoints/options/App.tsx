@@ -65,7 +65,7 @@ export default function App() {
     <div className="mx-auto flex max-w-4xl gap-0 px-6 py-8 text-sm">
       <nav className="sticky top-8 flex h-fit w-52 shrink-0 flex-col gap-0.5 rounded-lg bg-white p-2 shadow-[0_0_0_1px_rgba(140,140,140,0.2)] dark:bg-neutral-900">
         <div className="mb-2 flex items-center gap-2 px-2 py-1.5 font-semibold">
-          <img src={logoUrl} alt="" className="h-6 w-6 rounded-md" /> Interactor
+          <img src={logoUrl} alt="" className="h-6 w-6 rounded-md" /> Tandem
         </div>
         {SECTIONS.map(({ id, label: l, icon: Icon }) => (
           <button
@@ -80,7 +80,7 @@ export default function App() {
       <main className="flex min-w-0 flex-1 flex-col gap-4 pl-6">
         {missingPerms && (
           <div className="flex items-center gap-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-[13px] text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-            <span className="flex-1">Interactor deve poter leggere il feed LinkedIn e contattare i provider AI.</span>
+            <span className="flex-1">Tandem deve poter leggere il feed LinkedIn e contattare i provider AI.</span>
             <button
               className={btn}
               onClick={() => void browser.permissions.request({ origins: REQUIRED_ORIGINS }).then((ok) => setMissingPerms(!ok))}
@@ -93,7 +93,7 @@ export default function App() {
         {section === 'profiles' && <Profiles profiles={profiles} save={setProfiles} settings={settings} saveSettings={setSettings} />}
         {section === 'memory' && (
           <>
-            <Title sub="Tutto ciò che Interactor impara da te resta in questo browser. Da qui scegli quanto usarlo e come cercarlo.">Memoria</Title>
+            <Title sub="Tutto ciò che Tandem impara da te resta in questo browser. Da qui scegli quanto usarlo e come cercarlo.">Memoria</Title>
             <MemorySettings settings={settings} save={setSettings} />
             <Answers profiles={profiles} />
           </>
@@ -764,7 +764,7 @@ function Privacy() {
         <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-neutral-600 dark:text-neutral-400">
           <li>I post letti e i suggerimenti restano in questo browser (IndexedDB).</li>
           <li>Il testo dei post viene inviato solo al provider AI che hai scelto, con la tua chiave.</li>
-          <li>Interactor non pubblica, non commenta e non reagisce mai al posto tuo.</li>
+          <li>Tandem non pubblica, non commenta e non reagisce mai al posto tuo.</li>
           <li>Le API key sono salvate in locale e non vengono sincronizzate tra dispositivi.</li>
         </ul>
         <div>

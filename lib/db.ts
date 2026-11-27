@@ -44,7 +44,7 @@ export interface ProfileSnapshot {
   data: ProfileSynthesis;
 }
 
-interface InteractorDB extends DBSchema {
+interface TandemDB extends DBSchema {
   posts: {
     key: string;
     value: PostRecord;
@@ -65,10 +65,11 @@ interface InteractorDB extends DBSchema {
   };
 }
 
-let dbPromise: Promise<IDBPDatabase<InteractorDB>> | null = null;
+let dbPromise: Promise<IDBPDatabase<TandemDB>> | null = null;
 
-export function db(): Promise<IDBPDatabase<InteractorDB>> {
-  dbPromise ??= openDB<InteractorDB>('interactor', 2, {
+export function db(): Promise<IDBPDatabase<TandemDB>> {
+  // Il database si chiama ancora «interactor», il vecchio nome del progetto: rinominarlo perderebbe i dati salvati.
+  dbPromise ??= openDB<TandemDB>('interactor', 2, {
     upgrade(d, oldVersion) {
       if (oldVersion < 1) {
         const store = d.createObjectStore('posts', { keyPath: 'urn' });

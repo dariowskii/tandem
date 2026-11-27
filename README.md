@@ -1,4 +1,4 @@
-# Interactor
+# Tandem
 
 Estensione browser che legge i post del feed LinkedIn mentre scorri, li fa valutare a un modello AI in base a un profilo di interessi (personale o aziendale) e propone per ognuno un'azione:
 
@@ -6,7 +6,7 @@ Estensione browser che legge i post del feed LinkedIn mentre scorri, li fa valut
 - **Ricondividi**, con una frase di accompagnamento
 - **Reagisci**, con il tipo di reazione suggerito
 
-Interactor **non pubblica mai niente**. Le proposte compaiono nel pannello laterale, dove puoi modificarle, copiarle e aprire il post. Pubblichi tu.
+Tandem **non pubblica mai niente**. Le proposte compaiono nel pannello laterale, dove puoi modificarle, copiarle e aprire il post. Pubblichi tu.
 
 Browser supportati: Chrome, Edge, Brave, Arc, Dia (Chromium) e Firefox 128+, da un unico codebase [WXT](https://wxt.dev).
 
@@ -27,7 +27,7 @@ Sviluppo con hot reload: `npm run dev` (Chromium) o `npm run dev:firefox`.
 
 ## Configurazione
 
-1. Clicca l'icona di Interactor per aprire il pannello, poi l'ingranaggio per le impostazioni.
+1. Clicca l'icona di Tandem per aprire il pannello, poi l'ingranaggio per le impostazioni.
 2. **Provider AI**: inserisci la API key e il modello, poi premi *Test connessione*. I provider supportati sono:
    - Anthropic (default `claude-opus-5-5`)
    - OpenAI
@@ -54,7 +54,7 @@ Con l'interruttore **Analisi automatica** ogni post letto viene invece analizzat
 OLLAMA_ORIGINS="chrome-extension://*,moz-extension://*" ollama serve
 ```
 
-In Interactor scegli *Locale / compatibile*, con base URL `http://localhost:11434/v1` e il nome del modello.
+In Tandem scegli *Locale / compatibile*, con base URL `http://localhost:11434/v1` e il nome del modello.
 
 ### Claude Code (CLI locale)
 
@@ -71,7 +71,7 @@ Poi riavvia il browser. In *Impostazioni → Provider AI* scegli *Claude Code (l
   - con `--tools ""`, `--restricted` e `--strict-mcp-config`, quindi senza comandi, file, web né MCP;
   - ignorando le impostazioni e gli hook utente;
   - in una cartella temporanea vuota, con il prompt passato via stdin.
-- Solo l'estensione con ID `lnlhdfmlcephkieibpkahdkpnfhlgkec` (fisso grazie alla `key` nel manifest) o `interactor@local` (Firefox) può avviarlo.
+- Solo l'estensione con ID `lnlhdfmlcephkieibpkahdkpnfhlgkec` (fisso grazie alla `key` nel manifest) o `tandem@local` (Firefox) può avviarlo.
 - È solo per uso personale e a tuo rischio: l'uso headless consuma il credito programmatico dell'abbonamento, e non è chiaro se le regole di Anthropic consentano un wrapper come questo. È anche più lento delle API.
 
 ## Come funziona
@@ -91,7 +91,7 @@ sidepanel / options          Tu, Raccolti, Proposte, Allena, Storico; profili, p
   2. confermi il testo;
   3. confermi l'autore.
 
-  Interactor ricalcola i selettori, mostra quanti post riconosce con quelli nuovi e li salva. Per tornare ai selettori predefiniti vai in *Impostazioni → Privacy e dati*. Per provare l'overlay su un feed finto, lancia `npm run demo:picker` e servi `dev/picker-demo/`.
+  Tandem ricalcola i selettori, mostra quanti post riconosce con quelli nuovi e li salva. Per tornare ai selettori predefiniti vai in *Impostazioni → Privacy e dati*. Per provare l'overlay su un feed finto, lancia `npm run demo:picker` e servi `dev/picker-demo/`.
 - **Badge in pagina.** Su ogni post catturato compare un badge animato, collegato all'id del post, che segue lo stato: *Raccolto*, *Analisi…* (bordo rotante), poi l'azione proposta con il punteggio e il colore della relazione (Lead, Collega, Competitor). Cliccandolo si apre un popover con la motivazione, il segnale lead, la bozza da copiare e, per i post raccolti, il pulsante *Analizza*. È un host con shadow root chiuso, inserito come primo figlio della card: gli stili restano isolati e i click non arrivano a LinkedIn. Si disattiva in *Impostazioni → Privacy e dati*. Demo: `npm run demo:badges`.
 - **Coda.** La coda e il batch in volo sono salvati in `storage.local`: se il service worker viene terminato, il batch viene ripreso dopo 2 minuti. Rate limit ed errori di rete vanno in backoff esponenziale.
 - **API key.** Le chiavi sono in un item separato di `storage.local` (mai `sync`) e le leggono solo il background e la pagina delle impostazioni. Il content script su linkedin.com non le legge mai.
@@ -99,7 +99,7 @@ sidepanel / options          Tu, Raccolti, Proposte, Allena, Storico; profili, p
 
 ## Memoria personale
 
-Interactor impara dal tuo modo di interagire. Tutto resta in IndexedDB, in questo browser.
+Tandem impara dal tuo modo di interagire. Tutto resta in IndexedDB, in questo browser.
 
 - **Cosa ricorda.** Ricorda le interazioni, ognuna con il contesto del post (autore, relazione, temi, sentiment, estratto):
   - le risposte che copi, pubblichi o salvi come esempio;
@@ -142,7 +142,7 @@ Interactor impara dal tuo modo di interagire. Tutto resta in IndexedDB, in quest
 
 ## Rischi
 
-LinkedIn vieta le estensioni che fanno scraping o automatizzano l'attività, e secondo la stampa rileva le estensioni installate. Interactor riduce l'esposizione:
+LinkedIn vieta le estensioni che fanno scraping o automatizzano l'attività, e secondo la stampa rileva le estensioni installate. Tandem riduce l'esposizione:
 
 - non chiama API di LinkedIn
 - modifica la pagina solo con i badge (disattivabili) e con l'overlay del picker

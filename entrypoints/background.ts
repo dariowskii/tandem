@@ -9,7 +9,7 @@ import { synthesizeProfile } from '@/lib/memory/synthesis';
 import { indexAll } from '@/lib/memory/rag';
 import { reportProgress } from '@/lib/memory/embedders';
 
-const FLUSH_ALARM = 'interactor-flush';
+const FLUSH_ALARM = 'tandem-flush';
 
 export default defineBackground(() => {
   // Il click sull'icona apre il pannello: side panel su Chromium, sidebar su Firefox.
@@ -23,6 +23,8 @@ export default defineBackground(() => {
 
   // Timer persistente: un setTimeout morirebbe con il worker.
   void browser.alarms.create(FLUSH_ALARM, { periodInMinutes: 0.5 });
+  // Timer del vecchio nome (Interactor): non serve più.
+  void browser.alarms.clear('interactor-flush');
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === FLUSH_ALARM) void flush();
   });

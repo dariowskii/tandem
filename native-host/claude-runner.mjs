@@ -59,7 +59,7 @@ function firstModel(out) {
 /** Esegue la CLI in una cartella temporanea vuota e restituisce i dati strutturati. */
 export async function runClaude(claudePath, req, { timeoutMs = TIMEOUT_MS } = {}) {
   validateRequest(req);
-  const cwd = await mkdtemp(join(tmpdir(), 'interactor-'));
+  const cwd = await mkdtemp(join(tmpdir(), 'tandem-'));
   try {
     const stdout = await new Promise((resolve, reject) => {
       const child = spawn(claudePath, buildArgs(req), { cwd, stdio: ['pipe', 'pipe', 'pipe'], env: process.env });

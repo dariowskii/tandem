@@ -1,5 +1,5 @@
 ---
-name: Interactor
+name: Tandem
 description: Il collega che ti affianca nel feed di LinkedIn
 colors:
   linkedin-blue: "#0a66c2"
@@ -99,11 +99,11 @@ components:
     padding: "6px 10px"
 ---
 
-# Design System: Interactor
+# Design System: Tandem
 
 ## Overview
 
-**North star: «Il collega al tuo fianco».** Interactor siede accanto al feed di LinkedIn e parla la sua stessa lingua visiva: blu, grigi caldi, card bianche, pillole. Deve sembrare parte di LinkedIn, non un'app incollata sopra. Fa un passo avanti solo quando serve.
+**North star: «Il collega al tuo fianco».** Tandem siede accanto al feed di LinkedIn e parla la sua stessa lingua visiva: blu, grigi caldi, card bianche, pillole. Deve sembrare parte di LinkedIn, non un'app incollata sopra. Fa un passo avanti solo quando serve.
 
 Il carattere sta nella precisione: gerarchia chiara, stati leggibili e microcopy che spiega il perché. Le animazioni rumorose sono riservate ai momenti di feedback: le stelle nell'allenamento, le scintille su una proposta molto rilevante, il bordo che gira durante l'analisi.
 

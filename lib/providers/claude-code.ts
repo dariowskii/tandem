@@ -1,7 +1,7 @@
 import { analyzeViaJson } from './analyze';
 import { ConfigError, RetryableError, type AiProvider, type ProviderFactory } from './types';
 
-export const NATIVE_HOST = 'dev.interactor.claude_host';
+export const NATIVE_HOST = 'dev.tandem.claude_host';
 /** Una chiamata alla CLI avvia un processo e può pensare a lungo. */
 const TIMEOUT_MS = 5 * 60_000;
 
@@ -23,7 +23,7 @@ function callHost(message: Record<string, unknown>, signal?: AbortSignal): Promi
   return new Promise((resolve, reject) => {
     let port: ReturnType<typeof browser.runtime.connectNative>;
     if (typeof browser.runtime.connectNative !== 'function') {
-      reject(new ConfigError('Native messaging non disponibile: ricarica Interactor da chrome://extensions'));
+      reject(new ConfigError('Native messaging non disponibile: ricarica Tandem da chrome://extensions'));
       return;
     }
     try {
@@ -68,7 +68,7 @@ function mapHostError(message: string): Error {
   }
   if (/has exited|failed to start/i.test(message)) {
     return new ConfigError(
-      'L’host di Claude Code si è chiuso subito. Riesegui `npm run install-host`, riavvia il browser e, se continua, guarda il log in ~/Library/Application Support/Interactor/native-host/host.log',
+      'L’host di Claude Code si è chiuso subito. Riesegui `npm run install-host`, riavvia il browser e, se continua, guarda il log in ~/Library/Application Support/Tandem/native-host/host.log',
     );
   }
   if (/forbidden|not allowed|access.*denied/i.test(message)) {
@@ -93,7 +93,7 @@ export const createClaudeCodeProvider: ProviderFactory = (config) => {
 
   async function ensurePermission() {
     const granted = await browser.permissions.contains({ permissions: ['nativeMessaging'] });
-    if (!granted) throw new ConfigError('Concedi il permesso "native messaging" dalle impostazioni di Interactor');
+    if (!granted) throw new ConfigError('Concedi il permesso "native messaging" dalle impostazioni di Tandem');
   }
 
   const provider: AiProvider = {

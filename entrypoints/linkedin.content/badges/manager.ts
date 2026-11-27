@@ -579,8 +579,8 @@ export class BadgeManager {
       score.textContent = String(s.relevance);
       pill.append(score);
     }
-    pill.setAttribute('aria-label', `Interactor: ${label}`);
-    pill.title = `Interactor · ${label}${relation !== 'other' ? ` · ${RELATIONSHIP_LABELS[relation]}` : ''}`;
+    pill.setAttribute('aria-label', `Tandem: ${label}`);
+    pill.title = `Tandem · ${label}${relation !== 'other' ? ` · ${RELATIONSHIP_LABELS[relation]}` : ''}`;
 
     if (changed) {
       pill.classList.remove('bump');

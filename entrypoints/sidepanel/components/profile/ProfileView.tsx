@@ -204,7 +204,7 @@ export function ProfileView({ profileId, autoSynthesis, onTrain }: { profileId: 
         </span>
         <p className="mt-1 text-[14px] font-semibold">Il tuo profilo prende forma qui</p>
         <p className="text-xs text-neutral-600 dark:text-neutral-400">
-          Reagisci o commenta qualche post su LinkedIn, oppure valuta un po’ di proposte: impari tu, impara anche Interactor.
+          Reagisci o commenta qualche post su LinkedIn, oppure valuta un po’ di proposte: impari tu, impara anche Tandem.
         </p>
         <button className={cx(btnPrimary, 'mt-3')} onClick={onTrain}>
           <GalleryVerticalEnd size={13} /> Inizia ad allenare

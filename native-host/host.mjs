@@ -1,5 +1,5 @@
 /**
- * Native messaging host di Interactor: riceve dal browser un batch di post da
+ * Native messaging host di Tandem: riceve dal browser un batch di post da
  * analizzare e lo passa alla CLI `claude` installata in locale. Il browser lo
  * avvia con `runtime.connectNative`; solo l'estensione indicata nel manifest
  * dell'host può farlo.
@@ -7,7 +7,7 @@
 import { claudeVersion, runClaude } from './claude-runner.mjs';
 import { createDecoder, encode } from './protocol.mjs';
 
-const CLAUDE = process.env.INTERACTOR_CLAUDE_PATH || 'claude';
+const CLAUDE = process.env.TANDEM_CLAUDE_PATH || 'claude';
 
 /** Log su stderr: il wrapper lo redirige in host.log (stdout è riservato al protocollo). */
 function log(...parts) {

@@ -15,7 +15,7 @@ const req = { system: 'sys', prompt: '<post id="p1">ciao</post>', schema, model:
 function talk(message: object, env: Record<string, string> = {}): Promise<Record<string, unknown>> {
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, ['native-host/host.mjs'], {
-      env: { ...process.env, INTERACTOR_CLAUDE_PATH: FAKE, ...env },
+      env: { ...process.env, TANDEM_CLAUDE_PATH: FAKE, ...env },
       stdio: ['pipe', 'pipe', 'inherit'],
     });
     child.stdout.on('data', createDecoder((m: Record<string, unknown>) => {
@@ -83,7 +83,7 @@ describe('host end-to-end (CLI finta)', () => {
     expect((reply.data as { suggestions: unknown[] }).suggestions).toHaveLength(1);
     expect(readFileSync(`${log}.stdin`, 'utf8')).toBe(req.prompt);
     const cwd = readFileSync(`${log}.cwd`, 'utf8').trim();
-    expect(cwd).toMatch(/interactor-/);
+    expect(cwd).toMatch(/tandem-/);
     expect(existsSync(cwd)).toBe(false); // rimossa a fine esecuzione
   });
 

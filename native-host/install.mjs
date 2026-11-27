@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Registra (o rimuove) il native messaging host di Interactor nei browser
+ * Registra (o rimuove) il native messaging host di Tandem nei browser
  * installati. Uso:
  *   npm run install-host                 # installa
  *   npm run install-host -- --uninstall  # rimuove
@@ -12,7 +12,10 @@ import { homedir, platform } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HOST_NAME = 'dev.interactor.claude_host';
+const HOST_NAME = 'dev.tandem.claude_host';
+/** Host del vecchio nome del progetto (Interactor): rimosso a ogni installazione o disinstallazione. */
+const LEGACY_HOST = 'dev.interactor.claude_host';
+const LEGACY_DIR = { darwin: ['Library', 'Application Support', 'Interactor'], win32: null, linux: ['.local', 'share', 'interactor'] };
 const here = dirname(fileURLToPath(import.meta.url));
 const ids = JSON.parse(readFileSync(join(here, 'extension-key.json'), 'utf8'));
 const args = process.argv.slice(2);
@@ -46,7 +49,7 @@ function targets() {
     ];
   }
   // Windows: i manifest stanno in una cartella nostra, il registro punta lì.
-  const dir = join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'Interactor', 'NativeMessagingHosts');
+  const dir = join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'Tandem', 'NativeMessagingHosts');
   return [
     ['Chrome', 'HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts', dir, 'chromium'],
     ['Edge', 'HKCU\\Software\\Microsoft\\Edge\\NativeMessagingHosts', dir, 'chromium'],
@@ -71,9 +74,9 @@ function findClaude() {
  * Download sono protetti (TCC) e il browser non può avviare script da lì.
  */
 function installDir() {
-  if (os === 'darwin') return join(home, 'Library', 'Application Support', 'Interactor', 'native-host');
-  if (os === 'win32') return join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'Interactor', 'native-host');
-  return join(process.env.XDG_DATA_HOME || join(home, '.local', 'share'), 'interactor', 'native-host');
+  if (os === 'darwin') return join(home, 'Library', 'Application Support', 'Tandem', 'native-host');
+  if (os === 'win32') return join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'Tandem', 'native-host');
+  return join(process.env.XDG_DATA_HOME || join(home, '.local', 'share'), 'tandem', 'native-host');
 }
 
 export const LOG_FILE = join(installDir(), 'host.log');
@@ -87,7 +90,7 @@ function writeWrapper(claude) {
   const host = join(dir, 'host.mjs');
   if (os === 'win32') {
     const file = join(dir, 'run-host.bat');
-    writeFileSync(file, `@echo off\r\nset "INTERACTOR_CLAUDE_PATH=${claude}"\r\n"${node}" "${host}" %* 2>>"${LOG_FILE}"\r\n`);
+    writeFileSync(file, `@echo off\r\nset "TANDEM_CLAUDE_PATH=${claude}"\r\n"${node}" "${host}" %* 2>>"${LOG_FILE}"\r\n`);
     return file;
   }
   const file = join(dir, 'run-host.sh');
@@ -96,8 +99,8 @@ function writeWrapper(claude) {
     file,
     [
       '#!/bin/sh',
-      "# Generato da install.mjs: avvia l'host di Interactor. Errori in host.log.",
-      `export INTERACTOR_CLAUDE_PATH=${q(claude)}`,
+      "# Generato da install.mjs: avvia l'host di Tandem. Errori in host.log.",
+      `export TANDEM_CLAUDE_PATH=${q(claude)}`,
       `export PATH=${q(dirname(claude))}:${q(dirname(node))}:/usr/bin:/bin:"$PATH"`,
       `exec ${q(node)} ${q(host)} "$@" 2>>${q(LOG_FILE)}`,
       '',
@@ -108,13 +111,23 @@ function writeWrapper(claude) {
 }
 
 function manifest(wrapper, kind) {
-  const base = { name: HOST_NAME, description: 'Interactor: analisi dei post con la CLI claude locale', path: wrapper, type: 'stdio' };
+  const base = { name: HOST_NAME, description: 'Tandem: analisi dei post con la CLI claude locale', path: wrapper, type: 'stdio' };
   return kind === 'firefox'
     ? { ...base, allowed_extensions: [ids.firefoxId] }
     : { ...base, allowed_origins: [`chrome-extension://${ids.chromiumId}/`] };
 }
 
+function removeLegacy() {
+  for (const [, base, dir, kind] of targets()) {
+    rmSync(join(dir, os === 'win32' ? `${LEGACY_HOST}.${kind}.json` : `${LEGACY_HOST}.json`), { force: true });
+    if (os === 'win32') spawnSync('reg', ['delete', `${base}\\${LEGACY_HOST}`, '/f'], { stdio: 'ignore' });
+  }
+  const legacy = os === 'win32' ? join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'Interactor') : LEGACY_DIR[os] && join(home, ...LEGACY_DIR[os]);
+  if (legacy) rmSync(legacy, { recursive: true, force: true });
+}
+
 function main() {
+  removeLegacy();
   const done = [];
   if (uninstall) {
     for (const [name, base, dir, kind] of targets()) {

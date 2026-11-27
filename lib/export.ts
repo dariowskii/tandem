@@ -36,6 +36,6 @@ export function download(filename: string, content: string, type: string): void 
 
 export function exportRecords(records: PostRecord[], format: 'csv' | 'json'): void {
   const stamp = new Date().toISOString().slice(0, 10);
-  if (format === 'csv') download(`interactor-${stamp}.csv`, toCsv(records), 'text/csv');
-  else download(`interactor-${stamp}.json`, JSON.stringify(rows(records), null, 2), 'application/json');
+  if (format === 'csv') download(`tandem-${stamp}.csv`, toCsv(records), 'text/csv');
+  else download(`tandem-${stamp}.json`, JSON.stringify(rows(records), null, 2), 'application/json');
 }

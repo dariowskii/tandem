@@ -14,7 +14,7 @@ La situazione tipica: l'utente scorre il feed nei ritagli di tempo. Riconosce al
 
 ## Product Purpose
 
-Interactor è un'estensione browser (Chromium e Firefox) che affianca il feed di LinkedIn. In ordine:
+Tandem è un'estensione browser (Chromium e Firefox) che affianca il feed di LinkedIn. In ordine:
 1. raccoglie i post che l'utente legge;
 2. su richiesta, o in automatico, li fa analizzare da un modello AI scelto dall'utente;
 3. propone per ogni post una tra queste azioni: un commento (con bozza), una ricondivisione (con frase) o una reazione (con il tipo).
@@ -26,7 +26,7 @@ Il successo si vede in tre cose:
 
 ## Positioning
 
-Non è un bot di automazione. Interactor non pubblica né reagisce mai al posto dell'utente: suggerisce, e l'utente decide e pubblica. Inoltre impara la voce dell'utente da ciò che fa davvero:
+Non è un bot di automazione. Tandem non pubblica né reagisce mai al posto dell'utente: suggerisce, e l'utente decide e pubblica. Inoltre impara la voce dell'utente da ciò che fa davvero:
 - le risposte che scrive o modifica;
 - le reazioni che lascia;
 - le valutazioni nell'allenamento a swipe.
@@ -57,7 +57,7 @@ Tutto resta in locale nel suo browser.
 
 ## Brand Commitments
 
-- **Nome:** Interactor.
+- **Nome:** Tandem.
 - **Logo:** un fumetto bianco con una scintilla ambra su un quadrato indaco (`assets/logo.svg`). Resta distinto da LinkedIn, per non sembrare un prodotto ufficiale.
 - **Interfaccia:** riprende il linguaggio visivo di LinkedIn (blu, grigi caldi, card bianche, pulsanti a pillola) per dare continuità con il feed. È una scelta esplicita dell'utente.
 - **Lingua dell'interfaccia:** italiano.
@@ -71,7 +71,7 @@ Tutto resta in locale nel suo browser.
 
 1. **Non pubblica mai al posto tuo.** Suggerire sì, agire no. Ogni azione su LinkedIn è un click dell'utente.
 2. **I dati restano tuoi e locali.** Tutto in IndexedDB e `storage.local` nel browser. Escono solo verso il provider AI scelto, con la chiave dell'utente.
-3. **Impara la tua voce.** Più usi Interactor, più le proposte ti somigliano. Le tue scelte pesano più delle bozze AI.
+3. **Impara la tua voce.** Più usi Tandem, più le proposte ti somigliano. Le tue scelte pesano più delle bozze AI.
 4. **Discreto su LinkedIn.** Impronta minima sulla pagina, rischio basso per l'account, nessuna automazione non richiesta.
 5. **Trasparente sul perché.** Ogni proposta spiega il motivo (relazione, segnale lead, regole apprese) e l'utente può correggerla.
 

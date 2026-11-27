@@ -39,4 +39,4 @@ export function searchLink(text: string): string {
 }
 
 /** Bus di eventi tra lo script MAIN-world e il content script isolato. */
-export const URN_EVENT = 'interactor:urn-pairs';
+export const URN_EVENT = 'tandem:urn-pairs';

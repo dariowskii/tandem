@@ -55,7 +55,7 @@ const HISTORY_FILTERS: { id: HistoryFilter; label: string }[] = [
   { id: 'filtered', label: 'Filtrati' },
   { id: 'error', label: 'Errori' },
 ];
-const RISK_ACK_KEY = 'interactor:autoscroll-risk-ack';
+const RISK_ACK_KEY = 'tandem:autoscroll-risk-ack';
 
 async function sendToTab(tabId: number | undefined, msg: ContentMessage): Promise<boolean> {
   if (!tabId) return false;
@@ -177,7 +177,7 @@ export default function App() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <img src={logoUrl} alt="" className="h-5 w-5 rounded-[5px]" />
-            <span className="text-[14px] font-semibold tracking-tight">Interactor</span>
+            <span className="text-[14px] font-semibold tracking-tight">Tandem</span>
           </div>
           <div className="flex items-center">
             <button

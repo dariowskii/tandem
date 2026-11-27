@@ -32,7 +32,7 @@ export default defineConfig({
     },
   },
   manifest: ({ browser }) => ({
-    name: 'Interactor',
+    name: 'Tandem',
     description:
       "Suggerisce con l'AI quali post LinkedIn commentare, ricondividere o a cui reagire.",
     // nativeMessaging è obbligatorio: se concesso a runtime, Chrome non espone
@@ -44,12 +44,12 @@ export default defineConfig({
     optional_host_permissions: ['http://localhost/*', 'http://127.0.0.1/*', 'https://*/*', 'https://huggingface.co/*', 'https://*.hf.co/*'],
     // transformers.js compila WebAssembly: serve 'wasm-unsafe-eval' (niente eval di JavaScript).
     content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';" },
-    action: { default_title: 'Apri Interactor' },
+    action: { default_title: 'Apri Tandem' },
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {
             gecko: {
-              id: 'interactor@local',
+              id: 'tandem@local',
               strict_min_version: '128.0',
               data_collection_permissions: { required: ['websiteContent'] },
             },
