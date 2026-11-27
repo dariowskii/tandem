@@ -365,18 +365,18 @@ export class SelectorPicker {
     } else if (this.step === 'text') {
       msg.textContent = this.textEl ? 'Il testo in verde è corretto?' : 'Clicca il testo del post';
       hint.textContent = 'Se non lo è, clicca il testo giusto dentro la card.';
-      row.append(btn('Indietro', () => this.back()), h('div', 'grow'), cancel, btn('Sì, avanti', () => this.next(), 'primary'));
+      row.append(btn('Indietro', () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn('Sì, avanti', () => this.next(), 'primary'));
     } else if (this.step === 'author') {
       msg.textContent = this.authorEl ? 'Il nome in viola è l’autore?' : 'Clicca il nome dell’autore';
       hint.textContent = 'Se non lo è, clicca il nome giusto dentro la card.';
-      row.append(btn('Indietro', () => this.back()), h('div', 'grow'), cancel, btn('Sì, avanti', () => this.next(), 'primary'));
+      row.append(btn('Indietro', () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn('Sì, avanti', () => this.next(), 'primary'));
     } else {
       const r = this.result;
       if (!r) {
         msg.className = 'msg err';
         msg.textContent = 'Non riesco a ricavare selettori affidabili da questa card.';
         hint.textContent = 'Prova con un altro post, meglio se senza immagini o commenti in anteprima.';
-        row.append(btn('Indietro', () => this.back()), h('div', 'grow'), cancel, btn('Riprova', () => this.back(), 'primary'));
+        row.append(btn('Indietro', () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn('Riprova', () => this.back(), 'primary'));
       } else {
         const n = r.posts.length;
         msg.className = `msg ${n >= 2 ? 'ok' : 'warn'}`;
@@ -384,7 +384,7 @@ export class SelectorPicker {
         hint.textContent = n >= 2 ? 'Ecco alcuni autori trovati con i nuovi selettori:' : 'Pochi risultati: scorri per caricare altri post e riprova, oppure salva comunque.';
         const sample = h('div', 'sample');
         for (const p of r.posts.slice(0, 6)) sample.append(h('span', '', p.authorName || '(senza nome)'));
-        row.append(btn('Indietro', () => this.back()), h('div', 'grow'), cancel, btn('Salva selettori', () => void this.save(), 'primary'));
+        row.append(btn('Indietro', () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn('Salva selettori', () => void this.save(), 'primary'));
         this.dock.replaceChildren(steps, msg, hint, sample, row);
         return;
       }

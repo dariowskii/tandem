@@ -4,14 +4,15 @@ export const PICKER_CSS = `
 * { box-sizing: border-box; }
 .layer {
   position: fixed; inset: 0; z-index: 2147483646; pointer-events: none;
-  font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --accent: #0ea5e9; --accent-rgb: 14,165,233;
-  --text: #22c55e; --text-rgb: 34,197,94;
-  --author: #a855f7; --author-rgb: 168,85,247;
+  font: 14px/1.43 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
+  /* Colori LinkedIn: blu per la card, verde per il testo, viola "Supporto" per l'autore */
+  --accent: #0a66c2; --accent-rgb: 10,102,194;
+  --text: #01754f; --text-rgb: 1,117,79;
+  --author: #715e86; --author-rgb: 113,94,134;
 }
 .catcher { position: fixed; inset: 0; pointer-events: auto; cursor: crosshair; background: transparent; }
 .scrim {
-  position: fixed; inset: 0; background: rgba(15,23,42,.38);
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
   opacity: 0; transition: opacity .35s ease;
 }
 .layer.ready .catcher { position: fixed; inset: 0; pointer-events: auto; cursor: crosshair; background: transparent; }
@@ -19,8 +20,8 @@ export const PICKER_CSS = `
 .layer.has-target .catcher { position: fixed; inset: 0; pointer-events: auto; cursor: crosshair; background: transparent; }
 .scrim { opacity: 0; }
 .spot {
-  position: fixed; left: 0; top: 0; width: 0; height: 0; border-radius: 14px;
-  box-shadow: 0 0 0 200vmax rgba(15,23,42,.38);
+  position: fixed; left: 0; top: 0; width: 0; height: 0; border-radius: 10px;
+  box-shadow: 0 0 0 200vmax rgba(0,0,0,.45);
   opacity: 0; transition: opacity .25s ease, border-radius .3s ease;
   will-change: transform, width, height;
 }
@@ -65,11 +66,10 @@ export const PICKER_CSS = `
 .dock {
   position: fixed; left: 50%; bottom: 24px; translate: -50% 24px; opacity: 0;
   pointer-events: auto; display: flex; flex-direction: column; gap: 10px;
-  min-width: 380px; max-width: min(560px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 16px;
-  background: rgba(255,255,255,.96); color: #0f172a; border: 1px solid rgba(15,23,42,.08);
-  box-shadow: 0 20px 60px rgba(15,23,42,.25);
+  min-width: 400px; max-width: min(560px, calc(100vw - 32px)); padding: 16px; border-radius: 8px;
+  background: #fff; color: rgba(0,0,0,.9);
+  box-shadow: 0 0 0 1px rgba(140,140,140,.2), 0 12px 32px rgba(0,0,0,.25);
   transition: translate .45s cubic-bezier(.34,1.56,.64,1), opacity .3s ease;
-  backdrop-filter: blur(8px);
 }
 .layer.ready .dock { translate: -50% 0; opacity: 1; }
 .steps { display: flex; align-items: center; gap: 6px; font-size: 12px; }
@@ -79,27 +79,34 @@ export const PICKER_CSS = `
 .step.active i { background: var(--accent); color: #fff; scale: 1.12; }
 .step.done i { background: var(--text); color: #fff; }
 .sep { flex: 1; height: 1px; background: rgba(148,163,184,.35); min-width: 12px; }
-.msg { font-size: 14px; font-weight: 500; }
-.muted { color: #64748b; font-size: 12px; }
+.msg { font-size: 16px; font-weight: 600; }
+.muted { color: rgba(0,0,0,.6); font-size: 13px; }
 .row { display: flex; align-items: center; gap: 8px; }
 .row .grow { flex: 1; }
 .dock button {
-  font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
-  border: 1px solid rgba(15,23,42,.15); background: transparent; color: #0f172a;
-  transition: background .15s ease, scale .1s ease;
+  font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 5px 16px; border-radius: 999px; cursor: pointer;
+  border: 0; background: transparent; color: rgba(0,0,0,.6);
+  transition: background .15s ease, box-shadow .15s ease, color .15s ease, scale .1s ease;
 }
-.dock button:hover { background: rgba(148,163,184,.15); }
+.dock button:hover { background: rgba(0,0,0,.08); color: rgba(0,0,0,.9); }
 .dock button:active { scale: .97; }
-.dock button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.dock button.primary:hover { background: #0284c7; }
+.dock button.secondary { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.dock button.secondary:hover { background: rgba(112,181,249,.1); color: #004182; box-shadow: inset 0 0 0 2px #004182; }
+.dock button.primary { background: var(--accent); color: #fff; }
+.dock button.primary:hover { background: #004182; color: #fff; }
 .dock button:disabled { opacity: .5; cursor: default; }
-.ok { color: #16a34a; } .warn { color: #d97706; } .err { color: #dc2626; }
+.ok { color: #01754f; } .warn { color: #915907; } .err { color: #cc1016; }
 .sample { font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px; }
-.sample span { padding: 2px 8px; border-radius: 999px; background: rgba(148,163,184,.18); }
+.sample span { padding: 3px 10px; border-radius: 999px; background: #eef3f8; color: #004182; font-weight: 600; }
 @media (prefers-color-scheme: dark) {
-  .dock { background: rgba(23,23,23,.94); color: #f5f5f5; border-color: rgba(255,255,255,.1); }
-  .dock button:not(.primary) { color: #f5f5f5; border-color: rgba(255,255,255,.2); }
-  .dock .muted { color: #a3a3a3; }
+  .layer { --accent: #71b7fb; --accent-rgb: 113,183,251; }
+  .dock { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 12px 32px rgba(0,0,0,.6); }
+  .dock .muted { color: rgba(255,255,255,.6); }
+  .dock button:not(.primary):not(.secondary) { color: rgba(255,255,255,.6); }
+  .dock button:not(.primary):not(.secondary):hover { background: rgba(255,255,255,.08); color: #fff; }
+  .dock button.primary { color: #000; }
+  .dock button.primary:hover { background: #a8d4ff; color: #000; }
+  .sample span { background: rgba(113,183,251,.12); color: #a8d4ff; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

@@ -1,21 +1,26 @@
-/** Stili dei badge in pagina: tutti dentro lo shadow root, nessun CSS nella pagina LinkedIn. */
+/**
+ * Stili dei badge in pagina: tutti dentro lo shadow root, nessun CSS nella
+ * pagina LinkedIn. Linguaggio visivo di LinkedIn (blu #0a66c2, card bianche
+ * con bordo sottile, pulsanti a pillola, colori ufficiali delle reazioni)
+ * per sembrare parte del feed.
+ */
 export const BADGE_CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; }
 .wrap {
   position: absolute; top: 6px; right: 96px; z-index: 3;
-  font: 500 12px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --c: #4f46e5; --c-rgb: 79,70,229; --fg: #fff;
+  font: 600 12px/1 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
+  --c: #0a66c2; --c-rgb: 10,102,194; --fg: #fff;
 }
 .pill {
   position: relative; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 4px;
   border: 0; border-radius: 999px; cursor: pointer; color: var(--fg); background: var(--c);
-  box-shadow: 0 4px 14px rgba(var(--c-rgb), .35), inset 0 0 0 1px rgba(255,255,255,.18);
+  box-shadow: 0 1px 2px rgba(0,0,0,.15), inset 0 0 0 1px rgba(255,255,255,.12);
   animation: enter .55s cubic-bezier(.34,1.56,.64,1) both;
   transition: background .35s ease, box-shadow .35s ease, transform .2s ease, opacity .3s ease, padding .4s cubic-bezier(.34,1.3,.64,1), gap .4s ease;
   white-space: nowrap; font: inherit;
 }
-.pill:hover { transform: translateY(-1px) scale(1.03); box-shadow: 0 8px 22px rgba(var(--c-rgb), .45), inset 0 0 0 1px rgba(255,255,255,.25); }
+.pill:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(var(--c-rgb), .35), inset 0 0 0 1px rgba(255,255,255,.2); }
 .pill:active { transform: scale(.97); }
 .mark { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.95); flex: none; }
 .mark svg { width: 12px; height: 12px; }
@@ -24,7 +29,7 @@ export const BADGE_CSS = `
 .label { display: inline-block; animation: swap .35s ease both; }
 
 /* Stati */
-.s-collected { --c: #4f46e5; --c-rgb: 79,70,229; }
+.s-collected { --c: #0a66c2; --c-rgb: 10,102,194; }
 .s-collected::after { content: ''; position: absolute; inset: 0; border-radius: inherit; animation: ring 2.6s ease-out .3s infinite; pointer-events: none; }
 
 /* Stati discreti (raccolto, filtrato): solo l'icona, si allargano al passaggio del mouse. */
@@ -39,36 +44,42 @@ export const BADGE_CSS = `
 .s-filtered.compact:hover { opacity: 1; }
 .s-pending {
   /* @property non funziona negli shadow root: il bordo gira ruotando uno pseudo-elemento. */
-  --c: #1e1b4b; --c-rgb: 99,102,241;
+  --c: #004182; --c-rgb: 10,102,194;
   background: transparent; overflow: hidden; isolation: isolate;
   animation: enter .55s cubic-bezier(.34,1.56,.64,1) both, glow 2.4s ease-in-out infinite;
 }
 .s-pending::before {
   content: ''; position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; margin: -120px 0 0 -120px; z-index: -2;
   background:
-    conic-gradient(from 0deg, transparent 0 42%, rgba(99,102,241,.85) 60%, #22d3ee 78%, #f0abfc 87%, #fff 90%, transparent 91%),
-    conic-gradient(from 180deg, rgba(99,102,241,.35), rgba(34,211,238,.35), rgba(245,158,11,.3), rgba(99,102,241,.35));
+    conic-gradient(from 0deg, transparent 0 42%, rgba(10,102,194,.9) 60%, #378fe9 76%, #70b5f9 86%, #fff 90%, transparent 91%),
+    conic-gradient(from 180deg, rgba(10,102,194,.35), rgba(112,181,249,.35), rgba(10,102,194,.35));
   animation: rot 1.5s linear infinite;
 }
 .s-pending::after {
   content: ''; position: absolute; inset: 2px; border-radius: inherit; z-index: -1;
-  background: linear-gradient(135deg, #1e1b4b, #312e81);
+  background: linear-gradient(135deg, #004182, #0a66c2);
 }
 .s-pending .label {
-  background: linear-gradient(90deg, #a5b4fc 0%, #ffffff 45%, #67e8f9 55%, #a5b4fc 100%);
+  background: linear-gradient(90deg, #b6cee8 0%, #ffffff 45%, #70b5f9 55%, #b6cee8 100%);
   background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: swap .35s ease both, shimmer 1.6s linear infinite;
 }
 .s-pending .mark { animation: breathe 1.5s ease-in-out infinite; }
-.s-comment { --c: #0284c7; --c-rgb: 2,132,199; }
-.s-repost { --c: #059669; --c-rgb: 5,150,105; }
-.s-react { --c: #d97706; --c-rgb: 217,119,6; }
-.s-skip, .s-filtered { --c: #737373; --c-rgb: 115,115,115; opacity: .55; }
+.s-comment { --c: #0a66c2; --c-rgb: 10,102,194; }
+.s-repost { --c: #01754f; --c-rgb: 1,117,79; }
+/* Reazioni: i colori delle icone ufficiali di LinkedIn */
+.s-react, .s-react.r-like { --c: #378fe9; --c-rgb: 55,143,233; }
+.s-react.r-celebrate { --c: #44712e; --c-rgb: 68,113,46; }
+.s-react.r-support { --c: #715e86; --c-rgb: 113,94,134; }
+.s-react.r-love { --c: #df704d; --c-rgb: 223,112,77; }
+.s-react.r-insightful { --c: #c37d16; --c-rgb: 195,125,22; }
+.s-react.r-funny { --c: #1a707e; --c-rgb: 26,112,126; }
+.s-skip, .s-filtered { --c: #666666; --c-rgb: 102,102,102; opacity: .55; }
 .s-skip:hover, .s-filtered:hover { opacity: 1; }
-.s-paused { --c: #b45309; --c-rgb: 180,83,9; }
-.s-error { --c: #dc2626; --c-rgb: 220,38,38; }
-.s-done { --c: #16a34a; --c-rgb: 22,163,74; opacity: .7; }
-.s-dismissed { --c: #737373; --c-rgb: 115,115,115; opacity: .45; }
+.s-paused { --c: #915907; --c-rgb: 145,89,7; }
+.s-error { --c: #cc1016; --c-rgb: 204,16,22; }
+.s-done { --c: #01754f; --c-rgb: 1,117,79; opacity: .7; }
+.s-dismissed { --c: #666666; --c-rgb: 102,102,102; opacity: .45; }
 .bump { animation: bump .5s cubic-bezier(.34,1.56,.64,1); }
 
 /* Scintille per i post molto rilevanti */
@@ -80,101 +91,138 @@ export const BADGE_CSS = `
 .companions { display: flex; gap: 4px; align-items: center; }
 .mini {
   display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px;
-  font: 600 11px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; white-space: nowrap;
+  font: 600 11px/1 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif; white-space: nowrap;
   color: var(--mc); background: var(--mb); box-shadow: inset 0 0 0 1px var(--mr);
   animation: slidein .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 90ms);
 }
-.mini.lead { --mc: #6d28d9; --mb: #f5f3ff; --mr: #ddd6fe; }
-.mini.colleague { --mc: #047857; --mb: #ecfdf5; --mr: #a7f3d0; }
-.mini.competitor { --mc: #be123c; --mb: #fff1f2; --mr: #fecdd3; }
-.mini.watch { --mc: #0369a1; --mb: #f0f9ff; --mr: #bae6fd; }
-.mini.signal { --mc: #92400e; --mb: #fffbeb; --mr: #fde68a; }
-.mini.repost { --mc: #374151; --mb: #f9fafb; --mr: #e5e7eb; }
+.mini.lead { --mc: #004182; --mb: #dce6f1; --mr: #b6cee8; }
+.mini.colleague { --mc: #01754f; --mb: #daebd1; --mr: #b4d8a6; }
+.mini.competitor { --mc: #b24020; --mb: #fce2ba; --mr: #f5c48a; }
+.mini.watch { --mc: #715e86; --mb: #ece6f3; --mr: #d5cae3; }
+.mini.signal { --mc: #915907; --mb: #fcf0d8; --mr: #f3d8a3; }
+.mini.repost { --mc: rgba(0,0,0,.6); --mb: #fff; --mr: #d9d9d9; }
+@media (prefers-color-scheme: dark) {
+  .mini.lead { --mc: #71b7fb; --mb: rgba(113,183,251,.12); --mr: rgba(113,183,251,.35); }
+  .mini.colleague { --mc: #7fc15e; --mb: rgba(127,193,94,.12); --mr: rgba(127,193,94,.35); }
+  .mini.competitor { --mc: #f5987e; --mb: rgba(245,152,126,.12); --mr: rgba(245,152,126,.35); }
+  .mini.watch { --mc: #c4b0dc; --mb: rgba(196,176,220,.12); --mr: rgba(196,176,220,.35); }
+  .mini.signal { --mc: #e7a33e; --mb: rgba(231,163,62,.12); --mr: rgba(231,163,62,.35); }
+  .mini.repost { --mc: rgba(255,255,255,.7); --mb: #1b1f23; --mr: #38434f; }
+}
 
 /* Guida con freccia verso il pulsante di LinkedIn */
 .layer { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
 .target-ring {
   position: absolute; border-radius: 999px; pointer-events: none;
-  box-shadow: 0 0 0 2px #6366f1, 0 0 0 6px rgba(99,102,241,.25);
+  box-shadow: 0 0 0 2px #0a66c2, 0 0 0 6px rgba(10,102,194,.2);
   animation: target 1.6s ease-in-out infinite, fadein .3s ease both;
 }
 .coach {
-  position: absolute; width: 270px; padding: 12px 12px 10px; border-radius: 14px; pointer-events: auto;
-  background: linear-gradient(160deg, #1e1b4b, #312e81 60%, #3730a3); color: #eef2ff;
-  box-shadow: 0 16px 40px rgba(30,27,75,.45), inset 0 0 0 1px rgba(255,255,255,.08);
-  font: 400 12.5px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  position: absolute; width: 288px; padding: 14px 14px 12px; border-radius: 8px; pointer-events: auto;
+  background: #fff; color: rgba(0,0,0,.9);
+  box-shadow: 0 0 0 1px rgba(140,140,140,.2), 0 8px 24px rgba(0,0,0,.18);
+  font: 400 14px/1.43 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
   transform-origin: var(--ox, 24px) 100%; animation: coachin .55s cubic-bezier(.34,1.56,.64,1) both;
 }
 .coach.out { animation: coachout .25s ease forwards; }
 .coach::after {
   content: ''; position: absolute; bottom: -7px; left: var(--ax, 24px); width: 14px; height: 14px; margin-left: -7px;
-  background: #3730a3; transform: rotate(45deg); border-radius: 2px;
+  background: #fff; transform: rotate(45deg); border-radius: 2px;
+  box-shadow: 1px 1px 0 0 rgba(140,140,140,.25);
   animation: nudge 1.2s ease-in-out infinite;
 }
 .coach .head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.coach .emoji { font-size: 20px; line-height: 1; animation: wiggle 1.8s ease-in-out infinite; }
-.coach .title { font-weight: 650; font-size: 13px; flex: 1; }
-.coach .x { all: unset; cursor: pointer; opacity: .6; padding: 2px 4px; border-radius: 6px; }
-.coach .x:hover { opacity: 1; background: rgba(255,255,255,.12); }
-.coach ol { margin: 0 0 8px; padding-left: 18px; color: #c7d2fe; }
-.coach li { margin: 2px 0; }
-.coach .actions { display: flex; justify-content: flex-end; gap: 6px; }
+.coach .emoji { font-size: 22px; line-height: 1; animation: wiggle 1.8s ease-in-out infinite; }
+.coach .title { font-weight: 600; font-size: 16px; flex: 1; }
+.coach .x { all: unset; cursor: pointer; color: rgba(0,0,0,.6); width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; }
+.coach .x:hover { background: rgba(0,0,0,.08); color: rgba(0,0,0,.9); }
+.coach ol { margin: 0 0 12px; padding-left: 20px; color: rgba(0,0,0,.6); font-size: 13px; }
+.coach li { margin: 3px 0; }
+.coach .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .coach .cbtn {
-  all: unset; cursor: pointer; font-weight: 600; font-size: 12px; padding: 6px 10px; border-radius: 8px;
-  background: rgba(255,255,255,.12); color: #fff; transition: background .15s ease, transform .1s ease;
+  all: unset; cursor: pointer; font-weight: 600; font-size: 14px; line-height: 20px; padding: 5px 16px; border-radius: 999px;
+  color: #0a66c2; box-shadow: inset 0 0 0 1px #0a66c2; transition: background .15s ease, box-shadow .15s ease, transform .1s ease;
 }
-.coach .cbtn:hover { background: rgba(255,255,255,.2); }
+.coach .cbtn:hover { background: rgba(112,181,249,.1); box-shadow: inset 0 0 0 2px #004182; color: #004182; }
 .coach .cbtn:active { transform: scale(.96); }
-.coach .cbtn.primary { background: #f59e0b; color: #1e1b4b; }
-.coach .cbtn.primary:hover { background: #fbbf24; }
-
-/* Pulsante "Salva come esempio" sul box commento di LinkedIn */
-.save {
-  position: absolute; pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px 0 6px;
-  border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap;
-  font: 600 11.5px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #f59e0b; color: #451a03; box-shadow: 0 6px 18px rgba(245,158,11,.4), inset 0 0 0 1px rgba(255,255,255,.35);
-  animation: savein .5s cubic-bezier(.34,1.56,.64,1) both;
-  transition: background .3s ease, color .3s ease, box-shadow .3s ease, transform .15s ease, opacity .25s ease;
+.coach .cbtn.primary { background: #0a66c2; color: #fff; box-shadow: none; }
+.coach .cbtn.primary:hover { background: #004182; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  .coach { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.6); }
+  .coach::after { background: #1b1f23; box-shadow: 1px 1px 0 0 rgba(255,255,255,.12); }
+  .coach ol { color: rgba(255,255,255,.6); }
+  .coach .x { color: rgba(255,255,255,.6); }
+  .coach .x:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .coach .cbtn { color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb; }
+  .coach .cbtn:hover { color: #a8d4ff; box-shadow: inset 0 0 0 2px #a8d4ff; background: rgba(113,183,251,.1); }
+  .coach .cbtn.primary { background: #71b7fb; color: #000; }
+  .coach .cbtn.primary:hover { background: #a8d4ff; color: #000; }
 }
-.save:hover { transform: translateY(-1px) scale(1.04); box-shadow: 0 10px 24px rgba(245,158,11,.5); }
+
+/* Pulsante "Salva come esempio" sul box commento di LinkedIn (pulsante secondario LinkedIn) */
+.save {
+  position: absolute; pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 8px;
+  border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  font: 600 13px/1 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
+  background: #fff; color: #0a66c2; box-shadow: inset 0 0 0 1px #0a66c2, 0 2px 8px rgba(0,0,0,.12);
+  animation: savein .5s cubic-bezier(.34,1.56,.64,1) both;
+  transition: background .25s ease, color .25s ease, box-shadow .2s ease, transform .15s ease, opacity .25s ease;
+}
+.save:hover { background: #eef3f8; color: #004182; box-shadow: inset 0 0 0 2px #004182, 0 4px 12px rgba(0,0,0,.14); transform: translateY(-1px); }
 .save:active { transform: scale(.96); }
-.save .ico { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.55); font-size: 10px; }
-.save.saved { background: #059669; color: #fff; box-shadow: 0 6px 18px rgba(5,150,105,.4); }
+.save .ico { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #0a66c2; color: #fff; font-size: 10px; }
+.save.saved { background: #01754f; color: #fff; box-shadow: 0 2px 8px rgba(1,117,79,.35); }
 .save.saved .ico { background: rgba(255,255,255,.25); animation: bump .5s cubic-bezier(.34,1.56,.64,1); }
 .save.out { animation: saveout .25s ease forwards; }
 .toast {
-  position: absolute; pointer-events: none; padding: 6px 10px; border-radius: 10px; white-space: nowrap;
-  font: 600 11.5px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #1e1b4b; color: #e0e7ff; box-shadow: 0 8px 22px rgba(30,27,75,.35);
+  position: absolute; pointer-events: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; white-space: nowrap;
+  font: 600 13px/1 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
+  background: #fff; color: rgba(0,0,0,.9); box-shadow: 0 0 0 1px rgba(140,140,140,.2), 0 6px 18px rgba(0,0,0,.18);
   animation: savein .45s cubic-bezier(.34,1.56,.64,1) both, saveout .3s ease 2.2s forwards;
 }
+.toast::before { content: '✓'; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #01754f; color: #fff; font-size: 11px; }
+@media (prefers-color-scheme: dark) {
+  .save { background: #1b1f23; color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb, 0 2px 8px rgba(0,0,0,.4); }
+  .save:hover { background: #22282d; color: #a8d4ff; box-shadow: inset 0 0 0 2px #a8d4ff; }
+  .save .ico { background: #71b7fb; color: #000; }
+  .toast { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.5); }
+}
 
-/* Popover */
+/* Popover (stile menu/card LinkedIn) */
 .pop {
-  position: absolute; top: 34px; right: 0; width: 300px; padding: 12px; border-radius: 14px;
-  background: #fff; color: #0f172a; box-shadow: 0 18px 50px rgba(15,23,42,.22), 0 0 0 1px rgba(15,23,42,.06);
-  font: 400 12.5px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  position: absolute; top: 36px; right: 0; width: 320px; padding: 14px; border-radius: 8px;
+  background: #fff; color: rgba(0,0,0,.9);
+  box-shadow: 0 0 0 1px rgba(140,140,140,.2), 0 4px 16px rgba(0,0,0,.16);
+  font: 400 14px/1.43 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
   transform-origin: top right; animation: pop .35s cubic-bezier(.34,1.56,.64,1) both; cursor: default; white-space: normal;
 }
 .pop[hidden] { display: none; }
-.pop h4 { margin: 0 0 6px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-.pop p { margin: 0 0 8px; color: #475569; }
-.tag { padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 600; }
-.lead { background: #f5f3ff; color: #6d28d9; border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
-.draft { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; color: #0f172a; user-select: text; }
-.row { display: flex; gap: 6px; justify-content: flex-end; }
-.btn { font: 500 12px/1 inherit; font-family: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #0f172a; cursor: pointer; }
-.btn:hover { background: #f1f5f9; }
-.btn.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
-.btn.primary:hover { background: #4338ca; }
+.pop h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.pop p { margin: 0 0 10px; color: rgba(0,0,0,.6); font-size: 13px; }
+.tag { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.lead { background: #eef3f8; color: #004182; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 13px; }
+.draft { background: #f4f2ee; border-radius: 8px; padding: 10px; margin-bottom: 12px; color: rgba(0,0,0,.9); font-size: 13px; user-select: text; }
+.row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.btn {
+  font: 600 14px/20px -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif; padding: 5px 14px; border-radius: 999px; border: 0; cursor: pointer;
+  background: transparent; color: rgba(0,0,0,.6); transition: background .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.btn:hover { background: rgba(0,0,0,.08); color: rgba(0,0,0,.9); }
+.btn.secondary { color: #0a66c2; box-shadow: inset 0 0 0 1px #0a66c2; }
+.btn.secondary:hover { background: rgba(112,181,249,.1); color: #004182; box-shadow: inset 0 0 0 2px #004182; }
+.btn.primary { background: #0a66c2; color: #fff; }
+.btn.primary:hover { background: #004182; color: #fff; }
 @media (prefers-color-scheme: dark) {
-  .pop { background: #171717; color: #f5f5f5; box-shadow: 0 18px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); }
-  .pop p { color: #a3a3a3; }
-  .draft { background: #0a0a0a; border-color: #262626; color: #f5f5f5; }
-  .lead { background: #2e1065; color: #ddd6fe; }
-  .btn { background: #171717; border-color: #333; color: #f5f5f5; }
-  .btn:hover { background: #262626; }
+  .pop { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 4px 16px rgba(0,0,0,.6); }
+  .pop p { color: rgba(255,255,255,.6); }
+  .draft { background: #000; color: rgba(255,255,255,.9); }
+  .lead { background: rgba(113,183,251,.12); color: #a8d4ff; }
+  .btn { color: rgba(255,255,255,.6); }
+  .btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .btn.secondary { color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb; }
+  .btn.secondary:hover { color: #a8d4ff; box-shadow: inset 0 0 0 2px #a8d4ff; }
+  .btn.primary { background: #71b7fb; color: #000; }
+  .btn.primary:hover { background: #a8d4ff; }
 }
 
 @keyframes enter { from { opacity: 0; transform: translateY(-8px) scale(.6); } to { opacity: 1; transform: none; } }
@@ -182,8 +230,8 @@ export const BADGE_CSS = `
 @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(var(--c-rgb), .5); } 70%, 100% { box-shadow: 0 0 0 10px rgba(var(--c-rgb), 0); } }
 @keyframes rot { to { transform: rotate(360deg); } }
 @keyframes glow {
-  0%, 100% { box-shadow: 0 0 10px rgba(99,102,241,.45), 0 0 0 0 rgba(34,211,238,0); }
-  50% { box-shadow: 0 0 18px rgba(34,211,238,.55), 0 0 0 3px rgba(34,211,238,.12); }
+  0%, 100% { box-shadow: 0 0 8px rgba(10,102,194,.4), 0 0 0 0 rgba(112,181,249,0); }
+  50% { box-shadow: 0 0 16px rgba(112,181,249,.55), 0 0 0 3px rgba(112,181,249,.15); }
 }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(.86) rotate(-8deg); } }
@@ -193,7 +241,7 @@ export const BADGE_CSS = `
 @keyframes saveout { to { opacity: 0; transform: translateY(-4px) scale(.9); } }
 @keyframes slidein { from { opacity: 0; transform: translateX(10px) scale(.7); } to { opacity: 1; transform: none; } }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-@keyframes target { 0%, 100% { box-shadow: 0 0 0 2px #6366f1, 0 0 0 4px rgba(99,102,241,.3); } 50% { box-shadow: 0 0 0 2px #22d3ee, 0 0 0 10px rgba(34,211,238,0); } }
+@keyframes target { 0%, 100% { box-shadow: 0 0 0 2px #0a66c2, 0 0 0 4px rgba(10,102,194,.25); } 50% { box-shadow: 0 0 0 2px #378fe9, 0 0 0 10px rgba(55,143,233,0); } }
 @keyframes coachin { from { opacity: 0; transform: translateY(10px) scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes coachout { to { opacity: 0; transform: translateY(6px) scale(.92); } }
 @keyframes nudge { 0%, 100% { transform: translateY(0) rotate(45deg); } 50% { transform: translateY(3px) rotate(45deg); } }

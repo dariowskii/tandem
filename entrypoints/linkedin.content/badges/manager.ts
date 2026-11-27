@@ -232,7 +232,7 @@ export class BadgeManager {
     entry.composer = null;
     const toast = document.createElement('div');
     toast.className = 'toast';
-    toast.textContent = '✓ Commento salvato tra le risposte usate';
+    toast.textContent = 'Commento salvato tra le risposte usate';
     const origin = entry.host.getBoundingClientRect();
     const r = button.getBoundingClientRect();
     toast.style.top = `${Math.round(r.top - origin.top - 34)}px`;
@@ -444,7 +444,7 @@ export class BadgeManager {
 
     const pill = entry.pill;
     // Raccolto e filtrato sono discreti: solo icona, il testo compare al passaggio del mouse.
-    pill.className = `pill s-${state}${state === 'collected' || state === 'filtered' ? ' compact' : ''}`;
+    pill.className = `pill s-${state}${state === 'react' ? ` r-${s?.reaction ?? 'like'}` : ''}${state === 'collected' || state === 'filtered' ? ' compact' : ''}`;
     pill.replaceChildren();
     const mark = document.createElement('span');
     mark.className = 'mark';
@@ -721,7 +721,7 @@ export class BadgeManager {
       if (s.reason) pop.append(el('p', '', s.reason));
       if (s.leadSignal) pop.append(el('div', 'lead', `Segnale lead: ${s.leadSignal}`));
       if (s.draft) pop.append(el('div', 'draft', s.draft));
-      const how = el('button', 'btn', 'Come fare');
+      const how = el('button', 'btn secondary', 'Come fare');
       how.addEventListener('click', () => {
         pop.hidden = true;
         this.showCoach(entry);
