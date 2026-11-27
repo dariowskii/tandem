@@ -244,5 +244,21 @@
       "other": "Salva {count} nella memoria"
     },
     "ignoreAll": "Ignora tutti"
+  },
+  "ideas": {
+    "title": "Idee per un post",
+    "sub": "Proposte di post basate su commenti, reazioni e post visti di recente, con un’idea di immagine. Lo stesso aiuto c’è nel box «Crea post» di LinkedIn.",
+    "hintPlaceholder": "Di cosa vuoi parlare? (facoltativo)",
+    "generate": "Genera",
+    "generating": "Genero…",
+    "noResponse": "Nessuna risposta dal background.",
+    "failed": "Idee non generate: {error}",
+    "showAll": "Mostra tutto",
+    "showLess": "Mostra meno",
+    "searchImages": "Cerca foto",
+    "basedOn": "Perché: {reason}",
+    "copyAndWrite": "Copia e scrivi",
+    "copy": "Copia",
+    "copied": "Copiato"
   }
 }

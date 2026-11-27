@@ -244,5 +244,21 @@
       "other": "Save {count} to memory"
     },
     "ignoreAll": "Ignore all"
+  },
+  "ideas": {
+    "title": "Post ideas",
+    "sub": "Post suggestions based on your recent comments, reactions and posts you’ve seen, with an image idea. The same help is in LinkedIn’s “Start a post” box.",
+    "hintPlaceholder": "What do you want to talk about? (optional)",
+    "generate": "Generate",
+    "generating": "Generating…",
+    "noResponse": "No response from the background.",
+    "failed": "Couldn’t generate ideas: {error}",
+    "showAll": "Show all",
+    "showLess": "Show less",
+    "searchImages": "Find photos",
+    "basedOn": "Why: {reason}",
+    "copyAndWrite": "Copy and write",
+    "copy": "Copy",
+    "copied": "Copied"
   }
 }

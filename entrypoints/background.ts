@@ -3,6 +3,7 @@ import { mergePast, pastCommentsItem, type PastComment } from '@/lib/past-commen
 import { normalize } from '@/lib/text';
 import { initI18n } from '@/lib/i18n/setup';
 import { languageName, translateDraft } from '@/lib/translate';
+import { generatePostIdeas } from '@/lib/post-ideas';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
@@ -49,6 +50,13 @@ export default defineBackground(() => {
     if (msg.type === 'train:variants') {
       void generateVariants(msg.limit ?? 10).then(
         (count) => sendResponse({ ok: true, count }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
+    if (msg.type === 'ideas:generate') {
+      void generatePostIdeas({ hint: msg.hint }).then(
+        (ideas) => sendResponse({ ok: true, ideas }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
       return true;

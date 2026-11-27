@@ -30,6 +30,7 @@ import { StatusStrip, type PipelineState } from './components/StatusStrip';
 import { Trainer } from './components/trainer/Trainer';
 import { ProfileView } from './components/profile/ProfileView';
 import { PastComments } from './components/profile/PastComments';
+import { PostIdeas } from './components/profile/PostIdeas';
 import { pastCommentsItem } from '@/lib/past-comments';
 
 type Tab = 'me' | 'collected' | 'proposals' | 'train' | 'history';
@@ -328,6 +329,7 @@ export default function App() {
             profile ? (
               <>
                 <PastComments />
+                <PostIdeas />
                 <ProfileView profileId={profile.id} autoSynthesis={!!settings.memory?.autoSynthesis} onTrain={() => setView('train')} />
               </>
             ) : null

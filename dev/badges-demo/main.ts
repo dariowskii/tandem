@@ -11,6 +11,16 @@ const statuses = new Map<string, PostBadgeStatus>();
       ((window as unknown as { __msgs: unknown[] }).__msgs ??= []).push(m);
       if (m.type === 'posts:status') return (m.urns ?? []).flatMap((u) => (statuses.has(u) ? [statuses.get(u)!] : []));
       if (m.type === 'posts:analyze') for (const u of m.urns ?? []) statuses.set(u, { urn: u, state: 'pending', userState: 'open' });
+      if (m.type === 'ideas:generate') {
+        await new Promise((r) => setTimeout(r, 1500));
+        return {
+          ok: true,
+          ideas: [
+            { title: 'Idempotenza: la lezione che nessuno ti dice', angle: 'Il tema che commenti di più questa settimana.', text: 'Abbiamo perso due settimane per un consumer che processava lo stesso evento due volte.\n\nNon era un bug: era un’assunzione. Voi come lo gestite?', image: { description: 'Schema con producer, broker e due consumer, con un evento duplicato in rosso.', searchQuery: 'message queue diagram' }, basedOn: 'I tuoi commenti sulle architetture a eventi.' },
+            { title: 'Flutter su dispositivi entry-level', angle: 'Controcorrente rispetto ai benchmark nel feed.', text: 'I benchmark di Impeller sono ottimi. Sui telefoni dei nostri utenti, meno. Misurate sui dispositivi dei vostri utenti.', image: { description: 'Tre smartphone economici su una scrivania.', searchQuery: 'budget smartphones' }, basedOn: 'Il post di Paolo Neri su Impeller.' },
+          ],
+        };
+      }
       // Traduzione finta: in inglese, o ritorno all'originale.
       if (m.type === 'draft:translate') {
         const st = statuses.get(m.urn ?? '');
@@ -57,6 +67,17 @@ const composer = document.createElement('div');
 composer.style.cssText = 'margin-top:12px;border:1px solid #8888;border-radius:24px;padding:12px 16px;display:flex;flex-direction:column;gap:8px';
 composer.innerHTML = '<div contenteditable="true" role="textbox" aria-label="Testo del commento" style="min-height:22px;outline:none"></div><div style="display:flex;justify-content:flex-end"><button style="background:#0a66c2;color:#fff;border-radius:999px;padding:6px 14px">Commenta</button></div>';
 firstCard.append(composer);
+
+// Box «Crea post» finto (finestra di dialogo con editor e «Pubblica»), per le idee di post.
+const dialog = document.createElement('div');
+dialog.setAttribute('role', 'dialog');
+dialog.style.cssText = 'position:fixed;left:50%;top:40px;transform:translateX(-50%);width:min(640px,90vw);background:#fff;border-radius:12px;box-shadow:0 8px 30px #0004;padding:20px;display:none;flex-direction:column;gap:12px;z-index:50';
+dialog.innerHTML = '<div contenteditable="true" role="textbox" aria-label="Testo del post" style="min-height:160px;outline:none;font-size:18px">Condividi la tua opinione…</div><div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #ddd;padding-top:12px"><button aria-label="Programma">🕒</button><button style="background:#0a66c2;color:#fff;border-radius:999px;padding:6px 16px">Pubblica</button></div>';
+document.body.append(dialog);
+(window as unknown as { openComposer: () => void }).openComposer = () => (dialog.style.display = 'flex');
+if (location.hash === '#composer') dialog.style.display = 'flex';
+const [{ ComposerIdeas }] = await Promise.all([import('@/entrypoints/linkedin.content/composer-ideas')]);
+new ComposerIdeas().start();
 
 const badges = new BadgeManager();
 await badges.start();

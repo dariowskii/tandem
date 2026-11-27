@@ -52,5 +52,8 @@
   },
   "translate": {
     "noDraft": "Nessuna bozza da tradurre per questo post."
+  },
+  "ideas": {
+    "empty": "Il modello non ha restituito idee utilizzabili. Riprova o aggiungi un tema."
   }
 }

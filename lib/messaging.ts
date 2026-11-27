@@ -23,6 +23,7 @@ export type BackgroundMessage =
   | { type: 'train:variants'; limit?: number }
   | { type: 'profile:synthesize'; force?: boolean }
   | { type: 'memory:reindex' }
+  | { type: 'ideas:generate'; hint?: string }
   | { type: 'past:found'; items: Omit<import('./past-comments').PastComment, 'status' | 'foundAt'>[] }
   | { type: 'past:save'; commentUrns: string[] }
   | { type: 'past:ignore'; commentUrns: string[] }

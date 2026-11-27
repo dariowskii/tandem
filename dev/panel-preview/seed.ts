@@ -108,6 +108,7 @@ export async function seed(scenario: string) {
   if (scenario === 'allena') await seedTraining(now);
   if (scenario === 'tu') await seedProfile(now, true);
   if (scenario === 'tu' || scenario === 'passati') await seedPast(now);
+  if (scenario === 'tu' || scenario === 'idee') await seedIdeas(now);
   if (scenario === 'tu-locale') await seedProfile(now, false);
 }
 
@@ -212,4 +213,26 @@ async function seedPast(now: number) {
       }),
     ),
   );
+}
+
+const FAKE_IDEAS = [
+  {
+    title: 'Idempotenza: la lezione che nessuno ti dice',
+    angle: 'Hai commentato tre post sulle migrazioni a eventi questa settimana: è il tuo tema.',
+    text: 'Abbiamo perso due settimane per un consumer che processava lo stesso evento due volte.\n\nNon era un bug di codice: era un’assunzione. Pensavamo che il broker garantisse “exactly once”. Non lo fa quasi nessuno.\n\nCosa facciamo oggi:\n1) chiave di idempotenza in ogni messaggio\n2) outbox pattern dal primo giorno\n3) [numero] test di replay prima di ogni rilascio\n\nVoi come lo gestite?',
+    image: { description: 'Uno schema semplice con producer, broker e due consumer, con un evento duplicato evidenziato in rosso.', searchQuery: 'message queue diagram' },
+    basedOn: 'I tuoi commenti ai post di Giulia Verdi e Paolo Neri sulle architetture a eventi.',
+  },
+  {
+    title: 'Flutter su dispositivi entry-level',
+    angle: 'Un punto di vista controcorrente sui benchmark che hai visto nel feed.',
+    text: 'I benchmark di Impeller sono ottimi. Sui telefoni dei nostri utenti, meno.\n\nAbbiamo testato su [modello] da 150 €: frame time più stabile, ma tempi di avvio peggiori del [x]%.\n\nMorale: misurate sui dispositivi dei vostri utenti, non sul vostro.',
+    image: { description: 'Foto di tre smartphone economici affiancati su una scrivania, uno con un grafico delle prestazioni.', searchQuery: 'budget smartphones desk' },
+    basedOn: 'Il post di Paolo Neri su Impeller che hai trovato rilevante (77).',
+  },
+];
+
+async function seedIdeas(now: number) {
+  const { postIdeasItem } = await import('@/lib/post-ideas-store');
+  await postIdeasItem.setValue({ at: now, hint: '', ideas: FAKE_IDEAS });
 }

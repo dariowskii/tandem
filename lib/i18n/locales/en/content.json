@@ -127,5 +127,28 @@
       "other": "Tandem: found {count} comments of yours"
     },
     "review": "review them in the panel, You tab"
+  },
+  "ideas": {
+    "trigger": "Ideas",
+    "triggerTitle": "Tandem: post ideas from your recent activity",
+    "title": "Post ideas",
+    "close": "Close",
+    "sub": "Based on your recent comments, reactions and posts you’ve seen. Pick an idea, insert it and polish it: you do the posting.",
+    "hintPlaceholder": "What do you want to talk about? (optional)",
+    "generate": "Generate",
+    "step1": "Going through your recent activity…",
+    "step2": "Looking at the topics in your feed…",
+    "step3": "Writing the drafts…",
+    "noResponse": "No response from the extension.",
+    "failed": "Couldn’t generate ideas: {error}",
+    "showAll": "Show all",
+    "showLess": "Show less",
+    "image": "Image:",
+    "searchImages": "Find photos",
+    "basedOn": "Why: {reason}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "insert": "Insert into post",
+    "copiedFallback": "Copied: paste it into the box"
   }
 }

@@ -134,6 +134,13 @@ Tandem impara dal tuo modo di interagire. Tutto resta in IndexedDB, in questo br
   - nella tua pagina *Attività → Commenti* (`linkedin.com/in/me/recent-activity/comments`), man mano che scorri.
 
   Il tuo profilo si ricava dal link nella colonna laterale o dall'URL della pagina attività. I commenti si confermano nella tab *Tu*: quelli salvati contano come scritti da te, quelli non selezionati vengono ignorati. La chiave è l'URN del commento, e il testo è confrontato con quanto c'è già in memoria, quindi lo stesso commento non entra mai due volte.
+- **Idee per un post.** Nel box *Crea post* di LinkedIn compare il pulsante *Idee*, accanto a *Pubblica*; la stessa funzione c'è nella tab *Tu*. Tandem propone 3 post ricavati da:
+  - temi e tono del profilo e ritratto;
+  - i tuoi commenti e le tue reazioni recenti;
+  - i post più rilevanti visti nel feed;
+  - un tema facoltativo che scrivi tu.
+
+  Ogni idea ha il testo pronto, l'angolo, un'immagine da usare (descrizione e link *Cerca foto* su Unsplash) e il motivo. Nel testo i dettagli da completare restano segnaposto come `[numero]`. *Inserisci nel post* scrive il testo nel box; nel pannello c'è *Copia e scrivi*. Pubblichi sempre tu.
 - **Tu.** È il tuo profilo, calcolato in locale:
   - impronta di stile su 5 assi;
   - mix delle reazioni con i colori ufficiali;

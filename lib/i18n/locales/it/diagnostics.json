@@ -49,5 +49,12 @@
       "other": "Sintesi del profilo su {count} interazioni"
     },
     "done": "Profilo aggiornato"
+  },
+  "ideas": {
+    "start": "Idee per un post dal contesto recente",
+    "done": {
+      "one": "{count} idea per un post pronta",
+      "other": "{count} idee per un post pronte"
+    }
   }
 }

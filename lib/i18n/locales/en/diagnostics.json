@@ -49,5 +49,12 @@
       "other": "Profile synthesis from {count} interactions"
     },
     "done": "Profile updated"
+  },
+  "ideas": {
+    "start": "Post ideas from recent activity",
+    "done": {
+      "one": "{count} post idea ready",
+      "other": "{count} post ideas ready"
+    }
   }
 }

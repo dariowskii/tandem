@@ -127,5 +127,28 @@
       "other": "Tandem: {count} tuoi commenti trovati"
     },
     "review": "rivedili nel pannello, tab Tu"
+  },
+  "ideas": {
+    "trigger": "Idee",
+    "triggerTitle": "Tandem: idee per un post dalle tue attività recenti",
+    "title": "Idee per un post",
+    "close": "Chiudi",
+    "sub": "In base a commenti, reazioni e post visti di recente. Scegli un’idea, inseriscila e rifiniscila: pubblichi tu.",
+    "hintPlaceholder": "Di cosa vuoi parlare? (facoltativo)",
+    "generate": "Genera",
+    "step1": "Rileggo le tue attività recenti…",
+    "step2": "Guardo i temi del tuo feed…",
+    "step3": "Scrivo le bozze…",
+    "noResponse": "Nessuna risposta dall’estensione.",
+    "failed": "Idee non generate: {error}",
+    "showAll": "Mostra tutto",
+    "showLess": "Mostra meno",
+    "image": "Immagine:",
+    "searchImages": "Cerca foto",
+    "basedOn": "Perché: {reason}",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "insert": "Inserisci nel post",
+    "copiedFallback": "Copiato: incollalo nel box"
   }
 }

@@ -1,0 +1,361 @@
+import { t } from '@/lib/i18n';
+import { sendToBackground } from '@/lib/messaging';
+import { imageSearchUrl, postIdeasItem, type PostIdea } from '@/lib/post-ideas-store';
+import { linkedInIsDark, themed } from './theme';
+
+/** Pulsante di pubblicazione del box «Crea post» (IT/EN): serve a riconoscerlo, non è un testo nostro. */
+const PUBLISH_RE = /^(pubblica|post|publish)$/i;
+
+const CSS = themed(`
+:host { all: initial; }
+* { box-sizing: border-box; }
+.root { position: fixed; inset: 0; pointer-events: none; font: 400 14px/1.43 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: rgba(0,0,0,.9); }
+.trigger {
+  position: absolute; pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px 0 10px;
+  border: 0; border-radius: 999px; cursor: pointer; font: 600 14px/1 inherit; font-family: inherit; white-space: nowrap;
+  background: transparent; color: #0a66c2; box-shadow: inset 0 0 0 1px #0a66c2; transition: background .15s ease, box-shadow .15s ease;
+  animation: fadein .2s ease both;
+}
+.trigger:hover, .trigger[aria-expanded="true"] { background: rgba(112,181,249,.12); box-shadow: inset 0 0 0 2px #004182; color: #004182; }
+.trigger:focus-visible, .btn:focus-visible, .link:focus-visible, input:focus-visible { outline: 2px solid #0a66c2; outline-offset: 2px; }
+.trigger svg { width: 16px; height: 16px; }
+.panel {
+  position: absolute; pointer-events: auto; width: min(460px, calc(100vw - 32px)); max-height: min(70vh, 640px); overflow: auto; overscroll-behavior: contain;
+  padding: 16px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px rgba(140,140,140,.2), 0 8px 24px rgba(0,0,0,.2);
+  animation: pop .22s cubic-bezier(.16,1,.3,1) both;
+}
+.head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.head h2 { margin: 0; font-size: 16px; font-weight: 600; flex: 1; }
+.x { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: rgba(0,0,0,.6); }
+.x:hover { background: rgba(0,0,0,.08); }
+.sub { margin: 0 0 12px; font-size: 13px; color: rgba(0,0,0,.6); }
+.row { display: flex; gap: 8px; }
+input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px; border: 1px solid rgba(0,0,0,.6); font: inherit; font-size: 14px; background: transparent; color: inherit; }
+.btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 14px; color: #0a66c2; box-shadow: inset 0 0 0 1px #0a66c2; transition: background .15s ease, box-shadow .15s ease; }
+.btn:hover { background: rgba(112,181,249,.12); box-shadow: inset 0 0 0 2px #004182; color: #004182; }
+.btn.primary { background: #0a66c2; color: #fff; box-shadow: none; }
+.btn.primary:hover { background: #004182; color: #fff; }
+.btn[disabled] { opacity: .5; cursor: progress; }
+.load { display: flex; align-items: center; gap: 10px; padding: 18px 2px; font-size: 13px; color: rgba(0,0,0,.6); }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #b6cee8; border-top-color: #0a66c2; animation: spin .8s linear infinite; flex: none; }
+.err { margin: 12px 0 0; font-size: 13px; color: #cc1016; }
+.ideas { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.idea { border-radius: 8px; padding: 12px; box-shadow: inset 0 0 0 1px rgba(140,140,140,.3); animation: rise .3s cubic-bezier(.16,1,.3,1) both; }
+.idea h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.angle { margin: 0 0 8px; font-size: 12px; color: rgba(0,0,0,.6); }
+.text { margin: 0; font-size: 13px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; user-select: text; }
+.idea.open .text { -webkit-line-clamp: unset; display: block; }
+.more { all: unset; cursor: pointer; margin-top: 2px; font-size: 12px; font-weight: 600; color: rgba(0,0,0,.6); }
+.more:hover { color: rgba(0,0,0,.9); text-decoration: underline; }
+.img { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; border-radius: 6px; background: #f4f2ee; font-size: 12px; color: rgba(0,0,0,.75); }
+.img svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: #1a707e; }
+.link { color: #0a66c2; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.link:hover { text-decoration: underline; }
+.based { margin: 8px 0 0; font-size: 11px; color: rgba(0,0,0,.55); }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+@media (prefers-color-scheme: dark) {
+  .root { color: rgba(255,255,255,.9); }
+  .trigger { color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb; }
+  .trigger:hover, .trigger[aria-expanded="true"] { color: #a8d4ff; box-shadow: inset 0 0 0 2px #a8d4ff; background: rgba(113,183,251,.12); }
+  .panel { background: #1b1f23; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.6); }
+  .sub, .angle, .load, .more { color: rgba(255,255,255,.6); }
+  .x { color: rgba(255,255,255,.6); }
+  .x:hover { background: rgba(255,255,255,.08); }
+  input { border-color: rgba(255,255,255,.6); }
+  .btn { color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb; }
+  .btn:hover { color: #a8d4ff; box-shadow: inset 0 0 0 2px #a8d4ff; background: rgba(113,183,251,.1); }
+  .btn.primary { background: #71b7fb; color: #000; }
+  .btn.primary:hover { background: #a8d4ff; color: #000; }
+  .idea { box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+  .img { background: #000; color: rgba(255,255,255,.75); }
+  .img svg { color: #7fd0dc; }
+  .link { color: #71b7fb; }
+  .based { color: rgba(255,255,255,.5); }
+  .err { color: #f5987e; }
+}
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+`);
+
+const SPARK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1.5c.5 2.9 1.7 4.1 4.6 4.6-2.9.5-4.1 1.7-4.6 4.6-.5-2.9-1.7-4.1-4.6-4.6 2.9-.5 4.1-1.7 4.6-4.6zM12.8 10.2c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z"/></svg>';
+const PHOTO = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.7" y="2.7" width="12.6" height="10.6" rx="2"/><circle cx="5.5" cy="6.3" r="1.3"/><path d="M2.5 12l3.8-3.6 2.6 2.4 2.2-2 2.9 2.9" stroke-linejoin="round"/></svg>';
+
+function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+}
+
+/**
+ * Idee per un post dentro il box «Crea post» di LinkedIn: un pulsante accanto
+ * a «Pubblica» apre un pannello con proposte basate sulle attività recenti.
+ * Tandem non pubblica: «Inserisci» mette il testo nel box, pubblichi tu.
+ */
+export class ComposerIdeas {
+  private mo: MutationObserver | null = null;
+  private timer: number | undefined;
+  private dialog: HTMLElement | null = null;
+  private host: HTMLElement | null = null;
+  private root: HTMLElement | null = null;
+  private trigger: HTMLButtonElement | null = null;
+  private panel: HTMLElement | null = null;
+  private raf = 0;
+  private busy = false;
+
+  start(): void {
+    this.mo = new MutationObserver(() => {
+      if (this.timer) return;
+      this.timer = window.setTimeout(() => {
+        this.timer = undefined;
+        this.check();
+      }, 400);
+    });
+    this.mo.observe(document.body, { childList: true, subtree: true });
+    this.check();
+  }
+
+  stop(): void {
+    this.mo?.disconnect();
+    clearTimeout(this.timer);
+    this.detach();
+  }
+
+  /** Il box «Crea post»: una finestra di dialogo con un editor e il pulsante «Pubblica». */
+  private findComposer(): HTMLElement | null {
+    for (const d of document.querySelectorAll<HTMLElement>('[role="dialog"]')) {
+      if (this.host?.contains(d)) continue;
+      if (!d.querySelector('[contenteditable="true"], [role="textbox"]')) continue;
+      if (this.publishButton(d)) return d;
+    }
+    return null;
+  }
+
+  private publishButton(scope: HTMLElement): HTMLElement | null {
+    return [...scope.querySelectorAll<HTMLElement>('button')].find((b) => PUBLISH_RE.test((b.textContent || b.getAttribute('aria-label') || '').trim())) ?? null;
+  }
+
+  private check(): void {
+    const dialog = this.findComposer();
+    if (dialog === this.dialog) return;
+    this.detach();
+    if (dialog) this.attach(dialog);
+  }
+
+  private attach(dialog: HTMLElement): void {
+    this.dialog = dialog;
+    const host = document.createElement('div');
+    // Sopra la finestra di LinkedIn, senza cambiarne gli stili.
+    host.style.cssText = 'position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483000!important;margin:0!important;padding:0!important;border:0!important;';
+    const shadow = host.attachShadow({ mode: 'closed' });
+    const style = h('style');
+    style.textContent = CSS;
+    const root = h('div', linkedInIsDark() ? 'root li-dark' : 'root');
+    const trigger = h('button', 'trigger');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.innerHTML = SPARK;
+    trigger.append(document.createTextNode(t('content.ideas.trigger')));
+    trigger.title = t('content.ideas.triggerTitle');
+    trigger.addEventListener('click', () => (this.panel ? this.closePanel() : void this.openPanel()));
+    root.append(trigger);
+    shadow.append(style, root);
+    // Nessun evento nostro deve arrivare a LinkedIn (chiuderebbe la finestra o sposterebbe il focus).
+    for (const type of ['click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown', 'keyup', 'keypress', 'input', 'focusin']) {
+      host.addEventListener(type, (e) => e.stopPropagation());
+    }
+    document.documentElement.append(host);
+    this.host = host;
+    this.root = root;
+    this.trigger = trigger;
+    this.loop();
+  }
+
+  private detach(): void {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.host?.remove();
+    this.host = this.root = this.trigger = this.panel = null;
+    this.dialog = null;
+  }
+
+  /** Il pulsante segue «Pubblica» (a sinistra della riga dei pulsanti in fondo), il pannello sta sopra il pulsante. */
+  private loop = () => {
+    if (!this.dialog?.isConnected || !this.trigger) {
+      this.detach();
+      return;
+    }
+    const publish = this.publishButton(this.dialog);
+    if (publish) {
+      const pr = publish.getBoundingClientRect();
+      // Il pulsante più a sinistra sulla stessa riga di «Pubblica» (es. programma pubblicazione).
+      let left = pr.left;
+      for (const b of this.dialog.querySelectorAll<HTMLElement>('button')) {
+        const r = b.getBoundingClientRect();
+        if (r.width && Math.abs(r.top + r.height / 2 - (pr.top + pr.height / 2)) < 6 && r.left < left && pr.left - r.left < 160) left = r.left;
+      }
+      const tr = this.trigger;
+      tr.style.height = `${Math.round(pr.height)}px`;
+      tr.style.top = `${Math.round(pr.top)}px`;
+      tr.style.left = `${Math.round(left - tr.offsetWidth - 12)}px`;
+      if (this.panel) {
+        const p = this.panel;
+        const x = Math.min(window.innerWidth - p.offsetWidth - 16, Math.max(16, pr.right - p.offsetWidth));
+        const above = pr.top - p.offsetHeight - 10;
+        p.style.left = `${Math.round(x)}px`;
+        p.style.top = `${Math.round(above >= 16 ? above : Math.min(window.innerHeight - p.offsetHeight - 16, pr.bottom + 10))}px`;
+      }
+    }
+    this.raf = requestAnimationFrame(this.loop);
+  };
+
+  private closePanel(): void {
+    this.panel?.remove();
+    this.panel = null;
+    this.trigger?.setAttribute('aria-expanded', 'false');
+    this.trigger?.focus();
+  }
+
+  private async openPanel(): Promise<void> {
+    if (!this.root || !this.trigger) return;
+    const panel = h('div', 'panel');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', t('content.ideas.title'));
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this.closePanel();
+    });
+    const head = h('div', 'head');
+    const close = h('button', 'x', '✕');
+    close.setAttribute('aria-label', t('content.ideas.close'));
+    close.addEventListener('click', () => this.closePanel());
+    head.append(h('h2', '', t('content.ideas.title')), close);
+    const sub = h('p', 'sub', t('content.ideas.sub'));
+    const form = h('form', 'row');
+    const input = h('input');
+    input.placeholder = t('content.ideas.hintPlaceholder');
+    input.setAttribute('aria-label', t('content.ideas.hintPlaceholder'));
+    const go = h('button', 'btn primary', t('content.ideas.generate'));
+    go.type = 'submit';
+    form.append(input, go);
+    const body = h('div');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void this.generate(body, go, input.value);
+    });
+    panel.append(head, sub, form, body);
+    this.root.append(panel);
+    this.panel = panel;
+    this.trigger.setAttribute('aria-expanded', 'true');
+    input.focus();
+    // Le ultime idee restano disponibili: niente richiesta nuova se sono di oggi.
+    const last = await postIdeasItem.getValue();
+    if (last && Date.now() - last.at < 12 * 3_600_000 && this.panel === panel) {
+      input.value = last.hint;
+      this.renderIdeas(body, last.ideas);
+    }
+  }
+
+  private async generate(body: HTMLElement, go: HTMLButtonElement, hint: string): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    go.disabled = true;
+    const steps = [t('content.ideas.step1'), t('content.ideas.step2'), t('content.ideas.step3')];
+    const load = h('div', 'load');
+    load.setAttribute('role', 'status');
+    const label = h('span', '', steps[0]);
+    load.append(h('span', 'spin'), label);
+    body.replaceChildren(load);
+    let i = 0;
+    const tick = window.setInterval(() => (label.textContent = steps[Math.min(++i, steps.length - 1)]!), 1800);
+    try {
+      const res = (await sendToBackground({ type: 'ideas:generate', hint })) as { ok: boolean; ideas?: PostIdea[]; error?: string } | undefined;
+      if (!res?.ok || !res.ideas) throw new Error(res?.error ?? t('content.ideas.noResponse'));
+      this.renderIdeas(body, res.ideas);
+    } catch (err) {
+      body.replaceChildren(h('p', 'err', t('content.ideas.failed', { error: err instanceof Error ? err.message : String(err) })));
+    } finally {
+      clearInterval(tick);
+      this.busy = false;
+      go.disabled = false;
+    }
+  }
+
+  private renderIdeas(body: HTMLElement, ideas: PostIdea[]): void {
+    const list = h('div', 'ideas');
+    ideas.forEach((idea, n) => {
+      const card = h('article', 'idea');
+      card.style.animationDelay = `${n * 70}ms`;
+      card.append(h('h3', '', idea.title));
+      if (idea.angle) card.append(h('p', 'angle', idea.angle));
+      const text = h('p', 'text', idea.text);
+      card.append(text);
+      const more = h('button', 'more', t('content.ideas.showAll'));
+      more.type = 'button';
+      more.addEventListener('click', () => {
+        const open = card.classList.toggle('open');
+        more.textContent = open ? t('content.ideas.showLess') : t('content.ideas.showAll');
+      });
+      card.append(more);
+      if (idea.image.description) {
+        const img = h('div', 'img');
+        img.innerHTML = PHOTO;
+        const span = h('span', '', `${t('content.ideas.image')} ${idea.image.description} `);
+        if (idea.image.searchQuery) {
+          const a = h('a', 'link', t('content.ideas.searchImages'));
+          a.href = imageSearchUrl(idea.image.searchQuery);
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          span.append(a);
+        }
+        img.append(span);
+        card.append(img);
+      }
+      if (idea.basedOn) card.append(h('p', 'based', t('content.ideas.basedOn', { reason: idea.basedOn })));
+      const actions = h('div', 'actions');
+      const copy = h('button', 'btn', t('content.ideas.copy'));
+      copy.type = 'button';
+      copy.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(idea.text);
+        copy.textContent = t('content.ideas.copied');
+        window.setTimeout(() => (copy.textContent = t('content.ideas.copy')), 1400);
+      });
+      const insert = h('button', 'btn primary', t('content.ideas.insert'));
+      insert.type = 'button';
+      insert.addEventListener('click', () => {
+        if (this.insert(idea.text)) this.closePanel();
+        else {
+          void navigator.clipboard.writeText(idea.text);
+          insert.textContent = t('content.ideas.copiedFallback');
+        }
+      });
+      actions.append(copy, insert);
+      card.append(actions);
+      list.append(card);
+    });
+    body.replaceChildren(list);
+  }
+
+  /**
+   * Mette il testo nell'editor del box: come un incolla (gestito dall'editor di
+   * LinkedIn), altrimenti con insertText. Non pubblica nulla.
+   */
+  private insert(text: string): boolean {
+    const editor = this.dialog?.querySelector<HTMLElement>('[contenteditable="true"], [role="textbox"]');
+    if (!editor) return false;
+    editor.focus();
+    const before = editor.innerText.trim();
+    try {
+      const data = new DataTransfer();
+      data.setData('text/plain', text);
+      editor.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    } catch {
+      /* ClipboardEvent con dati non supportato: si prova insertText */
+    }
+    if (editor.innerText.trim() === before) document.execCommand('insertText', false, text);
+    return editor.innerText.trim() !== before;
+  }
+}

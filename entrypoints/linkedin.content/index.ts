@@ -7,6 +7,7 @@ import { AutoScroller } from './autoscroll';
 import { BadgeManager } from './badges/manager';
 import { FeedObserver } from './observer';
 import { PastCommentScanner } from './past';
+import { ComposerIdeas } from './composer-ideas';
 
 /** Pagina con i tuoi commenti (Attività → Commenti). */
 const ACTIVITY_RE = /^\/in\/[^/]+\/recent-activity\/comments/;
@@ -103,6 +104,10 @@ export default defineContentScript({
       }
     };
 
+    // Idee per un post nel box «Crea post», su qualunque pagina di LinkedIn.
+    const ideas = new ComposerIdeas();
+    ideas.start();
+
     sync();
     syncActivity();
     ctx.addEventListener(window, 'wxt:locationchange', () => {
@@ -111,6 +116,7 @@ export default defineContentScript({
     });
     ctx.onInvalidated(() => {
       unwatch();
+      ideas.stop();
       activity?.mo.disconnect();
       activity?.scanner.stop();
       picker?.close();
