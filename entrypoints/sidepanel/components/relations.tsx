@@ -78,7 +78,7 @@ export function RelationFilterBar({
           className={cx(
             'rounded-full border px-2 py-0.5 text-[11px]',
             value === f.id
-              ? 'border-sky-600 bg-sky-600 text-white'
+              ? 'border-green-600 bg-green-600 text-white'
               : 'border-neutral-200 text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-400',
           )}
         >

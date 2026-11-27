@@ -85,11 +85,12 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(' ');
 }
 
+// Pulsanti nello stile di LinkedIn: pillole, blu primario pieno o contornato, testo semibold.
 export const btn =
-  'inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2.5 py-1 text-xs hover:bg-neutral-100 active:scale-[0.98] dark:border-neutral-600 dark:hover:bg-neutral-800';
+  'inline-flex items-center gap-1 rounded-full border border-sky-600 px-3 py-1 text-xs font-semibold text-sky-600 transition-[background-color,box-shadow,transform] hover:bg-sky-50 hover:shadow-[inset_0_0_0_1px_var(--color-sky-700)] active:scale-[0.98] disabled:opacity-40 dark:border-sky-300 dark:text-sky-300 dark:hover:bg-sky-300/10';
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-1.5 rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-700 active:scale-[0.98] disabled:opacity-50';
+  'inline-flex items-center justify-center gap-1.5 rounded-full bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-[background-color,transform] hover:bg-sky-700 active:scale-[0.98] disabled:opacity-40 dark:bg-sky-300 dark:text-neutral-950 dark:hover:bg-sky-200';
 export const btnGhost =
-  'inline-flex items-center justify-center gap-1 rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 active:scale-[0.96] dark:hover:bg-neutral-800 dark:hover:text-neutral-100';
+  'inline-flex items-center justify-center gap-1 rounded-full p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 active:scale-[0.96] dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100';
 export const input =
-  'w-full rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-sky-500 dark:border-neutral-600 dark:bg-neutral-900';
+  'w-full rounded-md border border-neutral-400 bg-white px-2.5 py-1.5 text-sm outline-none transition-shadow focus:border-sky-600 focus:shadow-[0_0_0_1px_var(--color-sky-600)] dark:border-neutral-500 dark:bg-neutral-900 dark:focus:border-sky-300 dark:focus:shadow-[0_0_0_1px_var(--color-sky-300)]';

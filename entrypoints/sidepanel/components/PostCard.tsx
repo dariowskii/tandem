@@ -188,7 +188,7 @@ export function SuggestionCard({ rec }: { rec: PostRecord }) {
   const reaction = s.reaction ? REACTION_LABELS[s.reaction] : null;
 
   return (
-    <article className="group rounded-xl border border-neutral-200 bg-white p-3 transition-shadow hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
+    <article className="group rounded-lg border border-neutral-200 bg-white p-3 transition-shadow hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
       {rec.post.context && <p className="mb-1.5 truncate text-[11px] text-neutral-500">{rec.post.context}</p>}
       <header className="mb-2 flex items-center gap-2.5">
         <Avatar name={rec.post.authorName} />
@@ -250,7 +250,7 @@ export function ReactionRow({ rec }: { rec: PostRecord }) {
   const relation = useRelation(rec);
   const reaction = REACTION_LABELS[s.reaction ?? 'like'];
   return (
-    <article className="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-white px-2.5 py-2 dark:border-neutral-800 dark:bg-neutral-950">
+    <article className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 dark:border-neutral-800 dark:bg-neutral-900">
       <button
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-lg hover:scale-105 dark:bg-amber-950"
         title={`${reaction.label}: apri il post`}

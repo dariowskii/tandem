@@ -47,7 +47,7 @@ export function Empty({ kind, hidden, onShowHidden }: { kind: 'analyzing' | 'off
 /** Scheletro di card mentre l'analisi è in corso. */
 export function SkeletonCard() {
   return (
-    <div className="animate-pulse rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+    <div className="animate-pulse rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
       <div className="flex items-center gap-2.5">
         <div className="h-8 w-8 rounded-full bg-neutral-200 dark:bg-neutral-800" />
         <div className="flex-1 space-y-1.5">

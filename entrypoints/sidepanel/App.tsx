@@ -164,8 +164,8 @@ export default function App() {
 
   return (
     <RelationsContext.Provider value={relations}>
-    <div className="flex h-screen flex-col bg-neutral-50 text-sm dark:bg-neutral-950">
-      <header className="flex flex-col gap-2.5 border-b border-neutral-200 bg-white px-3 pt-2.5 pb-3 dark:border-neutral-800 dark:bg-neutral-950">
+    <div className="flex h-screen flex-col bg-neutral-50 text-sm text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+      <header className="flex flex-col gap-2.5 border-b border-neutral-200 bg-white px-3 pt-2.5 pb-3 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <img src={logoUrl} alt="" className="h-5 w-5 rounded-[5px]" />
@@ -283,7 +283,7 @@ export default function App() {
         </div>
 
         {(!showSetup || records.length > 0) && (<>
-        <nav className="sticky top-0 z-10 grid grid-cols-5 border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950" role="tablist">
+        <nav className="sticky top-0 z-10 grid grid-cols-5 border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" role="tablist">
           {TABS.map(({ id, label, icon: Icon }) => {
             const count = id === 'history' ? records.length : lists[id].length;
             const active = activeView === id;
@@ -338,7 +338,7 @@ export default function App() {
                     className={cx(
                       'rounded-full border px-2.5 py-0.5 text-[11px]',
                       historyFilter === f.id
-                        ? 'border-sky-600 bg-sky-600 text-white'
+                        ? 'border-green-600 bg-green-600 text-white'
                         : 'border-neutral-200 text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-400',
                     )}
                   >
@@ -347,7 +347,7 @@ export default function App() {
                 ))}
               </div>
               {lists.history.length ? (
-                <div className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white px-2.5 dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-950">
+                <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white px-2.5 dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-900">
                   {lists.history.map((r) => (
                     <HistoryRow key={r.urn} rec={r} />
                   ))}
@@ -389,7 +389,7 @@ export default function App() {
         </>)}
       </div>
 
-      <footer className="relative flex items-center justify-between gap-2 border-t border-neutral-200 bg-white px-3 py-1.5 text-[11px] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950">
+      <footer className="relative flex items-center justify-between gap-2 border-t border-neutral-200 bg-white px-3 py-1.5 text-[11px] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">
         <span className="truncate">
           Solo suggerimenti: pubblichi tu{overrides ? ' · selettori personalizzati' : ''}
         </span>

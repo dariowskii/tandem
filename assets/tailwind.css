@@ -1,7 +1,67 @@
 @import 'tailwindcss';
 
+/*
+ * Palette e tipografia ispirate a LinkedIn, per dare continuità visiva con il
+ * feed: blu primario #0a66c2, grigi caldi, verde per conferme e filtri attivi.
+ * Si rimappano le scale Tailwind usate nei componenti, così non serve toccarli.
+ */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Fira Sans', Ubuntu, Oxygen,
+    'Oxygen Sans', Cantarell, 'Droid Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Lucida Grande', Helvetica, Arial,
+    sans-serif;
+
+  /* Blu LinkedIn */
+  --color-sky-50: #eef3f8;
+  --color-sky-100: #dce6f1;
+  --color-sky-200: #b6cee8;
+  --color-sky-300: #71b7fb;
+  --color-sky-400: #378fe9;
+  --color-sky-500: #0a66c2;
+  --color-sky-600: #0a66c2;
+  --color-sky-700: #004182;
+  --color-sky-800: #09223b;
+  --color-sky-900: #0b1a2b;
+  --color-sky-950: #07131f;
+
+  /* Grigi caldi: sfondo pagina #f4f2ee, card bianche; in scuro pagina nera e card #1b1f23 */
+  --color-neutral-50: #f4f2ee;
+  --color-neutral-100: #ebe9e6;
+  --color-neutral-200: #e0dfdc;
+  --color-neutral-300: #c7c6c3;
+  --color-neutral-400: #8c8c8c;
+  --color-neutral-500: #666666;
+  --color-neutral-600: #5e5e5e;
+  --color-neutral-700: #404040;
+  --color-neutral-800: #38434f;
+  --color-neutral-900: #1b1f23;
+  --color-neutral-950: #000000;
+
+  /* Verde LinkedIn (conferme, filtri attivi) */
+  --color-green-50: #edf7ef;
+  --color-green-100: #daebd1;
+  --color-green-400: #57b77d;
+  --color-green-500: #057642;
+  --color-green-600: #01754f;
+  --color-green-700: #015c3e;
+  --color-green-800: #01482f;
+  --color-green-900: #0d2a1d;
+  --color-green-950: #08190f;
+  --color-emerald-50: #edf7ef;
+  --color-emerald-100: #daebd1;
+  --color-emerald-300: #8fd1a8;
+  --color-emerald-600: #01754f;
+  --color-emerald-800: #01482f;
+  --color-emerald-950: #08190f;
+
+  /* Rosso LinkedIn */
+  --color-red-50: #fdf1f1;
+  --color-red-100: #f8e0e0;
+  --color-red-200: #f0b6b6;
+  --color-red-600: #cc1016;
+  --color-red-700: #b24020;
+  --color-red-800: #8a0d0f;
+  --color-red-900: #3d0b0c;
+  --color-red-950: #2a0708;
 }
 
 :root {

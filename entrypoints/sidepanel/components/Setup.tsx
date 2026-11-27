@@ -96,7 +96,7 @@ export function Setup({
                 onClick={() => setMode(id)}
                 className={cx(
                   'flex items-center justify-center gap-1 rounded py-1',
-                  mode === id ? 'bg-white font-medium shadow-sm dark:bg-neutral-950' : 'text-neutral-600 dark:text-neutral-400',
+                  mode === id ? 'bg-white font-medium shadow-sm dark:bg-neutral-900' : 'text-neutral-600 dark:text-neutral-400',
                 )}
               >
                 {icon}

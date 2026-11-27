@@ -32,7 +32,7 @@ function Row({
       ref={ref}
       onClick={onFocus}
       className={cx(
-        'group flex gap-2.5 rounded-lg border bg-white p-2.5 transition-colors dark:bg-neutral-950',
+        'group flex gap-2.5 rounded-lg border bg-white p-2.5 transition-colors dark:bg-neutral-900',
         selected ? 'border-sky-400 bg-sky-50/50 dark:border-sky-700 dark:bg-sky-950/30' : 'border-neutral-200 dark:border-neutral-800',
         focused && 'ring-2 ring-sky-500/40',
       )}
@@ -47,7 +47,7 @@ function Row({
         }}
         className={cx(
           'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors',
-          selected ? 'border-sky-600 bg-sky-600 text-white' : 'border-neutral-300 dark:border-neutral-700',
+          selected ? 'border-green-600 bg-green-600 text-white' : 'border-neutral-300 dark:border-neutral-700',
         )}
       >
         {selected && <Check size={11} strokeWidth={3} />}
@@ -201,7 +201,7 @@ export function CollectedList({ records: all, batchSize }: { records: PostRecord
       <p className="pt-1 text-center text-[10px] text-neutral-400">J/K per muoverti · X seleziona · A analizza · D scarta</p>
 
       {sel.length > 0 && (
-        <div className="sticky bottom-0 z-10 -mx-3 mt-1 flex items-center gap-2 border-t border-neutral-200 bg-white/95 px-3 py-2 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95">
+        <div className="sticky bottom-0 z-10 -mx-3 mt-1 flex items-center gap-2 border-t border-neutral-200 bg-white/95 px-3 py-2 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
           <span className="text-xs font-medium">{sel.length} selezionati</span>
           <span className="flex-1" />
           <button className={btn} onClick={() => discard(sel)}>

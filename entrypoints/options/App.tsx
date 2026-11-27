@@ -58,15 +58,15 @@ export default function App() {
 
   return (
     <div className="mx-auto flex max-w-4xl gap-0 px-6 py-8 text-sm">
-      <nav className="flex w-48 shrink-0 flex-col gap-1 border-r border-neutral-200 pr-3 dark:border-neutral-800">
-        <div className="mb-3 flex items-center gap-2 font-medium">
+      <nav className="sticky top-8 flex h-fit w-52 shrink-0 flex-col gap-0.5 rounded-lg bg-white p-2 shadow-[0_0_0_1px_rgba(140,140,140,0.2)] dark:bg-neutral-900">
+        <div className="mb-2 flex items-center gap-2 px-2 py-1.5 font-semibold">
           <img src={logoUrl} alt="" className="h-6 w-6 rounded-md" /> Interactor
         </div>
         {SECTIONS.map(({ id, label: l, icon: Icon }) => (
           <button
             key={id}
             onClick={() => setSection(id)}
-            className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left ${section === id ? 'bg-neutral-100 dark:bg-neutral-800' : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'}`}
+            className={`relative flex items-center gap-2 rounded-md px-3 py-2 text-left transition-colors ${section === id ? 'bg-sky-50 font-semibold text-sky-700 before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-sky-600 dark:bg-sky-300/10 dark:text-sky-300' : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'}`}
           >
             <Icon size={15} /> {l}
           </button>
@@ -105,7 +105,11 @@ function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
 }
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">{children}</div>;
+  return (
+    <div className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-[0_0_0_1px_rgba(140,140,140,0.2)] dark:bg-neutral-900 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
+      {children}
+    </div>
+  );
 }
 
 type SaveSettings = (s: Settings) => Promise<void>;
@@ -511,7 +515,7 @@ function Answers({ profiles }: { profiles: Profile[] }) {
           <button
             key={id}
             onClick={() => setFilter(id)}
-            className={`rounded-full border px-3 py-1 ${filter === id ? 'border-sky-600 bg-sky-600 text-white' : 'border-neutral-200 dark:border-neutral-800'}`}
+            className={`rounded-full border px-3 py-1 ${filter === id ? 'border-green-600 bg-green-600 text-white' : 'border-neutral-200 dark:border-neutral-800'}`}
           >
             {label}
           </button>
