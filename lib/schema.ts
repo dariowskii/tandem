@@ -1,0 +1,89 @@
+import { z } from 'zod';
+
+export const ACTIONS = ['comment', 'repost', 'react', 'skip'] as const;
+/** Chi è l'autore rispetto all'utente, secondo il modello. */
+export const AUDIENCES = ['colleague', 'competitor', 'lead', 'peer', 'other'] as const;
+export const REACTIONS = ['like', 'celebrate', 'support', 'love', 'insightful', 'funny'] as const;
+
+export type Action = (typeof ACTIONS)[number];
+export type Reaction = (typeof REACTIONS)[number];
+
+/**
+ * Schema dell'output del modello. Tutti i campi sono obbligatori (nullable dove
+ * opzionali) perché gli output strutturati dei provider lo richiedono.
+ */
+export const SuggestionSchema = z.object({
+  postId: z.string(),
+  relevance: z.number(),
+  action: z.enum(ACTIONS),
+  reaction: z.enum(REACTIONS).nullable(),
+  commentDraft: z.string().nullable(),
+  repostText: z.string().nullable(),
+  reason: z.string(),
+  audience: z.enum(AUDIENCES).catch('other').default('other'),
+  /** Perché l'autore (o la sua azienda) potrebbe diventare cliente. Solo per i lead. */
+  leadSignal: z.string().nullable().catch(null).default(null),
+});
+
+export const AnalysisSchema = z.object({
+  suggestions: z.array(SuggestionSchema),
+});
+
+export type Suggestion = z.infer<typeof SuggestionSchema>;
+export type Analysis = z.infer<typeof AnalysisSchema>;
+
+/** JSON Schema condiviso da tutti i provider. */
+export const ANALYSIS_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['suggestions'],
+  properties: {
+    suggestions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['postId', 'relevance', 'action', 'reaction', 'commentDraft', 'repostText', 'reason', 'audience', 'leadSignal'],
+        properties: {
+          postId: { type: 'string', description: 'The id attribute of the <post> element' },
+          relevance: { type: 'integer', description: '0-100 relevance for the profile' },
+          action: { type: 'string', enum: [...ACTIONS] },
+          reaction: { anyOf: [{ type: 'string', enum: [...REACTIONS] }, { type: 'null' }] },
+          commentDraft: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+          repostText: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+          reason: { type: 'string', description: 'One short sentence explaining the choice' },
+          audience: { type: 'string', enum: [...AUDIENCES], description: "Who the author is relative to the user" },
+          leadSignal: {
+            anyOf: [{ type: 'string' }, { type: 'null' }],
+            description: 'For potential clients only: one short sentence on the buying signal; null otherwise',
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+/**
+ * Valida e normalizza la risposta grezza del modello. Scarta i suggerimenti
+ * che non corrispondono a un post del batch e corregge i campi incoerenti.
+ */
+export function parseAnalysis(raw: unknown, allowedIds: ReadonlySet<string>): Suggestion[] {
+  const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const parsed = AnalysisSchema.parse(data);
+  const seen = new Set<string>();
+  const out: Suggestion[] = [];
+  for (const s of parsed.suggestions) {
+    if (!allowedIds.has(s.postId) || seen.has(s.postId)) continue;
+    seen.add(s.postId);
+    const relevance = Math.max(0, Math.min(100, Math.round(s.relevance)));
+    out.push({
+      ...s,
+      relevance,
+      reaction: s.action === 'skip' ? null : (s.reaction ?? 'like'),
+      commentDraft: s.action === 'comment' ? (s.commentDraft?.trim() || null) : null,
+      repostText: s.action === 'repost' ? (s.repostText?.trim() || null) : null,
+      leadSignal: s.audience === 'lead' ? (s.leadSignal?.trim() || null) : null,
+    });
+  }
+  return out;
+}

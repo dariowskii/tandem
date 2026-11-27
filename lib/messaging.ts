@@ -1,0 +1,46 @@
+import type { Settings } from './settings';
+import type { RawPost } from './types';
+
+/** Messaggi verso il background. */
+export type BackgroundMessage =
+  | { type: 'posts:captured'; posts: RawPost[] }
+  | { type: 'post:seen'; count: number }
+  | { type: 'post:regenerate'; urn: string }
+  | { type: 'posts:analyze'; urns: string[] }
+  | { type: 'posts:discard'; urns: string[] }
+  | { type: 'queue:retry' }
+  | { type: 'queue:unblock' }
+  | { type: 'posts:status'; urns: string[] }
+  | { type: 'posts:done'; urns: string[] }
+  /** L'utente ha copiato una risposta per usarla: va nella libreria delle risposte. */
+  | { type: 'answer:used'; urn: string; text: string }
+  /** L'utente salva a mano una risposta come esempio di qualità. */
+  | { type: 'answer:save'; urn: string; text: string };
+
+/** Stato di un post per i badge in pagina (niente dati sensibili, solo ciò che serve a disegnare). */
+export interface PostBadgeStatus {
+  urn: string;
+  state: 'collected' | 'pending' | 'analyzed' | 'filtered' | 'error';
+  userState: 'open' | 'done' | 'dismissed';
+  action?: 'comment' | 'repost' | 'react' | 'skip';
+  reaction?: string | null;
+  relevance?: number;
+  reason?: string;
+  draft?: string | null;
+  audience?: string;
+  leadSignal?: string | null;
+  /** In coda ma la coda è in pausa (configurazione o limiti): il badge non deve "girare" all'infinito. */
+  paused?: boolean;
+  pauseReason?: string | null;
+}
+
+/** Messaggi verso il content script della tab LinkedIn. */
+export type ContentMessage =
+  | { type: 'autoscroll:start'; limits: Settings['autoscroll'] }
+  | { type: 'autoscroll:stop' }
+  | { type: 'picker:start' }
+  | { type: 'ping' };
+
+export function sendToBackground(msg: BackgroundMessage): Promise<unknown> {
+  return browser.runtime.sendMessage(msg);
+}

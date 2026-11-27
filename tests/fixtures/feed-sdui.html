@@ -1,0 +1,67 @@
+<!-- Struttura ricalcata dal feed SDUI reale (nov 2026), contenuti inventati. -->
+<main id="workspace">
+<div role="list" data-testid="mainFeed" componentkey="container-update-list_mainFeed-lazy-container">
+  <div role="listitem" componentkey="container-update-list_mainFeed-lazy-container"><p>Crea un post</p></div>
+
+  <!-- 1: riga di contesto + autore persona + commento in anteprima -->
+  <div role="listitem" componentkey="update-card-focusAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1FeedType_MAIN_FEED_RELEVANCE">
+    <div>
+      <span>Post nel feed</span>
+      <a href="https://www.linkedin.com/in/anna-neri/"><svg aria-label="Visualizza il profilo di Anna Neri"></svg></a>
+      <p><span><a href="https://www.linkedin.com/in/anna-neri/" aria-label="Visualizza il profilo di Anna Neri"><strong>Anna Neri</strong></a> ha aggiunto un commento</span></p>
+      <button aria-label="Apri il menu dei controlli per il post di Luca Bruni"></button>
+      <div>
+        <a href="https://www.linkedin.com/in/luca-bruni/"><svg aria-label="Visualizza il profilo di Luca Bruni"></svg></a>
+        <div>
+          <div>
+            <a href="https://www.linkedin.com/in/luca-bruni/?miniProfileUrn=x">
+              <div aria-label="Luca Bruni Profilo Verificato 2°"><p><span>Luca Bruni</span></p><p><span>• 2°</span></p></div>
+            </a>
+          </div>
+          <p><span>Automation Lead | AI Agents</span></p>
+          <p><span>9h • <svg aria-label="Visibilità: globale"></svg></span></p>
+        </div>
+      </div>
+    </div>
+    <p><span data-testid="expandable-text-box">Abbiamo automatizzato il   ciclo di fatturazione con agenti AI.
+    Risultato: tre giorni in meno di chiusura mensile.</span></p>
+    <button data-testid="expandable-text-button">… altro</button>
+    <button aria-label="Commenta"></button>
+    <div componentkey="replaceableComment_urn:li:comment:(activity:7000000000000000001,7000000000000000099)">
+      <a href="https://www.linkedin.com/in/anna-neri/"><p><span>Anna Neri</span></p></a>
+      <span data-testid="expandable-text-box">Ottimo lavoro!</span>
+    </div>
+  </div>
+
+  <!-- 2: azienda, post sponsorizzato -->
+  <div role="listitem" componentkey="update-card-focusBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB2FeedType_MAIN_FEED_RELEVANCE">
+    <div>
+      <a href="https://www.linkedin.com/company/acme/"><img alt=""></a>
+      <div>
+        <div><a href="https://www.linkedin.com/company/acme/"><div><p><span>Acme Cloud</span></p></div></a></div>
+        <p><span>12.345 follower</span></p>
+        <p><span>Post sponsorizzato</span></p>
+      </div>
+    </div>
+    <p><span data-testid="expandable-text-box">Scopri la nostra piattaforma cloud con il 30% di sconto per le PMI italiane.</span></p>
+  </div>
+
+  <!-- 3: persona senza contesto, URN solo nel payload RSC -->
+  <div role="listitem" componentkey="update-card-focusCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC3FeedType_MAIN_FEED_RELEVANCE">
+    <div>
+      <a href="https://www.linkedin.com/in/giulia-verdi/"><svg></svg></a>
+      <div>
+        <div><a href="https://www.linkedin.com/in/giulia-verdi/"><div><p><span>Giulia Verdi</span></p><p><span>• 1°</span></p></div></a></div>
+        <p><span>CTO @ Fintech</span></p>
+        <p><span>2 g •</span></p>
+      </div>
+    </div>
+    <p><span data-testid="expandable-text-box">Abbiamo migrato il backend .NET a un'architettura event-driven.</span></p>
+  </div>
+
+  <!-- 4: modulo senza autore/testo (es. suggerimenti) -->
+  <div role="listitem" componentkey="update-card-focusDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD4FeedType_MAIN_FEED_RELEVANCE">
+    <p>Persone che potresti conoscere</p>
+  </div>
+</div>
+</main>

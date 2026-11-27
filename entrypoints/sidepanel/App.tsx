@@ -1,0 +1,422 @@
+import { AlertTriangle, Crosshair, Download, History, Inbox, MessageSquare, Repeat2, Settings, ThumbsUp } from 'lucide-react';
+import logoUrl from '@/assets/logo.svg';
+import { useEffect, useMemo, useState } from 'react';
+import { listPosts, type PostRecord } from '@/lib/db';
+import { exportRecords } from '@/lib/export';
+import { sendToBackground, type ContentMessage } from '@/lib/messaging';
+import {
+  autoscrollStateItem,
+  dbVersionItem,
+  PROVIDER_LABELS,
+  profilesItem,
+  secretsItem,
+  selectorHealthItem,
+  selectorOverridesItem,
+  settingsItem,
+  statusItem,
+  type ProviderId,
+} from '@/lib/settings';
+import { btn, btnGhost, cx, openOptions, useActiveTab, useStorageItem } from '@/lib/ui';
+import { ensureNativeMessaging } from '@/lib/ui';
+import { CollectedList } from './components/CollectedList';
+import { ContextBar } from './components/ContextBar';
+import { Empty, SkeletonCard } from './components/Empty';
+import { HistoryRow, ReactionRow, SuggestionCard } from './components/PostCard';
+import { Setup } from './components/Setup';
+import { countRelations, filterByRelation, RelationFilterBar, RelationsContext, type RelationFilter } from './components/relations';
+import { normalizeProfile } from '@/lib/profiles';
+import { StatusStrip, type PipelineState } from './components/StatusStrip';
+
+type Tab = 'collected' | 'comment' | 'repost' | 'react' | 'history';
+type HistoryFilter = 'all' | 'collected' | 'analyzed' | 'pending' | 'filtered' | 'error';
+
+const TABS: { id: Tab; label: string; icon: typeof MessageSquare }[] = [
+  { id: 'collected', label: 'Raccolti', icon: Inbox },
+  { id: 'comment', label: 'Commenti', icon: MessageSquare },
+  { id: 'repost', label: 'Condividi', icon: Repeat2 },
+  { id: 'react', label: 'Reazioni', icon: ThumbsUp },
+  { id: 'history', label: 'Storico', icon: History },
+];
+const HISTORY_FILTERS: { id: HistoryFilter; label: string }[] = [
+  { id: 'all', label: 'Tutti' },
+  { id: 'collected', label: 'Raccolti' },
+  { id: 'analyzed', label: 'Analizzati' },
+  { id: 'pending', label: 'In coda' },
+  { id: 'filtered', label: 'Filtrati' },
+  { id: 'error', label: 'Errori' },
+];
+const RISK_ACK_KEY = 'interactor:autoscroll-risk-ack';
+
+async function sendToTab(tabId: number | undefined, msg: ContentMessage): Promise<boolean> {
+  if (!tabId) return false;
+  try {
+    const res = (await browser.tabs.sendMessage(tabId, msg)) as { ok?: boolean } | undefined;
+    return !!res?.ok;
+  } catch {
+    return false;
+  }
+}
+
+function readAck(): boolean {
+  try {
+    return localStorage.getItem(RISK_ACK_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export default function App() {
+  const [settings, setSettings] = useStorageItem(settingsItem);
+  const [profiles] = useStorageItem(profilesItem);
+  const [status] = useStorageItem(statusItem);
+  const [autoscrollState] = useStorageItem(autoscrollStateItem);
+  const [secrets] = useStorageItem(secretsItem);
+  const [health] = useStorageItem(selectorHealthItem);
+  const [overrides] = useStorageItem(selectorOverridesItem);
+  const [dbVersion] = useStorageItem(dbVersionItem);
+  const tab = useActiveTab();
+  const [records, setRecords] = useState<PostRecord[]>([]);
+  const [view, setView] = useState<Tab | null>(null);
+  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('all');
+  const [showBelow, setShowBelow] = useState(false);
+  const [relationFilter, setRelationFilter] = useState<RelationFilter>('all');
+  const [confirmRisk, setConfirmRisk] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+
+  useEffect(() => {
+    void listPosts().then(setRecords);
+  }, [dbVersion]);
+
+  const rawProfile = profiles?.find((p) => p.id === settings?.activeProfileId) ?? profiles?.[0];
+  const profile = useMemo(() => (rawProfile ? normalizeProfile(rawProfile) : undefined), [rawProfile]);
+  const relations = profile?.relations ?? normalizeProfile({}).relations;
+  const minRelevance = profile?.minRelevance ?? 0;
+
+  const lists = useMemo(() => {
+    const open = records
+      .filter((r) => r.state === 'analyzed' && r.userState === 'open' && r.suggestion && r.suggestion.action !== 'skip')
+      .sort((a, b) => b.suggestion!.relevance - a.suggestion!.relevance);
+    const relationCounts = countRelations(open, relations);
+    const visible = filterByRelation(open, relations, relationFilter).filter((r) => showBelow || r.suggestion!.relevance >= minRelevance);
+    const by = (rs: PostRecord[], action: string) => rs.filter((r) => r.suggestion!.action === action);
+    return {
+      relationCounts,
+      comment: by(visible, 'comment'),
+      repost: by(visible, 'repost'),
+      react: by(visible, 'react'),
+      hidden: {
+        comment: by(open, 'comment').length - by(visible, 'comment').length,
+        repost: by(open, 'repost').length - by(visible, 'repost').length,
+        react: by(open, 'react').length - by(visible, 'react').length,
+      },
+      collected: records.filter((r) => r.state === 'collected' && r.userState === 'open'),
+      history: historyFilter === 'all' ? records : records.filter((r) => r.state === historyFilter),
+    };
+  }, [records, minRelevance, showBelow, historyFilter, relations, relationFilter]);
+
+  if (!settings || !profiles || !status || !secrets) return null;
+  // Vista iniziale: i raccolti se ce ne sono, altrimenti i commenti.
+  const activeView: Tab = view ?? (lists.collected.length && settings.analysisMode !== 'auto' ? 'collected' : 'comment');
+
+  const provider = settings.activeProvider;
+  const providerReady =
+    provider === 'claudeCode' ? true : provider === 'custom' ? !!settings.providers.custom?.model : !!secrets[provider];
+  const profileReady = !!profile && (!!profile.about.trim() || profile.topics.length > 0);
+  const showSetup = !providerReady || !profileReady || (records.length === 0 && !tab.onFeed);
+  const proposals = lists.comment.length + lists.repost.length + lists.react.length;
+  const autoscrollOn = autoscrollState === 'running';
+
+  const pipeline: PipelineState = !providerReady || (status.lastError && status.queued > 0 && !status.analyzing)
+    ? 'paused'
+    : status.analyzing > 0
+      ? 'analyzing'
+      : tab.onFeed
+        ? 'listening'
+        : 'idle';
+
+  const changeModel = async (id: ProviderId, model: string) => {
+    if (id === 'claudeCode' && id !== provider && !(await ensureNativeMessaging())) return;
+    await setSettings({
+      ...settings,
+      activeProvider: id,
+      providers: { ...settings.providers, [id]: { ...settings.providers[id], model: model || settings.providers[id]?.model || '' } },
+    });
+  };
+
+  const toggleAutoscroll = async (on: boolean) => {
+    if (!on) {
+      await sendToTab(tab.id, { type: 'autoscroll:stop' });
+      return;
+    }
+    if (!readAck()) {
+      setConfirmRisk(true);
+      return;
+    }
+    await sendToTab(tab.id, { type: 'autoscroll:start', limits: settings.autoscroll });
+  };
+
+  const toggleAutoAnalysis = async (on: boolean) => {
+    await setSettings({ ...settings, analysisMode: on ? 'auto' : 'manual' });
+  };
+
+  const currentList = activeView === 'history' || activeView === 'collected' ? [] : lists[activeView];
+  const emptyKind = status.analyzing || status.queued ? 'analyzing' : records.some((r) => r.suggestion && r.userState !== 'open') ? 'done' : tab.onFeed ? 'waiting' : 'offFeed';
+
+  return (
+    <RelationsContext.Provider value={relations}>
+    <div className="flex h-screen flex-col bg-neutral-50 text-sm dark:bg-neutral-950">
+      <header className="flex flex-col gap-2.5 border-b border-neutral-200 bg-white px-3 pt-2.5 pb-3 dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <img src={logoUrl} alt="" className="h-5 w-5 rounded-[5px]" />
+            <span className="text-[14px] font-semibold tracking-tight">Interactor</span>
+          </div>
+          <div className="flex items-center">
+            <button
+              className={cx(btnGhost, !tab.onFeed && 'opacity-40')}
+              aria-label="Ricalibra il riconoscimento dei post"
+              title={tab.onFeed ? 'Ricalibra il riconoscimento dei post' : 'Apri il feed LinkedIn per ricalibrare'}
+              onClick={() => void sendToTab(tab.id, { type: 'picker:start' })}
+              disabled={!tab.onFeed}
+            >
+              <Crosshair size={16} />
+            </button>
+            <button className={btnGhost} aria-label="Impostazioni" title="Impostazioni" onClick={() => openOptions()}>
+              <Settings size={16} />
+            </button>
+          </div>
+        </div>
+        <ContextBar
+          settings={settings}
+          profiles={profiles}
+          onProfile={(id) => void setSettings({ ...settings, activeProfileId: id })}
+          onModelChoice={(id, model) => void changeModel(id, model)}
+        />
+        {providerReady && (
+          <StatusStrip
+            status={status}
+            state={pipeline}
+            proposals={proposals}
+            collected={lists.collected.length}
+            autoAnalysis={settings.analysisMode === 'auto'}
+            onAutoAnalysis={(on) => void toggleAutoAnalysis(on)}
+            autoscroll={autoscrollOn}
+            autoscrollDisabled={!tab.onFeed}
+            onAutoscroll={(on) => void toggleAutoscroll(on)}
+          />
+        )}
+      </header>
+
+      <div className="flex-1 overflow-y-auto">
+        <div className="flex flex-col gap-2.5 p-3 empty:hidden">
+          {confirmRisk && (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+              <p className="font-medium">Prima di attivare l’auto-scroll</p>
+              <p className="mt-1">
+                LinkedIn vieta le estensioni che automatizzano l’attività e può limitare l’account. Lo scroll si ferma da solo dopo{' '}
+                {settings.autoscroll.maxPosts} post o {settings.autoscroll.maxMinutes} minuti, o appena tocchi la pagina.
+              </p>
+              <div className="mt-2 flex gap-2">
+                <button
+                  className={btn}
+                  onClick={() => {
+                    try {
+                      localStorage.setItem(RISK_ACK_KEY, '1');
+                    } catch {
+                      /* ignora */
+                    }
+                    setConfirmRisk(false);
+                    void toggleAutoscroll(true);
+                  }}
+                >
+                  Ho capito, avvia
+                </button>
+                <button className={btn} onClick={() => setConfirmRisk(false)}>
+                  Annulla
+                </button>
+              </div>
+            </div>
+          )}
+
+          {health?.state === 'broken' && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-100">
+              <Crosshair size={14} className="mt-px shrink-0" />
+              <div className="flex-1">
+                <p className="font-medium">Non riconosco più i post del feed</p>
+                <p className="mt-0.5 opacity-80">
+                  {health.candidates ? `Trovo ${health.candidates} card ma non riesco a leggerle.` : 'LinkedIn potrebbe aver cambiato la pagina.'}{' '}
+                  Indicami un post e ricalcolo i selettori.
+                </p>
+                <button className={`${btn} mt-2`} onClick={() => void sendToTab(tab.id, { type: 'picker:start' })} disabled={!tab.onFeed}>
+                  <Crosshair size={12} /> Seleziona una card
+                </button>
+              </div>
+            </div>
+          )}
+
+          {providerReady && status.lastError && (
+            <div
+              className={cx(
+                'flex items-start gap-2 rounded-lg border p-3 text-xs',
+                /Nuovo tentativo/.test(status.lastError)
+                  ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200'
+                  : 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200',
+              )}
+            >
+              <AlertTriangle size={14} className="mt-px shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{/Nuovo tentativo/.test(status.lastError) ? 'Pausa temporanea, riprovo da solo' : 'L’analisi si è fermata'}</p>
+                <p className="mt-0.5 break-words opacity-90">{status.lastError}</p>
+                <div className="mt-2 flex gap-2">
+                  <button className={btn} onClick={() => void sendToBackground({ type: 'queue:unblock' })}>
+                    Riprova
+                  </button>
+                  <button className={btn} onClick={() => openOptions('providers')}>
+                    {PROVIDER_LABELS[provider]}: impostazioni
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {showSetup && <Setup settings={settings} providerReady={providerReady} profileReady={profileReady} onFeed={tab.onFeed} />}
+        </div>
+
+        {(!showSetup || records.length > 0) && (<>
+        <nav className="sticky top-0 z-10 grid grid-cols-5 border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950" role="tablist">
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const count = id === 'history' ? records.length : lists[id].length;
+            const active = activeView === id;
+            return (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setView(id)}
+                className={cx(
+                  'relative flex flex-col items-center gap-0.5 py-2 text-[11px] transition-colors',
+                  active ? 'font-medium text-sky-700 dark:text-sky-400' : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100',
+                )}
+              >
+                <span className="relative">
+                  <Icon size={16} />
+                  {count > 0 && id !== 'history' && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-sky-600 px-1 text-[9px] leading-4 font-semibold text-white">
+                      {count}
+                    </span>
+                  )}
+                </span>
+                {label}
+                {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-sky-600" />}
+              </button>
+            );
+          })}
+        </nav>
+
+        <main className="flex flex-col gap-2.5 p-3">
+          {activeView === 'collected' ? (
+            lists.collected.length ? (
+              <CollectedList records={lists.collected} batchSize={settings.batchSize} />
+            ) : (
+              <div className="flex flex-col items-center gap-1.5 px-6 py-10 text-center">
+                <Inbox size={20} className="text-neutral-400" />
+                <p className="mt-1 text-[13px] font-medium">Niente da rivedere</p>
+                <p className="text-xs text-neutral-500">
+                  {settings.analysisMode === 'auto'
+                    ? 'Con l’analisi automatica i post vanno direttamente in analisi.'
+                    : 'Scorri il feed: i post che leggi finiscono qui, e scegli tu quali analizzare.'}
+                </p>
+              </div>
+            )
+          ) : activeView === 'history' ? (
+            <>
+              <div className="flex flex-wrap gap-1">
+                {HISTORY_FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setHistoryFilter(f.id)}
+                    className={cx(
+                      'rounded-full border px-2.5 py-0.5 text-[11px]',
+                      historyFilter === f.id
+                        ? 'border-sky-600 bg-sky-600 text-white'
+                        : 'border-neutral-200 text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-400',
+                    )}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+              {lists.history.length ? (
+                <div className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white px-2.5 dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-950">
+                  {lists.history.map((r) => (
+                    <HistoryRow key={r.urn} rec={r} />
+                  ))}
+                </div>
+              ) : (
+                <p className="py-8 text-center text-xs text-neutral-500">Nessun post in questa vista.</p>
+              )}
+            </>
+          ) : (
+            <>
+              <RelationFilterBar value={relationFilter} onChange={setRelationFilter} counts={lists.relationCounts} />
+              {(currentList.length > 0 || lists.hidden[activeView] > 0) && (
+                <div className="flex items-center justify-between text-[11px] text-neutral-500">
+                  <span>
+                    Ordinati per rilevanza{!showBelow && ` · soglia ${minRelevance}`}
+                  </span>
+                  {(lists.hidden[activeView] > 0 || showBelow) && (
+                    <button className="text-sky-700 hover:underline dark:text-sky-400" onClick={() => setShowBelow(!showBelow)}>
+                      {showBelow ? 'Nascondi sotto soglia' : `+${lists.hidden[activeView]} sotto soglia`}
+                    </button>
+                  )}
+                </div>
+              )}
+              {currentList.length ? (
+                currentList.map((r) =>
+                  activeView === 'react' ? <ReactionRow key={r.urn} rec={r} /> : <SuggestionCard key={`${r.urn}-${r.analyzedAt}`} rec={r} />,
+                )
+              ) : emptyKind === 'analyzing' && providerReady ? (
+                <>
+                  <SkeletonCard />
+                  <SkeletonCard />
+                </>
+              ) : (
+                <Empty kind={emptyKind} hidden={lists.hidden[activeView]} onShowHidden={() => setShowBelow(true)} />
+              )}
+            </>
+          )}
+        </main>
+        </>)}
+      </div>
+
+      <footer className="relative flex items-center justify-between gap-2 border-t border-neutral-200 bg-white px-3 py-1.5 text-[11px] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950">
+        <span className="truncate">
+          Solo suggerimenti: pubblichi tu{overrides ? ' · selettori personalizzati' : ''}
+        </span>
+        <button className={cx(btnGhost, 'gap-1 text-[11px]')} onClick={() => setExportOpen(!exportOpen)} disabled={!records.length}>
+          <Download size={12} /> Esporta
+        </button>
+        {exportOpen && (
+          <div
+            className="absolute right-2 bottom-full mb-1 w-32 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 text-xs shadow-lg dark:border-neutral-800 dark:bg-neutral-900"
+            onMouseLeave={() => setExportOpen(false)}
+          >
+            {(['csv', 'json'] as const).map((f) => (
+              <button
+                key={f}
+                className="block w-full px-3 py-1.5 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                onClick={() => {
+                  exportRecords(records, f);
+                  setExportOpen(false);
+                }}
+              >
+                {f.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        )}
+      </footer>
+    </div>
+    </RelationsContext.Provider>
+  );
+}

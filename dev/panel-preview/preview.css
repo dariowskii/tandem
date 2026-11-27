@@ -1,0 +1,4 @@
+/* La root di Vite qui è dev/panel-preview: Tailwind va puntato ai sorgenti dell'estensione. */
+@import '../../assets/tailwind.css';
+@source '../../entrypoints';
+@source '../../lib';

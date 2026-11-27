@@ -1,0 +1,77 @@
+// Demo dei badge in pagina sul feed finto: npm run demo:badges
+import { browserStub } from '../panel-preview/browser-stub';
+import type { PostBadgeStatus } from '@/lib/messaging';
+
+const statuses = new Map<string, PostBadgeStatus>();
+(globalThis as unknown as { browser: unknown }).browser = {
+  ...browserStub,
+  runtime: {
+    ...browserStub.runtime,
+    sendMessage: async (m: { type: string; urns?: string[] }) => {
+      if (m.type === 'posts:status') return (m.urns ?? []).flatMap((u) => (statuses.has(u) ? [statuses.get(u)!] : []));
+      if (m.type === 'posts:analyze') for (const u of m.urns ?? []) statuses.set(u, { urn: u, state: 'pending', userState: 'open' });
+      return undefined;
+    },
+  },
+};
+
+const [{ extractPost }, { BadgeManager }, { dbVersionItem, profilesItem, settingsItem, DEFAULT_SETTINGS }, { normalizeProfile }] = await Promise.all([
+  import('@/entrypoints/linkedin.content/extract'),
+  import('@/entrypoints/linkedin.content/badges/manager'),
+  import('@/lib/settings'),
+  import('@/lib/profiles'),
+]);
+
+localStorage.clear();
+await settingsItem.setValue(DEFAULT_SETTINGS);
+await profilesItem.setValue([
+  { ...normalizeProfile({ id: 'default', name: 'Demo' }), relations: { ...normalizeProfile({}).relations, competitors: ['Acme Cloud'], targetRoles: ['CTO'] } },
+]);
+
+// Barra azioni finta, come quella di LinkedIn, per vedere la guida con la freccia.
+for (const card of document.querySelectorAll('[role="listitem"][componentkey^="update-card-"]')) {
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;gap:28px;padding:12px 4px 0;border-top:1px solid #8883;margin-top:12px';
+  bar.innerHTML = '<button aria-label="Stato pulsante reazione: nessuna reazione">👍 Consiglia</button><button aria-label="Commenta">💬 Commenta</button><button aria-label="Diffondi il post">🔁 Diffondi</button><button aria-label="Invia">➤ Invia</button>';
+  card.append(bar);
+}
+
+// Box commento finto sotto il primo post (contenteditable + pulsante Commenta interno).
+const firstCard = document.querySelector('[role="listitem"][componentkey^="update-card-"]')!;
+const composer = document.createElement('div');
+composer.style.cssText = 'margin-top:12px;border:1px solid #8888;border-radius:24px;padding:12px 16px;display:flex;flex-direction:column;gap:8px';
+composer.innerHTML = '<div contenteditable="true" role="textbox" aria-label="Testo del commento" style="min-height:22px;outline:none"></div><div style="display:flex;justify-content:flex-end"><button style="background:#0a66c2;color:#fff;border-radius:999px;padding:6px 14px">Commenta</button></div>';
+firstCard.append(composer);
+
+const badges = new BadgeManager();
+await badges.start();
+const cards = [...document.querySelectorAll('[role="listitem"][componentkey^="update-card-"]')];
+const posts = cards.flatMap((c) => {
+  const p = extractPost(c, () => undefined);
+  return p ? [[c, p] as const] : [];
+});
+const bump = async () => dbVersionItem.setValue((await dbVersionItem.getValue()) + 1);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Timeline: cattura → in coda → proposta.
+for (const [card, post] of posts) {
+  badges.attach(card, post);
+  await wait(400);
+}
+await wait(5000);
+for (const [, post] of posts) statuses.set(post.urn, { urn: post.urn, state: 'pending', userState: 'open' });
+await bump();
+await wait(6000);
+const results: Partial<PostBadgeStatus>[] = [
+  { action: 'repost', relevance: 84, reaction: 'like', reason: 'Dato utile per il vostro pubblico.', draft: 'Dati che confermano quello che vediamo ogni giorno con i clienti.', audience: 'peer' },
+  { action: 'comment', relevance: 92, reaction: 'insightful', reason: 'Tema core e autore nel target.', draft: 'Bel risultato! Come avete gestito l’idempotenza dei consumer?', audience: 'lead', leadSignal: 'Ha appena migrato il backend: possibile bisogno di supporto.' },
+  { action: 'skip', relevance: 12, reason: 'Competitor: meglio non amplificare.', audience: 'competitor' },
+  { action: 'react', relevance: 64, reaction: 'celebrate', reason: 'Novità di un contatto.' },
+];
+posts.forEach(([, post], i) =>
+  statuses.set(
+    post.urn,
+    i === 1 ? { urn: post.urn, state: 'filtered', userState: 'open', reason: 'Post promosso' } : { urn: post.urn, state: 'analyzed', userState: 'open', ...results[i % results.length] },
+  ),
+);
+await bump();

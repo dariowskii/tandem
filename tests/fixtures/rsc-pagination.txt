@@ -1,0 +1,3 @@
+0:{"actions":[{"$type":"proto.sdui.actions.core.RemoveFromCollection","value":{"semanticId":"commentsSectionAnchor-urn:li:activity:7000000000000000003","collectionId":"CgsIgMDOxNfzIXRAQ-commentListCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC3FeedType_MAIN_FEED_RELEVANCE","deleteDirection":"DeleteDirection_AFTER"}},
+{"key":{"key":{"value":{"$case":"id","id":"reactionState-urn:li:activity:7000000000000000003"}}}},
+{"$type":"proto.sdui.actions.core.RemoveFromCollection","value":{"semanticId":"commentsSectionAnchor-urn:li:ugcPost:7000000000000000005","collectionId":"XyZ-commentListBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB2FeedType_MAIN_FEED_RELEVANCE"}}]}

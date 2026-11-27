@@ -1,0 +1,145 @@
+import { getPost, insertNewPosts, updatePosts } from '@/lib/db';
+import { prefilter } from '@/lib/filters';
+import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
+import { backoffItem, enqueue, flush, isPaused, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
+import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
+import { recordAnswer } from '@/lib/answers';
+
+const FLUSH_ALARM = 'interactor-flush';
+
+export default defineBackground(() => {
+  // Il click sull'icona apre il pannello: side panel su Chromium, sidebar su Firefox.
+  if (import.meta.env.FIREFOX) {
+    browser.action.onClicked.addListener(() => {
+      void (browser as unknown as { sidebarAction: { toggle(): Promise<void> } }).sidebarAction.toggle();
+    });
+  } else {
+    void browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+  }
+
+  // Timer persistente: un setTimeout morirebbe con il worker.
+  void browser.alarms.create(FLUSH_ALARM, { periodInMinutes: 0.5 });
+  browser.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === FLUSH_ALARM) void flush();
+  });
+
+  browser.runtime.onMessage.addListener((raw, sender, sendResponse) => {
+    // Accetta messaggi solo dalla nostra estensione.
+    if (sender.id !== browser.runtime.id) return;
+    const msg = raw as BackgroundMessage;
+    // Unico messaggio con risposta: lo stato dei post per i badge in pagina.
+    // sendResponse + return true: funziona su ogni versione di Chrome e Firefox.
+    if (msg.type === 'posts:status') {
+      void badgeStatuses(msg.urns).then(sendResponse, () => sendResponse([]));
+      return true;
+    }
+    switch (msg.type) {
+      case 'posts:captured':
+        void onPostsCaptured(msg.posts);
+        break;
+      case 'post:seen':
+        void statusItem.getValue().then((s) => statusItem.setValue({ ...s, seen: s.seen + msg.count }));
+        break;
+      case 'post:regenerate':
+        void updatePosts([msg.urn], () => ({ state: 'pending', error: undefined }))
+          .then(() => enqueue([msg.urn], { front: true }))
+          .then(() => flush());
+        break;
+      case 'posts:analyze':
+        void analyzeNow(msg.urns);
+        break;
+      case 'posts:done':
+        void updatePosts(msg.urns, () => ({ userState: 'done' }));
+        break;
+      case 'answer:used':
+      case 'answer:save':
+        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save' ? 'curated' : 'used');
+        break;
+      case 'posts:discard':
+        void updatePosts(msg.urns, () => ({ userState: 'dismissed' }));
+        break;
+      case 'queue:retry':
+        void retryAll()
+          .then(() => reconcile())
+          .then(() => flush());
+        break;
+      case 'queue:unblock':
+        void unblockQueue().then(() => flush());
+        break;
+    }
+  });
+
+  // Cambio di chiave, provider o modello: la coda in pausa riparte.
+  const restart = () => void resetBackoff().then(() => flush());
+  secretsItem.watch(restart);
+  settingsItem.watch((next, prev) => {
+    if (!prev || next.activeProvider !== prev.activeProvider || JSON.stringify(next.providers) !== JSON.stringify(prev.providers)) restart();
+  });
+
+  // All'avvio del worker: recupera eventuali post "pending" rimasti fuori dalla coda.
+  void reconcile().then(() => flush());
+});
+
+async function saveAnswer(urn: string, text: string, source: 'used' | 'curated'): Promise<void> {
+  const rec = await getPost(urn);
+  if (!rec) return;
+  await recordAnswer(rec, text, source, await getActiveProfile());
+}
+
+async function badgeStatuses(urns: string[]): Promise<PostBadgeStatus[]> {
+  const [records, backoff, status] = await Promise.all([
+    Promise.all(urns.slice(0, 200).map((u) => getPost(u))),
+    backoffItem.getValue(),
+    statusItem.getValue(),
+  ]);
+  const paused = isPaused(backoff);
+  return records.flatMap((r) => {
+    if (!r) return [];
+    const s = r.suggestion;
+    return [
+      {
+        urn: r.urn,
+        state: r.state,
+        userState: r.userState,
+        action: s?.action,
+        reaction: s?.reaction,
+        relevance: s?.relevance,
+        reason: s?.reason ?? r.error,
+        draft: r.editedText ?? s?.commentDraft ?? s?.repostText ?? null,
+        audience: s?.audience,
+        leadSignal: s?.leadSignal,
+        paused: r.state === 'pending' && paused,
+        pauseReason: r.state === 'pending' && paused ? status.lastError : null,
+      },
+    ];
+  });
+}
+
+/** Analisi richiesta dall'utente: i post raccolti passano in coda. */
+async function analyzeNow(urns: string[]): Promise<void> {
+  if (!urns.length) return;
+  await updatePosts(urns, () => ({ state: 'pending', error: undefined, userState: 'open' }));
+  await enqueue(urns);
+  await resetBackoff();
+  void flush();
+}
+
+async function onPostsCaptured(posts: import('@/lib/types').RawPost[]): Promise<void> {
+  const { filters, analysisMode } = await settingsItem.getValue();
+  const fresh = await insertNewPosts(posts, analysisMode === 'auto' ? 'pending' : 'collected');
+  if (!fresh.length) return;
+  const toAnalyze: string[] = [];
+  const filtered: Record<string, string> = {};
+  for (const post of fresh) {
+    const reason = prefilter(post, filters);
+    if (reason) filtered[post.urn] = reason;
+    else toAnalyze.push(post.urn);
+  }
+  if (Object.keys(filtered).length) {
+    await updatePosts(Object.keys(filtered), (rec) => ({ state: 'filtered', error: filtered[rec.urn] }));
+  }
+  // In modalità manuale i post restano "raccolti" finché l'utente non sceglie di analizzarli.
+  if (analysisMode !== 'auto') return;
+  await enqueue(toAnalyze);
+  void flush();
+}

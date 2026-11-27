@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Interactor: fumetto (conversazione) con una scintilla (AI) -->
+  <rect width="128" height="128" rx="30" fill="#4338CA"/>
+  <path d="M30 40c0-7.7 6.3-14 14-14h40c7.7 0 14 6.3 14 14v26c0 7.7-6.3 14-14 14H58l-16 14v-14h0c-6.6-.5-12-6.4-12-13.3V40z" fill="#FFFFFF"/>
+  <path d="M64 34c1.6 9.4 5.6 13.4 15 15-9.4 1.6-13.4 5.6-15 15-1.6-9.4-5.6-13.4-15-15 9.4-1.6 13.4-5.6 15-15z" fill="#F59E0B"/>
+  <circle cx="84" cy="66" r="4.5" fill="#6366F1"/>
+</svg>

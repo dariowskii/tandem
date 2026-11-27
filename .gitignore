@@ -1,0 +1,9 @@
+node_modules
+.output
+.wxt
+web-ext.config.ts
+*.log
+.DS_Store
+dev/picker-demo/picker.js
+native-host/run-host.sh
+native-host/run-host.bat

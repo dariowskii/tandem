@@ -1,0 +1,59 @@
+import { z } from 'zod';
+
+export const GOALS = ['lead e visibilità', 'employer branding', 'networking', 'thought leadership'] as const;
+
+/** Chi è chi nel feed: guida le priorità dell'analisi (amplificare colleghi, curare i lead, gestire i competitor). */
+export const RelationsSchema = z.object({
+  /** Nomi (e varianti) della propria azienda, cercati nella headline dell'autore. */
+  myCompany: z.array(z.string()).default([]),
+  /** Colleghi per nome, anche se la headline non cita l'azienda. */
+  colleagues: z.array(z.string()).default([]),
+  competitors: z.array(z.string()).default([]),
+  /** Clienti ideali: aziende specifiche, ruoli e settori. */
+  targetCompanies: z.array(z.string()).default([]),
+  targetRoles: z.array(z.string()).default([]),
+  targetIndustries: z.array(z.string()).default([]),
+  /** Persone da seguire con attenzione (partner, influencer, prospect caldi). */
+  watchlist: z.array(z.string()).default([]),
+  /** Regole di ingaggio. */
+  amplifyColleagues: z.boolean().default(true),
+  noRepostCompetitors: z.boolean().default(true),
+});
+
+export type Relations = z.infer<typeof RelationsSchema>;
+
+export const ProfileSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1),
+  about: z.string().default(''),
+  topics: z.array(z.string()).default([]),
+  goal: z.string().default(GOALS[0]),
+  tone: z.string().default('competente e cordiale'),
+  language: z.string().default('it'),
+  avoid: z.string().default(''),
+  examples: z.array(z.string()).default([]),
+  minRelevance: z.number().min(0).max(100).default(60),
+  relations: RelationsSchema.default(RelationsSchema.parse({})),
+});
+
+export type Profile = z.infer<typeof ProfileSchema>;
+
+/** Profili salvati prima dell'aggiunta di nuovi campi: completa i default. */
+export function normalizeProfile(p: unknown): Profile {
+  const parsed = ProfileSchema.safeParse(p);
+  if (parsed.success) return parsed.data;
+  // Dati parziali o non validi (es. nome vuoto): mai bloccare l'analisi, si completano i default.
+  const raw = (p ?? {}) as Partial<Profile>;
+  const base = ProfileSchema.parse({ id: raw.id || 'default', name: raw.name || 'Profilo' });
+  return { ...base, ...raw, name: raw.name || base.name, relations: { ...base.relations, ...(raw.relations ?? {}) } } as Profile;
+}
+
+export function newProfile(name: string): Profile {
+  return ProfileSchema.parse({ id: crypto.randomUUID(), name });
+}
+
+export const LANGUAGES: Record<string, string> = {
+  it: 'Italiano',
+  en: 'English',
+  auto: 'Come il post',
+};

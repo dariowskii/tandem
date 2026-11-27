@@ -1,0 +1,225 @@
+import { storage } from 'wxt/utils/storage';
+import { answersItem, pickExamples } from './answers';
+import { getPost, listPosts, updatePosts } from './db';
+import { ConfigError, createProvider, RetryableError } from './providers';
+import { getActiveProfile, getProviderConfig, settingsItem, statusItem, type RuntimeStatus } from './settings';
+import type { RawPost } from './types';
+
+/** Batch in volo da più di così si considera perso (worker terminato). */
+export const STALE_INFLIGHT_MS = 2 * 60_000;
+const MAX_BACKOFF_MS = 5 * 60_000;
+/** Backoff "infinito": la coda resta in pausa finché l'utente non riprova o cambia impostazioni. */
+const PAUSED = Number.MAX_SAFE_INTEGER;
+
+interface Inflight {
+  urns: string[];
+  startedAt: number;
+}
+
+export const queueItem = storage.defineItem<string[]>('local:queue', { fallback: [] });
+export const inflightItem = storage.defineItem<Inflight | null>('local:inflight', { fallback: null });
+export const backoffItem = storage.defineItem<{ until: number; attempt: number }>('local:backoff', {
+  fallback: { until: 0, attempt: 0 },
+});
+
+/** Ultimi eventi della coda, per la diagnostica nelle impostazioni. */
+export interface QueueEvent {
+  at: number;
+  kind: 'batch' | 'ok' | 'retry' | 'paused' | 'error' | 'recovered' | 'unblock';
+  detail: string;
+}
+export const queueLogItem = storage.defineItem<QueueEvent[]>('local:queueLog', { fallback: [] });
+
+export async function logEvent(kind: QueueEvent['kind'], detail: string): Promise<void> {
+  const log = await queueLogItem.getValue();
+  await queueLogItem.setValue([{ at: Date.now(), kind, detail }, ...log].slice(0, 40));
+}
+
+export function isPaused(backoff: { until: number }, now = Date.now()): boolean {
+  return backoff.until > now;
+}
+
+/**
+ * Serializza le modifiche alla coda: `enqueue` (arrivo di nuovi post) e il
+ * prelievo del batch leggono e riscrivono lo stesso item attraverso await.
+ */
+let lock: Promise<unknown> = Promise.resolve();
+function withLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = lock.then(fn, fn);
+  lock = run.catch(() => undefined);
+  return run;
+}
+
+export function enqueue(urns: string[], { front = false } = {}): Promise<void> {
+  if (!urns.length) return Promise.resolve();
+  return withLock(async () => {
+    const queue = await queueItem.getValue();
+    const rest = queue.filter((u) => !urns.includes(u));
+    await queueItem.setValue(front ? [...urns, ...rest] : [...rest, ...urns]);
+    await syncStatus();
+  });
+}
+
+/** Preleva il prossimo batch e lo registra come "in volo", in modo atomico rispetto a enqueue. */
+function takeBatch(size: number, now: number): Promise<string[]> {
+  return withLock(async () => {
+    const queue = await queueItem.getValue();
+    const batch = queue.slice(0, size);
+    if (!batch.length) return batch;
+    await queueItem.setValue(queue.slice(batch.length));
+    await inflightItem.setValue({ urns: batch, startedAt: now });
+    await syncStatus();
+    return batch;
+  });
+}
+
+async function syncStatus(patch: Partial<RuntimeStatus> = {}) {
+  const [queue, inflight, status] = await Promise.all([
+    queueItem.getValue(),
+    inflightItem.getValue(),
+    statusItem.getValue(),
+  ]);
+  await statusItem.setValue({ ...status, queued: queue.length, analyzing: inflight?.urns.length ?? 0, ...patch });
+}
+
+let runningSince = 0;
+/** Oltre questo tempo un flush "in corso" è considerato bloccato (es. promessa mai risolta). */
+const STUCK_RUN_MS = 7 * 60_000;
+
+/**
+ * Elabora la coda un batch alla volta. Sicuro da chiamare spesso: un flag in
+ * memoria evita esecuzioni parallele nello stesso worker, lo stato in storage
+ * permette di riprendere dopo che il worker è stato terminato.
+ */
+export async function flush(now: () => number = Date.now): Promise<void> {
+  if (runningSince && now() - runningSince < STUCK_RUN_MS) return;
+  if (runningSince) await logEvent('recovered', 'Flush bloccato da più di 7 minuti: riavviato');
+  runningSince = now();
+  const running = runningSince;
+  try {
+    while (await processOne(now)) {
+      /* continua finché c'è lavoro */
+    }
+  } finally {
+    if (runningSince === running) runningSince = 0;
+  }
+}
+
+/**
+ * Post in stato "pending" che non sono né in coda né in volo (persi per un
+ * crash o una corsa): vengono rimessi in coda. Ritorna quanti ne ha recuperati.
+ */
+export async function reconcile(): Promise<number> {
+  const [queue, inflight, records] = await Promise.all([queueItem.getValue(), inflightItem.getValue(), listPosts()]);
+  const known = new Set([...queue, ...(inflight?.urns ?? [])]);
+  const orphans = records.filter((r) => r.state === 'pending' && !known.has(r.urn)).map((r) => r.urn);
+  if (orphans.length) {
+    await enqueue(orphans);
+    await logEvent('recovered', `${orphans.length} post in attesa rimessi in coda`);
+  }
+  return orphans.length;
+}
+
+/** Sblocco manuale: azzera batch in volo e pausa, recupera gli orfani e riparte. */
+export async function unblockQueue(): Promise<void> {
+  const inflight = await inflightItem.getValue();
+  await inflightItem.setValue(null);
+  if (inflight?.urns.length) await enqueue(inflight.urns, { front: true });
+  await backoffItem.setValue({ until: 0, attempt: 0 });
+  runningSince = 0;
+  await reconcile();
+  await syncStatus({ lastError: null });
+  await logEvent('unblock', 'Coda sbloccata manualmente');
+}
+
+async function processOne(now: () => number): Promise<boolean> {
+  const inflight = await inflightItem.getValue();
+  if (inflight) {
+    if (now() - inflight.startedAt < STALE_INFLIGHT_MS) return false;
+    // Batch rimasto a metà da un worker terminato: torna in testa alla coda.
+    await inflightItem.setValue(null);
+    await enqueue(inflight.urns, { front: true });
+  }
+
+  const backoff = await backoffItem.getValue();
+  if (backoff.until > now()) return false;
+
+  const settings = await settingsItem.getValue();
+  let batchUrns = await takeBatch(Math.max(1, settings.batchSize), now());
+  if (!batchUrns.length) {
+    // Coda vuota: controlla che non ci siano post "pending" rimasti fuori.
+    if (!(await reconcile())) return false;
+    batchUrns = await takeBatch(Math.max(1, settings.batchSize), now());
+    if (!batchUrns.length) return false;
+  }
+
+  const records = await Promise.all(batchUrns.map((u) => getPost(u)));
+  const posts: RawPost[] = records.flatMap((r) => (r ? [r.post] : []));
+  if (!posts.length) {
+    // Record cancellati nel frattempo: niente da analizzare.
+    await inflightItem.setValue(null);
+    await syncStatus();
+    return true;
+  }
+
+  try {
+    const base = await getActiveProfile();
+    // Le risposte usate o salvate dall'utente diventano esempi di stile per il modello.
+    const profile = { ...base, library: pickExamples(await answersItem.getValue(), base.id) };
+    const providerId = settings.activeProvider;
+    const provider = createProvider(providerId, await getProviderConfig(providerId));
+    const t0 = now();
+    await logEvent('batch', `${posts.length} post → ${providerId}`);
+    const { suggestions, model } = await provider.analyze(posts, profile);
+    await logEvent('ok', `${suggestions.length}/${posts.length} suggerimenti in ${Math.round((now() - t0) / 1000)} s (${model})`);
+    const byUrn = new Map(suggestions.map((s) => [s.postId, s]));
+    await updatePosts(batchUrns, (rec) => {
+      const suggestion = byUrn.get(rec.urn);
+      return suggestion
+        ? { state: 'analyzed', suggestion, model, profileId: profile.id, analyzedAt: now(), error: undefined, editedText: undefined }
+        : { state: 'error', error: 'Nessun suggerimento restituito per questo post' };
+    });
+    await backoffItem.setValue({ until: 0, attempt: 0 });
+    await inflightItem.setValue(null);
+    await syncStatus({ lastError: null });
+    return true;
+  } catch (err) {
+    await inflightItem.setValue(null);
+    const message = err instanceof Error ? err.message : String(err);
+    if (err instanceof ConfigError) {
+      // I post restano in coda: si riparte quando l'utente sistema la configurazione.
+      await logEvent('paused', message);
+      await backoffItem.setValue({ until: PAUSED, attempt: 0 });
+      await enqueue(batchUrns, { front: true });
+      await syncStatus({ lastError: message });
+    } else if (err instanceof RetryableError) {
+      const attempt = backoff.attempt + 1;
+      const delay = Math.min(err.retryAfterMs ?? 2 ** attempt * 5_000, MAX_BACKOFF_MS);
+      await logEvent('retry', `${message} (nuovo tentativo tra ${Math.round(delay / 1000)} s)`);
+      await backoffItem.setValue({ until: now() + delay, attempt });
+      await enqueue(batchUrns, { front: true });
+      await syncStatus({ lastError: `${message}. Nuovo tentativo tra ${Math.round(delay / 1000)} s` });
+    } else {
+      await logEvent('error', message);
+      await updatePosts(batchUrns, () => ({ state: 'error', error: message }));
+      await syncStatus({ lastError: message });
+    }
+    return false;
+  }
+}
+
+/** Azzera il backoff e rimette in coda i post finiti in errore. */
+export async function retryAll(): Promise<void> {
+  await backoffItem.setValue({ until: 0, attempt: 0 });
+  const errored = (await listPosts()).filter((r) => r.state === 'error').map((r) => r.urn);
+  if (errored.length) {
+    await updatePosts(errored, () => ({ state: 'pending', error: undefined }));
+    await enqueue(errored);
+  }
+  await syncStatus({ lastError: null });
+}
+
+/** Azzera solo il backoff (es. dopo aver cambiato chiave o provider). */
+export async function resetBackoff(): Promise<void> {
+  await backoffItem.setValue({ until: 0, attempt: 0 });
+}

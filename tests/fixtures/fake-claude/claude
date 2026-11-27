@@ -1,0 +1,12 @@
+#!/bin/sh
+# CLI claude finta per i test dell'host: registra argomenti, cwd e stdin.
+if [ "$1" = "--version" ]; then echo "9.9.9 (Claude Code)"; exit 0; fi
+input=$(cat)
+pwd > "$FAKE_CLAUDE_LOG.cwd"
+printf '%s\n' "$@" > "$FAKE_CLAUDE_LOG.args"
+printf '%s' "$input" > "$FAKE_CLAUDE_LOG.stdin"
+if [ -n "$FAKE_CLAUDE_FAIL" ]; then
+  echo '{"type":"result","is_error":true,"result":"Failed to authenticate: OAuth session expired"}'
+  exit 1
+fi
+echo '{"type":"result","subtype":"success","is_error":false,"result":"","structured_output":{"suggestions":[{"postId":"p1","relevance":70,"action":"react","reaction":"like","commentDraft":null,"repostText":null,"reason":"ok"}]},"modelUsage":{"claude-sonnet-5-5":{}}}'
