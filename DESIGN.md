@@ -109,7 +109,7 @@ Il carattere sta nella precisione: gerarchia chiara, stati leggibili e microcopy
 
 Due superfici hanno più respiro espressivo pur restando sullo stesso sistema: **Tu**, il profilo dell'utente, e **Allena**, l'allenamento a swipe. Nel resto vince la quiete.
 
-Il logo resta indigo con la scintilla ambra, perché il prodotto non deve sembrare un elemento ufficiale di LinkedIn.
+Il logo è indigo con due fumetti in tandem, quello ambra dell'AI dietro e quello bianco dell'utente davanti: il prodotto non deve sembrare un elemento ufficiale di LinkedIn.
 
 ## Colors
 

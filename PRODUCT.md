@@ -58,7 +58,7 @@ Tutto resta in locale nel suo browser.
 ## Brand Commitments
 
 - **Nome:** Tandem.
-- **Logo:** un fumetto bianco con una scintilla ambra su un quadrato indaco (`assets/logo.svg`). Resta distinto da LinkedIn, per non sembrare un prodotto ufficiale.
+- **Logo:** due fumetti in tandem su un quadrato indaco (`assets/logo.svg`): dietro quello ambra (il suggerimento dell'AI), davanti quello bianco (l'utente, che guida). Resta distinto da LinkedIn, per non sembrare un prodotto ufficiale.
 - **Interfaccia:** riprende il linguaggio visivo di LinkedIn (blu, grigi caldi, card bianche, pulsanti a pillola) per dare continuità con il feed. È una scelta esplicita dell'utente.
 - **Lingua dell'interfaccia:** italiano.
 

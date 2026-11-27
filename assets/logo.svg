@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <!-- Tandem: fumetto (conversazione) con una scintilla (AI) -->
+  <!-- Tandem: due fumetti in coppia. Dietro, in ambra, il suggerimento dell'AI; davanti, in bianco, la tua voce che guida. -->
   <rect width="128" height="128" rx="30" fill="#4338CA"/>
-  <path d="M30 40c0-7.7 6.3-14 14-14h40c7.7 0 14 6.3 14 14v26c0 7.7-6.3 14-14 14H58l-16 14v-14h0c-6.6-.5-12-6.4-12-13.3V40z" fill="#FFFFFF"/>
-  <path d="M64 34c1.6 9.4 5.6 13.4 15 15-9.4 1.6-13.4 5.6-15 15-1.6-9.4-5.6-13.4-15-15 9.4-1.6 13.4-5.6 15-15z" fill="#F59E0B"/>
-  <circle cx="84" cy="66" r="4.5" fill="#6366F1"/>
+  <path d="M62 24h28c8.3 0 15 6.7 15 15v12c0 8.3-6.7 15-15 15h-2v12L76 66H62c-8.3 0-15-6.7-15-15V39c0-8.3 6.7-15 15-15z" fill="#F59E0B"/>
+  <path d="M38 50h32c8.8 0 16 7.2 16 16v10c0 8.8-7.2 16-16 16H50L34 105V91.4C27.6 89.6 22 83.5 22 76V66c0-8.8 7.2-16 16-16z" fill="#FFFFFF" stroke="#4338CA" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>
+  <circle cx="42" cy="71" r="4.5" fill="#4338CA"/>
+  <circle cx="54" cy="71" r="4.5" fill="#4338CA"/>
+  <circle cx="66" cy="71" r="4.5" fill="#4338CA"/>
 </svg>
