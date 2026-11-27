@@ -56,5 +56,11 @@
       "one": "{count} post idea ready",
       "other": "{count} post ideas ready"
     }
+  },
+  "cleanup": {
+    "done": {
+      "one": "Cleanup: removed {count} collected post not analyzed for over {hours} hours",
+      "other": "Cleanup: removed {count} collected posts not analyzed for over {hours} hours"
+    }
   }
 }

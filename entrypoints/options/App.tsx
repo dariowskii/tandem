@@ -706,6 +706,18 @@ function Filters({ settings, save }: { settings: Settings; save: SaveSettings })
           <textarea className={`${input} min-h-20`} value={f.blockedAuthors.join('\n')} onChange={(e) => void set({ blockedAuthors: e.target.value.split('\n') })} />
         </label>
       </Card>
+      <Card>
+        <NumberField
+          text={t('options.cleanup.label')}
+          value={settings.collectedTtlHours ?? 24}
+          min={0}
+          max={720}
+          onChange={(n) => void save({ ...settings, collectedTtlHours: n })}
+        />
+        <p className="-mt-1 text-xs text-neutral-500">
+          {(settings.collectedTtlHours ?? 24) > 0 ? t('options.cleanup.hint', { count: settings.collectedTtlHours ?? 24 }) : t('options.cleanup.never')}
+        </p>
+      </Card>
     </>
   );
 }

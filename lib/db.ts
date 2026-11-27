@@ -137,6 +137,28 @@ export async function putSnapshot(snapshot: ProfileSnapshot): Promise<void> {
   await bump();
 }
 
+/**
+ * Elimina i post raccolti e mai analizzati più vecchi di `maxAgeMs` (dalla
+ * cattura). Non tocca post in coda, analizzati, filtrati o già gestiti.
+ * Ritorna quanti ne ha eliminati.
+ */
+export async function purgeCollected(maxAgeMs: number, now = Date.now()): Promise<number> {
+  if (maxAgeMs <= 0) return 0;
+  const d = await db();
+  const tx = d.transaction('posts', 'readwrite');
+  const range = IDBKeyRange.upperBound(now - maxAgeMs);
+  let removed = 0;
+  for (let cursor = await tx.store.index('capturedAt').openCursor(range); cursor; cursor = await cursor.continue()) {
+    if (cursor.value.state === 'collected' && cursor.value.userState === 'open') {
+      await cursor.delete();
+      removed++;
+    }
+  }
+  await tx.done;
+  if (removed) await bump();
+  return removed;
+}
+
 export async function listPosts(): Promise<PostRecord[]> {
   const all = await (await db()).getAllFromIndex('posts', 'capturedAt');
   return all.reverse();

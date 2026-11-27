@@ -56,5 +56,11 @@
       "one": "{count} idea per un post pronta",
       "other": "{count} idee per un post pronte"
     }
+  },
+  "cleanup": {
+    "done": {
+      "one": "Pulizia: eliminato {count} post raccolto e non analizzato da più di {hours} ore",
+      "other": "Pulizia: eliminati {count} post raccolti e non analizzati da più di {hours} ore"
+    }
   }
 }

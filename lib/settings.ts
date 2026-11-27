@@ -29,6 +29,8 @@ export interface Settings {
   memory: MemorySettings;
   /** Immagini dei post inviate al modello (multimodale): spento di default, costa token. */
   images: { send: boolean; perPost: number };
+  /** Ore dopo cui i post raccolti e mai analizzati vengono eliminati (0 = mai). */
+  collectedTtlHours: number;
   /** Lingua dell'interfaccia: "auto" segue il browser. */
   uiLanguage: string;
   activeProfileId: string;
@@ -102,6 +104,7 @@ export const DEFAULT_SETTINGS: Settings = {
   memory: DEFAULT_MEMORY,
   uiLanguage: 'auto',
   images: { send: false, perPost: 2 },
+  collectedTtlHours: 24,
   activeProfileId: defaultProfile.id,
   autoscroll: { maxPosts: 40, maxMinutes: 10, minDelaySec: 2, maxDelaySec: 6 },
   filters: { skipPromoted: true, minChars: 40, blockedAuthors: [] },
@@ -110,7 +113,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** Impostazioni (senza chiavi): solo storage.local, mai sync. */
 export const settingsItem = storage.defineItem<Settings>('local:settings', {
   fallback: DEFAULT_SETTINGS,
-  version: 8,
+  version: 9,
   migrations: {
     // v2: provider "Claude Code (locale)"; aggiunge i provider mancanti con i default.
     2: (old: Settings): Settings => ({ ...old, providers: { ...DEFAULT_SETTINGS.providers, ...old.providers } }),
@@ -126,6 +129,8 @@ export const settingsItem = storage.defineItem<Settings>('local:settings', {
     7: (old: Settings): Settings => ({ ...old, uiLanguage: old.uiLanguage ?? 'auto' }),
     // v8: invio delle immagini dei post al modello (spento).
     8: (old: Settings): Settings => ({ ...old, images: old.images ?? { send: false, perPost: 2 } }),
+    // v9: pulizia automatica dei raccolti non analizzati dopo 24 ore.
+    9: (old: Settings): Settings => ({ ...old, collectedTtlHours: old.collectedTtlHours ?? 24 }),
   },
 });
 

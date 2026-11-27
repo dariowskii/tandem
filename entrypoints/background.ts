@@ -1,4 +1,4 @@
-import { getPost, insertNewPosts, updatePosts, type PostRecord } from '@/lib/db';
+import { getPost, insertNewPosts, purgeCollected, updatePosts, type PostRecord } from '@/lib/db';
 import { mergePast, pastCommentsItem, type PastComment } from '@/lib/past-comments';
 import { normalize } from '@/lib/text';
 import { initI18n } from '@/lib/i18n/setup';
@@ -16,6 +16,8 @@ import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
 
 const FLUSH_ALARM = 'tandem-flush';
+/** Pulizia dei raccolti mai analizzati, ogni 30 minuti. */
+const CLEANUP_ALARM = 'tandem-cleanup';
 
 export default defineBackground(() => {
   // Lingua dei messaggi generati qui (errori, diagnostica, notifiche).
@@ -33,8 +35,15 @@ export default defineBackground(() => {
   void browser.alarms.create(FLUSH_ALARM, { periodInMinutes: 0.5 });
   // Timer del vecchio nome (Interactor): non serve più.
   void browser.alarms.clear('interactor-flush');
+  void browser.alarms.create(CLEANUP_ALARM, { periodInMinutes: 30 });
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === FLUSH_ALARM) void flush();
+    if (alarm.name === CLEANUP_ALARM) void cleanupCollected();
+  });
+  void cleanupCollected();
+  // Con un nuovo limite più stretto la pulizia parte subito, senza aspettare il timer.
+  settingsItem.watch((next, prev) => {
+    if (next?.collectedTtlHours !== prev?.collectedTtlHours) void cleanupCollected();
   });
 
   browser.runtime.onMessage.addListener((raw, sender, sendResponse) => {
@@ -165,6 +174,13 @@ async function onReaction(urn: string, reaction: import('@/lib/schema').Reaction
   await recordReaction(rec, reaction, await getActiveProfile());
   // Se l'AI aveva proposto proprio una reazione, il post è fatto.
   if (rec.suggestion?.action === 'react' && rec.userState === 'open') await updatePosts([urn], () => ({ userState: 'done' }));
+}
+
+/** Elimina i post raccolti e mai analizzati più vecchi del limite impostato (0 = mai). */
+async function cleanupCollected(): Promise<void> {
+  const { collectedTtlHours } = await settingsItem.getValue();
+  const removed = await purgeCollected((collectedTtlHours ?? 24) * 3_600_000);
+  if (removed) await logEvent('ok', t('diagnostics.cleanup.done', { count: removed, hours: collectedTtlHours }));
 }
 
 /**

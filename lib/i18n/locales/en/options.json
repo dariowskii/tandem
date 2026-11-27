@@ -191,5 +191,13 @@
     "perPost": "Max images per post",
     "claudeCode": "Claude Code (CLI) can’t receive images: with this provider only the descriptions are used.",
     "denied": "Permission to download images from media.licdn.com is required."
+  },
+  "cleanup": {
+    "label": "Delete collected posts not analyzed after (hours)",
+    "hint": {
+      "one": "Posts in the Collected tab that you don’t send to analysis disappear {count} hour after capture. Analyzed posts, suggestions and history stay. 0 = never.",
+      "other": "Posts in the Collected tab that you don’t send to analysis disappear {count} hours after capture. Analyzed posts, suggestions and history stay. 0 = never."
+    },
+    "never": "Automatic cleanup is off: collected posts stay until you analyze or discard them."
   }
 }

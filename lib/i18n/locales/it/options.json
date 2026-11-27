@@ -191,5 +191,13 @@
     "perPost": "Immagini massime per post",
     "claudeCode": "Claude Code (CLI) non riceve immagini: con questo provider vengono usate solo le descrizioni.",
     "denied": "Serve il permesso per scaricare le immagini da media.licdn.com."
+  },
+  "cleanup": {
+    "label": "Elimina i post raccolti non analizzati dopo (ore)",
+    "hint": {
+      "one": "I post nella tab Raccolti che non mandi in analisi spariscono dopo {count} ora dalla cattura. Analizzati, proposte e storico restano. 0 = mai.",
+      "other": "I post nella tab Raccolti che non mandi in analisi spariscono dopo {count} ore dalla cattura. Analizzati, proposte e storico restano. 0 = mai."
+    },
+    "never": "Pulizia automatica disattivata: i post raccolti restano finché non li analizzi o li scarti."
   }
 }
