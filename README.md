@@ -1,16 +1,61 @@
-# Tandem
+<p align="center">
+  <img src="assets/readme-banner.svg" alt="Tandem: your LinkedIn co-pilot. It suggests, you post." width="100%">
+</p>
 
-Estensione browser che legge i post del feed LinkedIn mentre scorri, li fa valutare a un modello AI in base a un profilo di interessi (personale o aziendale) e propone per ognuno un'azione:
+<p align="center">
+  <strong>English</strong> · <a href="README.it.md">Italiano</a>
+</p>
 
-- **Commenta**, con una bozza di commento
-- **Ricondividi**, con una frase di accompagnamento
-- **Reagisci**, con il tipo di reazione suggerito
+<p align="center">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square"></a>
+  <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-4338CA?style=flat-square&logo=googlechrome&logoColor=white">
+  <img alt="Chromium and Firefox" src="https://img.shields.io/badge/browser-Chromium%20%7C%20Firefox%20128%2B-0A66C2?style=flat-square&logo=firefoxbrowser&logoColor=white">
+  <img alt="Never posts for you" src="https://img.shields.io/badge/posts%20for%20you-never-01754F?style=flat-square">
+  <img alt="Local-first" src="https://img.shields.io/badge/data-local--first-01754F?style=flat-square">
+</p>
 
-Tandem **non pubblica mai niente**. Le proposte compaiono nel pannello laterale, dove puoi modificarle, copiarle e aprire il post. Pubblichi tu.
+<p align="center">
+  <img alt="WXT" src="https://img.shields.io/badge/WXT-0.21-67D55E?style=flat-square">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
+  <img alt="Tested with Vitest" src="https://img.shields.io/badge/tested%20with-Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white">
+  <img alt="Languages" src="https://img.shields.io/badge/i18n-EN%20%7C%20IT-1A707E?style=flat-square">
+</p>
 
-Browser supportati: Chrome, Edge, Brave, Arc, Dia (Chromium) e Firefox 128+, da un unico codebase [WXT](https://wxt.dev).
+<p align="center">
+  <img alt="Anthropic" src="https://img.shields.io/badge/Anthropic-Claude-191919?style=flat-square&logo=anthropic&logoColor=white">
+  <img alt="OpenAI" src="https://img.shields.io/badge/OpenAI-compatible-412991?style=flat-square">
+  <img alt="Gemini" src="https://img.shields.io/badge/Google-Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white">
+  <img alt="Ollama" src="https://img.shields.io/badge/Ollama-local-000000?style=flat-square&logo=ollama&logoColor=white">
+  <img alt="Claude Code CLI" src="https://img.shields.io/badge/Claude%20Code-CLI-D97757?style=flat-square&logo=claude&logoColor=white">
+</p>
 
-## Installazione
+---
+
+Tandem is a browser extension that reads the LinkedIn posts in your feed as you scroll. An AI model of your choice scores them against your interests (personal or company) and suggests one action for each:
+
+- **Comment**, with a draft
+- **Reshare**, with a line to go with it
+- **React**, with the reaction that fits
+
+Tandem **never posts anything**. Suggestions show up in the side panel and on the post itself: you edit them, copy them and open the post. You do the posting.
+
+Supported browsers: Chrome, Edge, Brave, Arc, Dia (Chromium) and Firefox 128+, from a single [WXT](https://wxt.dev) codebase.
+
+## Highlights
+
+| | |
+|---|---|
+| 🧭 **Suggestions, not automation** | Comment drafts, reshare lines and reactions with a relevance score and the reason behind them. Every action on LinkedIn is your click. |
+| 🧠 **Learns your voice** | Your replies, reactions and swipe ratings become a local memory. The more you use it, the more the drafts sound like you. |
+| 👥 **Knows who's who** | Tag colleagues, competitors, ideal clients and people to follow: the AI supports colleagues, never amplifies competitors and spots lead signals. |
+| 💡 **Post ideas** | An *Ideas* button in LinkedIn's *Start a post* box drafts posts from your recent activity, with an image idea. |
+| 🖼️ **Sees images** | Image descriptions always, and optionally the images themselves for multimodal models. |
+| 🔒 **Local-first** | Posts, memory and keys stay in your browser. Post text only goes to the AI provider you pick, with your key. |
+| 🌍 **Bring your own model** | Anthropic, OpenAI, Gemini, OpenRouter, any OpenAI-compatible endpoint (Ollama, LM Studio) or the Claude Code CLI. |
+
+## Install
 
 ```bash
 npm install
@@ -18,187 +63,193 @@ npm run build            # Chromium → .output/chrome-mv3
 npm run build:firefox    # Firefox  → .output/firefox-mv3
 ```
 
-- **Chromium (Chrome, Dia, Edge…)**: apri `chrome://extensions`, attiva la *Modalità sviluppatore*, poi *Carica estensione non pacchettizzata* e scegli `.output/chrome-mv3`.
-- **Firefox**: apri `about:debugging#/runtime/this-firefox`, poi *Carica componente aggiuntivo temporaneo* e scegli `.output/firefox-mv3/manifest.json`. Al primo avvio concedi i permessi dalla pagina delle impostazioni.
+- **Chromium (Chrome, Dia, Edge…)**: open `chrome://extensions`, turn on *Developer mode*, then *Load unpacked* and pick `.output/chrome-mv3`.
+- **Firefox**: open `about:debugging#/runtime/this-firefox`, then *Load Temporary Add-on* and pick `.output/firefox-mv3/manifest.json`. On first run, grant the permissions from the settings page.
 
-Per distribuire lo zip al team: `npm run zip` / `npm run zip:firefox`.
+To share a zip with your team: `npm run zip` / `npm run zip:firefox`.
 
-Sviluppo con hot reload: `npm run dev` (Chromium) o `npm run dev:firefox`.
+Development with hot reload: `npm run dev` (Chromium) or `npm run dev:firefox`.
 
-## Configurazione
+## Setup
 
-1. Clicca l'icona di Tandem per aprire il pannello, poi l'ingranaggio per le impostazioni.
-2. **Provider AI**: inserisci la API key e il modello, poi premi *Test connessione*. I provider supportati sono:
+1. Click the Tandem icon to open the panel, then the gear for settings.
+2. **AI provider**: enter your API key and model, then press *Test connection*. Supported providers:
    - Anthropic (default `claude-opus-5-5`)
    - OpenAI
    - Gemini
    - OpenRouter
-   - qualsiasi endpoint compatibile OpenAI (Ollama, LM Studio)
-3. **Profili**: descrivi chi sei, i temi, l'obiettivo, il tono, la lingua e cosa evitare. Puoi avere più profili, ad esempio uno personale e uno aziendale.
-4. Apri `linkedin.com/feed` e scorri. I post rimasti visibili almeno un secondo vengono **raccolti** nella tab *Raccolti*.
-5. Scorri i raccolti, anche da tastiera (J/K per muoverti, X seleziona, A analizza, D scarta), e manda all'analisi solo quelli che ti interessano. Il pannello mostra quante richieste costerà l'analisi.
+   - any OpenAI-compatible endpoint (Ollama, LM Studio)
+3. **Profiles**: describe who you are, your topics, goal, tone, language and what to avoid. You can keep several profiles, e.g. a personal one and a company one.
+4. Open `linkedin.com/feed` and scroll. Posts that stay visible for at least a second are **collected** in the *Collected* tab.
+5. Review what you collected, from the keyboard too (J/K to move, X to select, A to analyze, D to discard), and only send the posts you care about to analysis. The panel shows how many requests the analysis will cost.
 
-Nel profilo, la sezione **Chi è chi** permette di indicare:
-- la tua azienda e i colleghi;
-- i competitor;
-- i clienti ideali, per aziende, ruoli e settori;
-- le persone da seguire.
+In the profile, **Who's who** lets you list:
+- your company and colleagues;
+- competitors;
+- ideal clients, by company, role and industry;
+- people to follow.
 
-I post vengono etichettati come *Collega*, *Competitor*, *Lead* o *Da seguire* in base a nome e headline dell'autore, già nei Raccolti e prima di qualsiasi richiesta, e puoi filtrarli. L'AI riceve l'etichetta e cambia strategia: sostiene i colleghi, non ricondivide i competitor e per i lead propone un commento di valore, senza tono commerciale, con il "segnale lead" che l'ha fatto ritenere tale.
+Posts are tagged *Colleague*, *Competitor*, *Lead* or *Following* from the author's name and headline, already in *Collected* and before any request, and you can filter by tag. The AI gets the tag and adapts: it supports colleagues, doesn't reshare competitors, and for leads it suggests a valuable, non-salesy comment along with the "lead signal" that made it think so.
 
-Con l'interruttore **Analisi automatica** ogni post letto viene invece analizzato subito, a batch. È spento di default, per non consumare richieste senza volerlo.
+With **Auto-analysis** on, every post you read is analyzed right away, in batches. It's off by default so you never spend requests by accident.
 
-### Ollama in locale
+Collected posts you don't analyze are cleaned up automatically after 24 hours (configurable in *Settings → Filters*, 0 = never).
+
+### Ollama (local)
 
 ```bash
 OLLAMA_ORIGINS="chrome-extension://*,moz-extension://*" ollama serve
 ```
 
-In Tandem scegli *Locale / compatibile*, con base URL `http://localhost:11434/v1` e il nome del modello.
+In Tandem pick *Local / compatible*, with base URL `http://localhost:11434/v1` and the model name.
 
-### Claude Code (CLI locale)
+### Claude Code (local CLI)
 
-Da febbraio 2026 Anthropic vieta di usare i token OAuth degli abbonamenti Free/Pro/Max in prodotti di terze parti, quindi l'estensione non offre un "login con Claude". In alternativa, il provider **Claude Code (locale)** usa la CLI `claude` già installata e autenticata su questo computer, tramite un native messaging host.
-
-```bash
-npm run install-host      # registra l'host per Chrome, Chromium, Edge, Brave, Arc, Dia e Firefox
-npm run uninstall-host    # lo rimuove
-```
-
-Poi riavvia il browser. In *Impostazioni → Provider AI* scegli *Claude Code (locale)*, premi *Test connessione* e concedi il permesso "native messaging".
-
-- L'host ([`native-host/host.mjs`](native-host/host.mjs)) lancia `claude -p` così:
-  - con `--tools ""`, `--restricted` e `--strict-mcp-config`, quindi senza comandi, file, web né MCP;
-  - ignorando le impostazioni e gli hook utente;
-  - in una cartella temporanea vuota, con il prompt passato via stdin.
-- Solo l'estensione con ID `lnlhdfmlcephkieibpkahdkpnfhlgkec` (fisso grazie alla `key` nel manifest) o `tandem@local` (Firefox) può avviarlo.
-- È solo per uso personale e a tuo rischio: l'uso headless consuma il credito programmatico dell'abbonamento, e non è chiaro se le regole di Anthropic consentano un wrapper come questo. È anche più lento delle API.
-
-## Come funziona
-
-```
-linkedin-hook (MAIN world)   legge le risposte di paginazione del feed → coppie token↔URN
-linkedin (content script)    osserva le card visibili, estrae autore/testo/link, auto-scroll opt-in
-background                   dedupe (IndexedDB), filtri, coda persistente, batch verso il provider
-embedder (offscreen)         solo Chromium: embedding locali con transformers.js per la ricerca semantica
-sidepanel / options          Tu, Raccolti, Proposte, Allena, Storico; profili, provider, memoria, export
-```
-
-- **Link ai post.** Il nuovo feed SDUI di LinkedIn non espone l'URN dei post nel DOM. Lo script `linkedin-hook` gira nel contesto della pagina e legge, senza modificarle, le risposte di `/flagship-web/rsc-action/actions/pagination` e gli script inline del primo caricamento, da cui ricava il collegamento tra card e URN. Il parsing è in [`lib/linkedin/urn-map.ts`](lib/linkedin/urn-map.ts). Se l'URN non si trova, "Cerca post" apre una ricerca LinkedIn sulle prime parole del post.
-- **Selettori DOM.** Stanno tutti in [`entrypoints/linkedin.content/selectors.ts`](entrypoints/linkedin.content/selectors.ts). Se LinkedIn cambia markup, si aggiornano quel file e le fixture in `tests/fixtures/`.
-- **Se LinkedIn cambia la pagina.** Il content script controlla ogni pochi secondi se riconosce ancora i post. Se non li riconosce più, il pannello mostra un avviso con il pulsante *Seleziona una card*. Il pulsante, raggiungibile anche dal mirino nell'header, apre un overlay sul feed in tre passi:
-  1. clicchi un post (il riquadro si aggancia da solo alla card);
-  2. confermi il testo;
-  3. confermi l'autore.
-
-  Tandem ricalcola i selettori, mostra quanti post riconosce con quelli nuovi e li salva. Per tornare ai selettori predefiniti vai in *Impostazioni → Privacy e dati*. Per provare l'overlay su un feed finto, lancia `npm run demo:picker` e servi `dev/picker-demo/`.
-- **Badge in pagina.** Su ogni post catturato compare un badge animato, collegato all'id del post, che segue lo stato: *Raccolto*, *Analisi…* (bordo rotante), poi l'azione proposta con il punteggio e il colore della relazione (Lead, Collega, Competitor). Cliccandolo si apre un popover con la motivazione, il segnale lead, la bozza da copiare e, per i post raccolti, il pulsante *Analizza*. È un host con shadow root chiuso, inserito come primo figlio della card: gli stili restano isolati e i click non arrivano a LinkedIn. Si disattiva in *Impostazioni → Privacy e dati*. Demo: `npm run demo:badges`.
-- **Immagini.** Delle immagini del post si leggono URL e testo alternativo, scartando avatar e loghi. Le descrizioni entrano sempre nel prompt. Con *Impostazioni → Provider AI → Analizza anche le immagini* si attiva anche l'invio delle immagini vere:
-  - vengono scaricate da `media.licdn.com` (permesso richiesto all'attivazione);
-  - sono ridotte a 1024 px in JPEG;
-  - sono allegate alla richiesta (al massimo 1–4 per post e 8 per batch).
-
-  Funziona con Anthropic, OpenAI/compatibili e Gemini. Gli endpoint locali che non accettano immagini ricevono di nuovo la richiesta solo con il testo. Claude Code (CLI) usa solo le descrizioni.
-- **Coda.** La coda e il batch in volo sono salvati in `storage.local`: se il service worker viene terminato, il batch viene ripreso dopo 2 minuti. Rate limit ed errori di rete vanno in backoff esponenziale.
-- **API key.** Le chiavi sono in un item separato di `storage.local` (mai `sync`) e le leggono solo il background e la pagina delle impostazioni. Il content script su linkedin.com non le legge mai.
-- **Prompt injection.** I post sono trattati come dati non fidati: vanno dentro tag delimitati, con tag annidati neutralizzati. L'output è validato con zod e mostrato solo come testo. In ogni caso nessuna azione è automatica.
-
-## Memoria personale
-
-Tandem impara dal tuo modo di interagire. Tutto resta in IndexedDB, in questo browser.
-
-- **Cosa ricorda.** Ricorda le interazioni, ognuna con il contesto del post (autore, relazione, temi, sentiment, estratto):
-  - le risposte che copi, pubblichi o salvi come esempio;
-  - le reazioni che lasci su LinkedIn (rilevate in sola lettura dal click su *Consiglia* o dal menu delle reazioni);
-  - le valutazioni nell'allenamento.
-- **Quanto pesa ogni interazione.** Ciò che scrivi o scegli tu vale più di una bozza AI usata così com'è:
-  - salvata come esempio 3.0;
-  - scritta da te 2.5;
-  - bozza modificata 1.3–2.0;
-  - bozza intatta 1.0.
-
-  Le stelle moltiplicano il peso, le bozze bocciate non diventano mai esempi, e le interazioni vecchie pesano meno (tranne le tue e quelle da 4–5 stelle). Il codice è in [`lib/memory/score.ts`](lib/memory/score.ts).
-- **Esempi per post.** Per ogni post da analizzare cerca le risposte passate più simili:
-  - ricerca BM25 sul contesto del post;
-  - MMR per evitare doppioni.
-
-  Le risposte trovate entrano nel prompt dentro un blocco `<past_replies>` del post. Il numero si regola in *Impostazioni → Memoria*.
-- **Allena.** Nella tab Allena valuti le proposte, e le varianti generate su richiesta, con uno swipe. Funziona così:
-  - a destra «sì», poi da 1 a 5 stelle;
-  - a sinistra «no»;
-  - tastiera: ← → 1–5 S Esc.
-
-  Un modello di preferenze locale (regressione logistica, [`lib/memory/preference.ts`](lib/memory/preference.ts)) ricava le regole di stile, ad esempio «Preferisci chiudere con una domanda». Le regole vanno nel prompt di sistema.
-- **Commenti passati.** Tandem riconosce i commenti che hai già pubblicato e li propone per la memoria, sempre con il contesto del post. Li trova in due posti:
-  - sotto i post del feed;
-  - nella tua pagina *Attività → Commenti* (`linkedin.com/in/me/recent-activity/comments`), man mano che scorri.
-
-  Il tuo profilo si ricava dal link nella colonna laterale o dall'URL della pagina attività. I commenti si confermano nella tab *Tu*: quelli salvati contano come scritti da te, quelli non selezionati vengono ignorati. La chiave è l'URN del commento, e il testo è confrontato con quanto c'è già in memoria, quindi lo stesso commento non entra mai due volte.
-- **Idee per un post.** Nel box *Crea post* di LinkedIn compare il pulsante *Idee*, accanto a *Pubblica*; la stessa funzione c'è nella tab *Tu*. Tandem propone 3 post ricavati da:
-  - temi e tono del profilo e ritratto;
-  - i tuoi commenti e le tue reazioni recenti;
-  - i post più rilevanti visti nel feed;
-  - un tema facoltativo che scrivi tu.
-
-  Ogni idea ha il testo pronto, l'angolo, un'immagine da usare (descrizione e link *Cerca foto* su Unsplash) e il motivo. Nel testo i dettagli da completare restano segnaposto come `[numero]`. *Inserisci nel post* scrive il testo nel box; nel pannello c'è *Copia e scrivi*. Pubblichi sempre tu.
-- **Tu.** È il tuo profilo, calcolato in locale:
-  - impronta di stile su 5 assi;
-  - mix delle reazioni con i colori ufficiali;
-  - temi con trend su 4 settimane;
-  - relazioni e sentiment dei post;
-  - quota di proposte accettate, settimana per settimana.
-
-  La *Sintesi AI* (un pulsante, oppure in automatico al massimo una volta al giorno se lo attivi) chiede al tuo provider un ritratto con regole e divieti. Il ritratto entra nel prompt di analisi.
-- **Ricerca semantica (opzionale).** È spenta di default e si attiva in *Impostazioni → Memoria*. Affianca alla ricerca per parole quella per significato: 70% semantica, 30% BM25. I vettori sono quantizzati int8. Gli embedding si calcolano in due modi:
-  - **nel browser**, con [transformers.js](https://huggingface.co/docs/transformers.js):
-    - su Chromium in un documento offscreen, su Firefox nella pagina di background;
-    - il modello (default `Xenova/multilingual-e5-small`, 118 MB quantizzato; non ancora confrontato con le alternative sull'italiano) si scarica da Hugging Face al primo uso e poi funziona offline;
-    - il runtime ONNX (WASM, 14 MB) è incluso nel pacchetto, perché MV3 non permette codice remoto;
-  - **con Ollama**, ad esempio `ollama pull nomic-embed-text`, usando il base URL del provider locale.
-
-  Se il modello non è pronto, l'indice è incompleto o l'embedding non risponde entro 3 secondi, gli esempi si scelgono per parole e l'evento compare nella diagnostica.
-
-## Rischi
-
-LinkedIn vieta le estensioni che fanno scraping o automatizzano l'attività, e secondo la stampa rileva le estensioni installate. Tandem riduce l'esposizione:
-
-- non chiama API di LinkedIn
-- modifica la pagina solo con i badge (disattivabili) e con l'overlay del picker
-- non clicca nulla
-- di default è passivo
-
-Restano comunque due punti sensibili, che usi a tuo rischio:
-- lo script MAIN-world, che legge le risposte del feed
-- l'auto-scroll, che è opzionale e limitato
-
-## Lingue
-
-L'interfaccia è in italiano e in inglese. La lingua si sceglie in *Impostazioni → Lingua dell'interfaccia*; con *Come il browser* segue la lingua del browser e, se non è disponibile, usa l'inglese.
-
-I testi stanno in `lib/i18n/locales/<lingua>/<area>.json`: `panel`, `trainer`, `profile`, `options`, `memory`, `content`, `errors`, `diagnostics`, `rules`, `common`. Per aggiungere una lingua:
-
-1. Copia `lib/i18n/locales/en` in `lib/i18n/locales/<codice>`, ad esempio `de`.
-2. Traduci i valori. Lascia invariati le chiavi e i segnaposto come `{count}` o `{name}`.
-3. I plurali sono oggetti come `{ "one": "…", "other": "…" }`, con le categorie di `Intl.PluralRules` della lingua (`zero`, `one`, `two`, `few`, `many`, `other`).
-4. In `meta.json` scrivi il nome della lingua nella lingua stessa.
-5. Per descrizione e titolo nel manifest, aggiungi `public/_locales/<codice>/messages.json`.
-6. Lancia `npm test`. Il test `tests/i18n.test.ts` controlla che chiavi e segnaposto coincidano con l'inglese e che ogni chiave usata nel codice esista.
-
-Se manca una chiave si usa l'inglese, poi l'italiano.
-
-## Anteprima dell'interfaccia
+Since February 2026 Anthropic doesn't allow the OAuth tokens of Free/Pro/Max subscriptions in third-party products, so the extension offers no "Sign in with Claude". Instead, the **Claude Code (local)** provider uses the `claude` CLI already installed and signed in on this machine, through a native messaging host.
 
 ```bash
-npm run preview:panel   # side panel con API simulate e dati finti, su http://localhost:5181
+npm run install-host      # registers the host for Chrome, Chromium, Edge, Brave, Arc, Dia and Firefox
+npm run uninstall-host    # removes it
 ```
 
-Scenari: `?scenario=main`, `setup`, `analyzing`, `error`, `broken`, `allena` (carte e serie), `tu` (profilo con sintesi AI), `tu-locale` (solo statistiche locali). Aggiungi `&tab=https://www.google.com/` per simulare una tab fuori dal feed, `&page=options#memory` per la pagina delle impostazioni, `&lang=en` o `&lang=it` per la lingua.
+Then restart the browser. In *Settings → AI providers* pick *Claude Code (local)*, press *Test connection* and grant the "native messaging" permission.
 
-Il linguaggio visivo è descritto in [`DESIGN.md`](DESIGN.md), il prodotto in [`PRODUCT.md`](PRODUCT.md).
+- The host ([`native-host/host.mjs`](native-host/host.mjs)) runs `claude -p`:
+  - with `--tools ""`, `--restricted` and `--strict-mcp-config`, so no commands, files, web or MCP;
+  - ignoring user settings and hooks;
+  - in an empty temporary folder, with the prompt passed through stdin.
+- Only the extension with ID `lnlhdfmlcephkieibpkahdkpnfhlgkec` (fixed through the manifest `key`) or `tandem@local` (Firefox) can start it.
+- It's for personal use only and at your own risk: headless use consumes your subscription's programmatic credit, and it's unclear whether Anthropic's terms allow a wrapper like this. It's also slower than the APIs.
 
-## Test
+## How it works
+
+```
+linkedin-hook (MAIN world)   reads the feed's pagination responses → token↔URN pairs
+linkedin (content script)    watches visible cards, extracts author/text/link, opt-in auto-scroll
+background                   dedupe (IndexedDB), filters, persistent queue, batches to the provider
+embedder (offscreen)         Chromium only: local embeddings with transformers.js for semantic search
+sidepanel / options          You, Collected, Suggestions, Train, History; profiles, providers, memory, export
+```
+
+- **Post links.** LinkedIn's new SDUI feed doesn't expose post URNs in the DOM. The `linkedin-hook` script runs in the page context and reads, without changing them, the `/flagship-web/rsc-action/actions/pagination` responses and the inline scripts of the first load, to map cards to URNs. Parsing lives in [`lib/linkedin/urn-map.ts`](lib/linkedin/urn-map.ts). When no URN is found, "Find post" opens a LinkedIn search on the post's first words.
+- **DOM selectors.** All in [`entrypoints/linkedin.content/selectors.ts`](entrypoints/linkedin.content/selectors.ts). When LinkedIn changes its markup, update that file and the fixtures in `tests/fixtures/`.
+- **When LinkedIn changes the page.** Every few seconds the content script checks it still recognizes posts. If it doesn't, the panel shows a warning with a *Select a card* button. The button, also behind the crosshair in the header, opens a three-step overlay on the feed:
+  1. click a post (the frame snaps to the card);
+  2. confirm the text;
+  3. confirm the author.
+
+  Tandem recomputes the selectors, shows how many posts the new ones recognize and saves them. To go back to the defaults, see *Settings → Privacy & data*. To try the overlay on a fake feed, run `npm run demo:picker` and serve `dev/picker-demo/`.
+- **In-page badges.** Each captured post gets an animated badge tied to the post id, following its state: *Collected*, *Queued*, then the analysis phases (*Checking memory* or *Semantic search*, *Looking at images*, *Analyzing…*, *Almost done*) and finally the suggested action with its score and the relationship color. Clicking it opens a popover with the reason, the lead signal, the draft to copy (and translate to the post's language) and, for collected posts, an *Analyze* button. It's a closed shadow-root host inserted as the card's first child: styles stay isolated and clicks never reach LinkedIn. It follows LinkedIn's own light/dark theme and can be turned off in *Settings → Privacy & data*. Demo: `npm run demo:badges`.
+- **Images.** For post images Tandem reads the URL and alt text, skipping avatars and logos. Descriptions always go into the prompt. *Settings → AI providers → Also analyze post images* sends the images too:
+  - downloaded from `media.licdn.com` (permission requested when you turn it on);
+  - resized to 1024 px JPEG;
+  - attached to the request (1–4 per post, at most 8 per batch).
+
+  Works with Anthropic, OpenAI/compatible and Gemini. Local endpoints that reject images get the request again with text only. Claude Code (CLI) uses the descriptions only.
+- **Queue.** The queue and the in-flight batch live in `storage.local`: if the service worker is killed, the batch resumes after 2 minutes. Rate limits and network errors back off exponentially.
+- **API keys.** Keys live in a separate `storage.local` item (never `sync`) and only the background and the settings page read them. The content script on linkedin.com never does.
+- **Prompt injection.** Posts are treated as untrusted data: wrapped in delimited tags, with nested tags neutralized. Output is validated with zod and only shown as text. And no action is ever automatic.
+
+## Personal memory
+
+Tandem learns from how you engage. Everything stays in IndexedDB, in this browser.
+
+- **What it remembers.** Interactions, each with the post's context (author, relationship, topics, sentiment, excerpt):
+  - replies you copy, post or save as an example;
+  - reactions you leave on LinkedIn (detected read-only from the *Like* click or the reactions menu);
+  - your training ratings.
+- **How much each one weighs.** What you write or choose beats an AI draft used as is:
+  - saved as example 3.0;
+  - written by you 2.5;
+  - edited draft 1.3–2.0;
+  - untouched draft 1.0.
+
+  Stars multiply the weight, rejected drafts never become examples, and old interactions weigh less (except yours and 4–5 star ones). The code is in [`lib/memory/score.ts`](lib/memory/score.ts).
+- **Examples per post.** For each post it looks for your most similar past replies:
+  - BM25 search over the post's context;
+  - MMR to avoid near-duplicates.
+
+  They go into the prompt inside a `<past_replies>` block on the post. Set how many in *Settings → Memory*.
+- **Train.** In the *Train* tab you rate suggestions, and variants generated on demand, with a swipe:
+  - right for "yes", then 1 to 5 stars;
+  - left for "no";
+  - keyboard: ← → 1–5 S Esc.
+
+  A local preference model (logistic regression, [`lib/memory/preference.ts`](lib/memory/preference.ts)) derives style rules such as "You love ending with a question". The rules go into the system prompt.
+- **Past comments.** Tandem recognizes comments you've already posted and offers them for memory, always with the post's context. It finds them:
+  - under posts in your feed;
+  - on your *Activity → Comments* page (`linkedin.com/in/me/recent-activity/comments`), as you scroll.
+
+  You confirm them in the *You* tab. Saved ones count as written by you, unselected ones are ignored. The key is the comment URN and the text is checked against your memory, so the same comment never goes in twice.
+- **Post ideas.** LinkedIn's *Start a post* box gets an *Ideas* button next to *Post*; the same feature is in the *You* tab. Tandem suggests 3 posts based on:
+  - your profile's topics and tone, and your portrait;
+  - your recent comments and reactions;
+  - the most relevant posts seen in your feed;
+  - an optional topic you type.
+
+  Each idea has ready-to-post text, the angle, an image to use (description and a *Find photos* link on Unsplash) and why it fits. Details the AI can't know stay as placeholders like `[number]`. *Insert into post* writes the text into the box; the panel has *Copy and write*. You always do the posting.
+- **You.** Your profile, computed locally:
+  - a 5-axis style fingerprint;
+  - your reaction mix in the official colors;
+  - topics with a 4-week trend;
+  - relationships and post sentiment;
+  - share of accepted suggestions, week by week.
+
+  *AI summary* (a button, or automatically at most once a day if you turn it on) asks your provider for a portrait with rules and things to avoid. The portrait goes into the analysis prompt.
+- **Semantic search (optional).** Off by default, turned on in *Settings → Memory*. It adds meaning-based search to keyword search: 70% semantic, 30% BM25, with int8-quantized vectors. Embeddings are computed:
+  - **in the browser**, with [transformers.js](https://huggingface.co/docs/transformers.js):
+    - in an offscreen document on Chromium, in the background page on Firefox;
+    - the model (default `Xenova/multilingual-e5-small`, 118 MB quantized) downloads from Hugging Face on first use, then works offline;
+    - the ONNX runtime (WASM, 14 MB) ships with the package, since MV3 forbids remote code;
+  - **with Ollama**, e.g. `ollama pull nomic-embed-text`, using the local provider's base URL.
+
+  If the model isn't ready, the index is incomplete or embedding takes more than 3 seconds, examples fall back to keyword search and the event shows up in diagnostics.
+
+## Risks
+
+LinkedIn forbids extensions that scrape or automate activity, and according to the press it detects installed extensions. Tandem keeps its footprint small:
+
+- it calls no LinkedIn API
+- it only changes the page with badges (can be turned off), the picker overlay and the *Ideas* button
+- it never clicks anything
+- it's passive by default
+
+Two sensitive points remain, at your own risk:
+- the MAIN-world script that reads the feed responses
+- auto-scroll, which is optional and capped
+
+## Languages
+
+The interface is available in English and Italian. Pick one in *Settings → Interface language*; *Same as browser* follows the browser and falls back to English.
+
+Strings live in `lib/i18n/locales/<language>/<area>.json`: `panel`, `trainer`, `profile`, `options`, `memory`, `content`, `errors`, `diagnostics`, `rules`, `common`. To add a language:
+
+1. Copy `lib/i18n/locales/en` to `lib/i18n/locales/<code>`, e.g. `de`.
+2. Translate the values. Keep keys and placeholders such as `{count}` or `{name}` unchanged.
+3. Plurals are objects like `{ "one": "…", "other": "…" }`, using the language's `Intl.PluralRules` categories (`zero`, `one`, `two`, `few`, `many`, `other`).
+4. In `meta.json`, write the language's name in that language.
+5. For the manifest description and title, add `public/_locales/<code>/messages.json`.
+6. Run `npm test`. `tests/i18n.test.ts` checks that keys and placeholders match English and that every key used in the code exists.
+
+Missing keys fall back to English, then Italian.
+
+## UI preview
 
 ```bash
-npm test          # estrattore, schema/prompt, coda, memoria (pesi, BM25, preferenze, profilo, indice vettoriale)
+npm run preview:panel   # side panel with mocked APIs and fake data, at http://localhost:5181
+```
+
+Scenarios: `?scenario=main`, `setup`, `analyzing`, `error`, `broken`, `allena` (cards and streak), `tu` (profile with AI summary), `tu-locale` (local stats only), `idee` (post ideas). Add `&tab=https://www.google.com/` to simulate a tab off the feed, `&page=options#memory` for the settings page, `&lang=en` or `&lang=it` for the language.
+
+The visual language is described in [`DESIGN.md`](DESIGN.md), the product in [`PRODUCT.md`](PRODUCT.md).
+
+## Tests
+
+```bash
+npm test          # extractor, schema/prompt, queue, memory, i18n, badges and more
 npm run compile   # type-check
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 dariowskii. Tandem is not affiliated with, endorsed or sponsored by LinkedIn.

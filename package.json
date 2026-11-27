@@ -1,8 +1,18 @@
 {
   "name": "tandem",
-  "description": "Suggerisce con l'AI quali post LinkedIn commentare, ricondividere o a cui reagire",
+  "description": "Your LinkedIn co-pilot: AI suggestions for what to comment, reshare or react to. It suggests, you post.",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
+  "author": "dariowskii",
+  "homepage": "https://github.com/dariowskii/tandem#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dariowskii/tandem.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dariowskii/tandem/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "wxt",
