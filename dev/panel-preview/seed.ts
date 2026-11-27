@@ -107,6 +107,7 @@ export async function seed(scenario: string) {
 
   if (scenario === 'allena') await seedTraining(now);
   if (scenario === 'tu') await seedProfile(now, true);
+  if (scenario === 'tu' || scenario === 'passati') await seedPast(now);
   if (scenario === 'tu-locale') await seedProfile(now, false);
 }
 
@@ -191,4 +192,24 @@ async function seedTraining(now: number) {
   await preferenceItem.setValue({
     [profile.id]: { bias: 0.1, weights: { question: 0.9, style_praise: -0.7, emoji: -0.4 }, samples: 9, likes: 5, updatedAt: now },
   });
+}
+
+/** Commenti passati trovati nella pagina attività, da confermare. */
+async function seedPast(now: number) {
+  const { pastCommentsItem } = await import('@/lib/past-comments');
+  const items = [
+    ['Giulia Verdi', 'Abbiamo migrato il backend a eventi: tre lezioni che porterei ovunque.', 'Come avete gestito l’idempotenza dei consumer? Noi ci abbiamo perso settimane.'],
+    ['Paolo Neri', 'Impeller ora è il default anche su Android.', 'Finalmente! Sui dispositivi entry-level la differenza si sente davvero.'],
+    ['Sara Galli', 'Cinque errori negli onboarding B2B.', 'Il punto 3 lo vedo ovunque: troppi campi al primo accesso.'],
+    ['Marco Rossi', 'Report sull’AI nelle PMI italiane.', 'Il gap organizzativo è il vero tema, la tecnologia c’è già.'],
+  ];
+  await pastCommentsItem.setValue(
+    Object.fromEntries(
+      items.map(([author, text, comment], i) => {
+        const commentUrn = `urn:li:comment:(activity:90${i},91${i})`;
+        const post = { urn: `urn:li:activity:90${i}`, url: '', hasRealUrn: true, authorName: author!, text: text!, isPromoted: false, capturedAt: now };
+        return [commentUrn, { commentUrn, postUrn: post.urn, text: comment!, post, source: 'activity' as const, foundAt: now - i * 1000, status: 'new' as const }];
+      }),
+    ),
+  );
 }

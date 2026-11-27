@@ -120,5 +120,12 @@
     "foundHintOk": "Ecco alcuni autori trovati con i nuovi selettori:",
     "foundHintLow": "Pochi risultati: scorri per caricare altri post e riprova, oppure salva comunque.",
     "noName": "(senza nome)"
+  },
+  "past": {
+    "found": {
+      "one": "Tandem: {count} tuo commento trovato",
+      "other": "Tandem: {count} tuoi commenti trovati"
+    },
+    "review": "rivedili nel pannello, tab Tu"
   }
 }

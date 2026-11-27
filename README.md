@@ -129,6 +129,11 @@ Tandem impara dal tuo modo di interagire. Tutto resta in IndexedDB, in questo br
   - tastiera: ← → 1–5 S Esc.
 
   Un modello di preferenze locale (regressione logistica, [`lib/memory/preference.ts`](lib/memory/preference.ts)) ricava le regole di stile, ad esempio «Preferisci chiudere con una domanda». Le regole vanno nel prompt di sistema.
+- **Commenti passati.** Tandem riconosce i commenti che hai già pubblicato e li propone per la memoria, sempre con il contesto del post. Li trova in due posti:
+  - sotto i post del feed;
+  - nella tua pagina *Attività → Commenti* (`linkedin.com/in/me/recent-activity/comments`), man mano che scorri.
+
+  Il tuo profilo si ricava dal link nella colonna laterale o dall'URL della pagina attività. I commenti si confermano nella tab *Tu*: quelli salvati contano come scritti da te, quelli non selezionati vengono ignorati. La chiave è l'URN del commento, e il testo è confrontato con quanto c'è già in memoria, quindi lo stesso commento non entra mai due volte.
 - **Tu.** È il tuo profilo, calcolato in locale:
   - impronta di stile su 5 assi;
   - mix delle reazioni con i colori ufficiali;

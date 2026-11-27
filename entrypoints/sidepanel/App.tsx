@@ -29,6 +29,8 @@ import { normalizeProfile } from '@/lib/profiles';
 import { StatusStrip, type PipelineState } from './components/StatusStrip';
 import { Trainer } from './components/trainer/Trainer';
 import { ProfileView } from './components/profile/ProfileView';
+import { PastComments } from './components/profile/PastComments';
+import { pastCommentsItem } from '@/lib/past-comments';
 
 type Tab = 'me' | 'collected' | 'proposals' | 'train' | 'history';
 type ActionFilter = 'all' | 'comment' | 'repost' | 'react';
@@ -78,6 +80,8 @@ export default function App() {
   const [health] = useStorageItem(selectorHealthItem);
   const [overrides] = useStorageItem(selectorOverridesItem);
   const [dbVersion] = useStorageItem(dbVersionItem);
+  const [pastComments] = useStorageItem(pastCommentsItem);
+  const pastNew = Object.values(pastComments ?? {}).filter((p) => p.status === 'new').length;
   const tab = useActiveTab();
   const [records, setRecords] = useState<PostRecord[]>([]);
   const [view, setView] = useState<Tab | null>(null);
@@ -281,7 +285,7 @@ export default function App() {
         {(!showSetup || records.length > 0) && (<>
         <nav className="sticky top-0 z-10 grid grid-cols-5 border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" role="tablist">
           {TABS.map(({ id, icon: Icon }) => {
-            const count = id === 'collected' ? lists.collected.length : id === 'proposals' ? proposals : 0;
+            const count = id === 'collected' ? lists.collected.length : id === 'proposals' ? proposals : id === 'me' ? pastNew : 0;
             const active = activeView === id;
             return (
               <button
@@ -321,7 +325,12 @@ export default function App() {
               </div>
             )
           ) : activeView === 'me' ? (
-            profile ? <ProfileView profileId={profile.id} autoSynthesis={!!settings.memory?.autoSynthesis} onTrain={() => setView('train')} /> : null
+            profile ? (
+              <>
+                <PastComments />
+                <ProfileView profileId={profile.id} autoSynthesis={!!settings.memory?.autoSynthesis} onTrain={() => setView('train')} />
+              </>
+            ) : null
           ) : activeView === 'train' ? (
             profile ? <Trainer records={records} profileId={profile.id} /> : null
           ) : activeView === 'history' ? (

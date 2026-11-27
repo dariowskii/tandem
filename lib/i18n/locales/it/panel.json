@@ -226,5 +226,23 @@
     "original": "Mostra originale",
     "same": "È già nella lingua del post ({language})",
     "failed": "Traduzione non riuscita: {error}"
+  },
+  "past": {
+    "title": {
+      "one": "{count} tuo commento passato",
+      "other": "{count} tuoi commenti passati"
+    },
+    "hint": "Li ho trovati sotto post del feed o nella tua pagina attività. Quelli che salvi entrano nella memoria come scritti da te, con il contesto del post.",
+    "onPost": "Al post di {author}",
+    "more": {
+      "one": "Mostra ancora {count}",
+      "other": "Mostra altri {count}"
+    },
+    "less": "Mostra meno",
+    "save": {
+      "one": "Salva {count} nella memoria",
+      "other": "Salva {count} nella memoria"
+    },
+    "ignoreAll": "Ignora tutti"
   }
 }

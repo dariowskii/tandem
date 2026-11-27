@@ -41,6 +41,8 @@ export interface Interaction {
   editRatio?: number;
   /** Bozza AI di partenza, se c'era. */
   aiDraft?: string | null;
+  /** URN del commento pubblicato su LinkedIn, se importato dai tuoi commenti passati. */
+  commentUrn?: string;
   /** Valutazione di una variante (stile volutamente diverso), non della proposta principale. */
   variant?: boolean;
   /** Valutazione nell'allenamento a swipe. */

@@ -1,11 +1,13 @@
-import { getPost, insertNewPosts, updatePosts } from '@/lib/db';
+import { getPost, insertNewPosts, updatePosts, type PostRecord } from '@/lib/db';
+import { mergePast, pastCommentsItem, type PastComment } from '@/lib/past-comments';
+import { normalize } from '@/lib/text';
 import { initI18n } from '@/lib/i18n/setup';
 import { languageName, translateDraft } from '@/lib/translate';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
-import { migrateLegacyAnswers, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
+import { listInteractions, migrateLegacyAnswers, putInteraction, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 import { generateVariants, rateReply } from '@/lib/memory/training';
 import { synthesizeProfile } from '@/lib/memory/synthesis';
 import { indexAll } from '@/lib/memory/rag';
@@ -51,6 +53,10 @@ export default defineBackground(() => {
       );
       return true;
     }
+    if (msg.type === 'past:found') {
+      void onPastFound(msg.items).then((added) => sendResponse({ added }), () => sendResponse({ added: 0 }));
+      return true;
+    }
     if (msg.type === 'draft:translate') {
       void translateDraft(msg.urn, { revert: msg.revert }).then(
         (r) => sendResponse({ ok: true, ...r }),
@@ -92,6 +98,16 @@ export default defineBackground(() => {
         break;
       case 'train:rate':
         void rateReply(msg).then(afterInteraction);
+        break;
+      case 'past:save':
+        void savePast(msg.commentUrns).then(afterInteraction);
+        break;
+      case 'past:ignore':
+        void withPastLock(async () => {
+          const all = await pastCommentsItem.getValue();
+          for (const u of msg.commentUrns) if (all[u]) all[u] = { ...all[u]!, status: 'ignored' };
+          await pastCommentsItem.setValue(all);
+        });
         break;
       case 'memory:reindex':
         void indexAll();
@@ -141,6 +157,52 @@ async function onReaction(urn: string, reaction: import('@/lib/schema').Reaction
   await recordReaction(rec, reaction, await getActiveProfile());
   // Se l'AI aveva proposto proprio una reazione, il post è fatto.
   if (rec.suggestion?.action === 'react' && rec.userState === 'open') await updatePosts([urn], () => ({ userState: 'done' }));
+}
+
+/**
+ * Nuovi commenti passati trovati in pagina: candidati da confermare, senza
+ * duplicati (stesso URN di commento) e senza ciò che è già in memoria (stesso testo).
+ */
+async function onPastFound(items: Omit<PastComment, 'status' | 'foundAt'>[]): Promise<number> {
+  return withPastLock(async () => {
+    const profile = await getActiveProfile();
+    const known = new Set((await listInteractions(profile.id, ['comment', 'repost'])).map((i) => normalize(i.text ?? '')));
+    const current = await pastCommentsItem.getValue();
+    const { next } = mergePast(current, items);
+    let fresh = 0;
+    for (const f of items) {
+      if (current[f.commentUrn] || next[f.commentUrn]?.status !== 'new') continue;
+      if (known.has(normalize(f.text))) next[f.commentUrn] = { ...next[f.commentUrn]!, status: 'saved' };
+      else fresh++;
+    }
+    await pastCommentsItem.setValue(next);
+    return fresh;
+  });
+}
+
+/** Salva in memoria i commenti passati confermati, ciascuno con il contesto del suo post. */
+async function savePast(commentUrns: string[]): Promise<void> {
+  await withPastLock(async () => {
+    const all = await pastCommentsItem.getValue();
+    const profile = await getActiveProfile();
+    for (const urn of commentUrns) {
+      const p = all[urn];
+      if (!p || p.status === 'saved') continue;
+      const rec: PostRecord = (await getPost(p.postUrn)) ?? { urn: p.postUrn, post: p.post, state: 'collected', userState: 'open' };
+      const saved = await recordText({ rec, text: p.text, profile, curated: false, via: 'linkedin' });
+      if (saved && !saved.commentUrn) await putInteraction({ ...saved, commentUrn: urn });
+      all[urn] = { ...p, status: 'saved' };
+    }
+    await pastCommentsItem.setValue(all);
+  });
+}
+
+/** Le scritture sui candidati arrivano a raffica dalla pagina attività: una alla volta. */
+let pastChain: Promise<unknown> = Promise.resolve();
+function withPastLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = pastChain.then(fn, fn);
+  pastChain = run.catch(() => undefined);
+  return run;
 }
 
 /**

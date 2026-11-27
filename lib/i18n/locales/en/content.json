@@ -120,5 +120,12 @@
     "foundHintOk": "Here are some authors found with the new selectors:",
     "foundHintLow": "Few results: scroll to load more posts and try again, or save anyway.",
     "noName": "(no name)"
+  },
+  "past": {
+    "found": {
+      "one": "Tandem: found {count} comment of yours",
+      "other": "Tandem: found {count} comments of yours"
+    },
+    "review": "review them in the panel, You tab"
   }
 }

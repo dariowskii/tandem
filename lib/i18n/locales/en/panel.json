@@ -226,5 +226,23 @@
     "original": "Show original",
     "same": "Already in the post’s language ({language})",
     "failed": "Translation failed: {error}"
+  },
+  "past": {
+    "title": {
+      "one": "{count} past comment of yours",
+      "other": "{count} past comments of yours"
+    },
+    "hint": "Found under feed posts or on your activity page. The ones you save go into memory as written by you, with the post’s context.",
+    "onPost": "On {author}’s post",
+    "more": {
+      "one": "Show {count} more",
+      "other": "Show {count} more"
+    },
+    "less": "Show less",
+    "save": {
+      "one": "Save {count} to memory",
+      "other": "Save {count} to memory"
+    },
+    "ignoreAll": "Ignore all"
   }
 }

@@ -6,6 +6,10 @@ import { resolveSelectors } from './selectors';
 import { AutoScroller } from './autoscroll';
 import { BadgeManager } from './badges/manager';
 import { FeedObserver } from './observer';
+import { PastCommentScanner } from './past';
+
+/** Pagina con i tuoi commenti (Attività → Commenti). */
+const ACTIVITY_RE = /^\/in\/[^/]+\/recent-activity\/comments/;
 
 export default defineContentScript({
   // LinkedIn è una SPA: il feed può essere raggiunto senza ricaricare la pagina.
@@ -17,6 +21,8 @@ export default defineContentScript({
     let scroller: AutoScroller | null = null;
     let picker: SelectorPicker | null = null;
     let badges: BadgeManager | null = null;
+    let feedPast: PastCommentScanner | null = null;
+    let activity: { scanner: PastCommentScanner; mo: MutationObserver; timer?: number } | null = null;
     let overrides: Awaited<ReturnType<typeof selectorOverridesItem.getValue>> = null;
 
     // Selettori personalizzati salvati col picker: applicati subito e a ogni modifica.
@@ -48,12 +54,21 @@ export default defineContentScript({
         observer = new FeedObserver();
         badges = new BadgeManager();
         void badges.start();
-        observer.onPost = (card, post) => badges?.attach(card, post);
+        feedPast = new PastCommentScanner('feed');
+        const past = feedPast;
+        void past.init();
+        observer.onPost = (card, post) => {
+          badges?.attach(card, post);
+          // Un tuo commento già pubblicato sotto questo post: candidato per la memoria.
+          past.scan([card]);
+        };
         observer.onCard = (card) => badges?.reattach(card);
         observer.setSelectors(resolveSelectors(overrides));
         scroller = new AutoScroller(observer);
         observer.start();
       } else if (!onFeed && observer) {
+        feedPast?.stop();
+        feedPast = null;
         picker?.close();
         badges?.stop();
         badges = null;
@@ -64,10 +79,40 @@ export default defineContentScript({
       }
     };
 
+    // Pagina attività: i tuoi commenti con il post a cui rispondono, man mano che scorri.
+    const syncActivity = () => {
+      const on = ACTIVITY_RE.test(location.pathname);
+      if (on && !activity) {
+        const scanner = new PastCommentScanner('activity');
+        const scanAll = () => scanner.scan(document.querySelectorAll('[role="listitem"][componentkey^="update-card-"]'));
+        const mo = new MutationObserver(() => {
+          if (activity?.timer) return;
+          activity!.timer = window.setTimeout(() => {
+            if (activity) activity.timer = undefined;
+            scanAll();
+          }, 800);
+        });
+        activity = { scanner, mo };
+        void scanner.init().then(scanAll);
+        mo.observe(document.body, { childList: true, subtree: true });
+      } else if (!on && activity) {
+        activity.mo.disconnect();
+        clearTimeout(activity.timer);
+        activity.scanner.stop();
+        activity = null;
+      }
+    };
+
     sync();
-    ctx.addEventListener(window, 'wxt:locationchange', sync);
+    syncActivity();
+    ctx.addEventListener(window, 'wxt:locationchange', () => {
+      sync();
+      syncActivity();
+    });
     ctx.onInvalidated(() => {
       unwatch();
+      activity?.mo.disconnect();
+      activity?.scanner.stop();
       picker?.close();
       badges?.stop();
       void scroller?.stop();
