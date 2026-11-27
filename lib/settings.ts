@@ -22,10 +22,34 @@ export interface Settings {
   analysisMode: 'manual' | 'auto';
   /** Badge animati sulle card dei post catturati (modificano il DOM di LinkedIn). */
   pageBadges: boolean;
+  /** Risposte passate da mostrare al modello per ogni post (0 = nessuna). */
+  examplesPerPost: number;
+  /** Ricerca semantica (RAG locale) sugli esempi: opzionale, con ripiego sulla lessicale. */
+  memory: MemorySettings;
   activeProfileId: string;
   autoscroll: { maxPosts: number; maxMinutes: number; minDelaySec: number; maxDelaySec: number };
   filters: { skipPromoted: boolean; minChars: number; blockedAuthors: string[] };
 }
+
+export type EmbedBackend = 'transformers' | 'ollama';
+export interface MemorySettings {
+  rag: boolean;
+  backend: EmbedBackend;
+  /** Modello transformers.js (Hugging Face, ONNX). */
+  transformersModel: string;
+  /** Modello di embedding Ollama (usa il base URL del provider locale). */
+  ollamaModel: string;
+  /** Sintesi AI del profilo aggiornata da sola (al massimo una volta al giorno, con 10 novità). */
+  autoSynthesis: boolean;
+}
+
+export const DEFAULT_MEMORY: MemorySettings = {
+  rag: false,
+  backend: 'transformers',
+  transformersModel: 'Xenova/multilingual-e5-small',
+  ollamaModel: 'nomic-embed-text',
+  autoSynthesis: false,
+};
 
 export const PROVIDER_LABELS: Record<ProviderId, string> = {
   anthropic: 'Anthropic',
@@ -65,6 +89,8 @@ export const DEFAULT_SETTINGS: Settings = {
   batchSize: 6,
   analysisMode: 'manual',
   pageBadges: true,
+  examplesPerPost: 3,
+  memory: DEFAULT_MEMORY,
   activeProfileId: defaultProfile.id,
   autoscroll: { maxPosts: 40, maxMinutes: 10, minDelaySec: 2, maxDelaySec: 6 },
   filters: { skipPromoted: true, minChars: 40, blockedAuthors: [] },
@@ -73,7 +99,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** Impostazioni (senza chiavi): solo storage.local, mai sync. */
 export const settingsItem = storage.defineItem<Settings>('local:settings', {
   fallback: DEFAULT_SETTINGS,
-  version: 4,
+  version: 6,
   migrations: {
     // v2: provider "Claude Code (locale)"; aggiunge i provider mancanti con i default.
     2: (old: Settings): Settings => ({ ...old, providers: { ...DEFAULT_SETTINGS.providers, ...old.providers } }),
@@ -81,8 +107,25 @@ export const settingsItem = storage.defineItem<Settings>('local:settings', {
     3: (old: Settings): Settings => ({ ...old, analysisMode: old.analysisMode ?? 'manual' }),
     // v4: badge in pagina, attivi di default.
     4: (old: Settings): Settings => ({ ...old, pageBadges: old.pageBadges ?? true }),
+    // v5: esempi per post dalla memoria personale.
+    5: (old: Settings): Settings => ({ ...old, examplesPerPost: old.examplesPerPost ?? 3 }),
+    // v6: ricerca semantica opzionale (spenta di default).
+    6: (old: Settings): Settings => ({ ...old, memory: { ...DEFAULT_MEMORY, ...old.memory } }),
   },
 });
+
+/** Stato del modello di embedding locale (download, pronto, errore) e dell'indice. */
+export interface EmbedderStatus {
+  state: 'idle' | 'loading' | 'ready' | 'indexing' | 'error';
+  model?: string;
+  loaded?: number;
+  total?: number;
+  indexed?: number;
+  indexTotal?: number;
+  error?: string;
+  at: number;
+}
+export const embedderStatusItem = storage.defineItem<EmbedderStatus>('local:embedderStatus', { fallback: { state: 'idle', at: 0 } });
 
 export const profilesItem = storage.defineItem<Profile[]>('local:profiles', {
   fallback: [defaultProfile],

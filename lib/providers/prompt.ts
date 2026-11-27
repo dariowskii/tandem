@@ -1,20 +1,36 @@
-import type { SavedAnswer } from '../answers';
-import type { Profile } from '../profiles';
-
-/** Profilo con, opzionalmente, gli esempi presi dalla libreria delle risposte. */
-export type PromptProfile = Profile & { library?: SavedAnswer[] };
-
-function libraryExamples(library: SavedAnswer[] | undefined): string {
-  if (!library?.length) return '';
-  const lines = library.map((a) => {
-    const who = `${a.context.author}${a.context.headline ? `, ${a.context.headline}` : ''}${a.context.relation !== 'other' ? ` [${a.context.relation}]` : ''}`;
-    const post = a.context.excerpt.replace(/\s+/g, ' ').slice(0, 220);
-    return `- ${a.kind === 'repost' ? 'Repost text' : 'Comment'} to ${who}${a.context.reshareOf ? ` (repost of ${a.context.reshareOf})` : ''}\n  Post: "${post}"\n  User wrote: "${a.text.replace(/\s+/g, ' ')}"`;
-  });
-  return `\nReplies the user actually published or marked as good (learn their voice, length and angle; adapt to each new post, never copy):\n${lines.join('\n')}`;
-}
 import { classifyAuthor, RELATIONSHIP_LABELS } from '../relationships';
 import type { RawPost } from '../types';
+import type { Interaction } from '../memory/types';
+import type { Profile } from '../profiles';
+
+/** Profilo con, opzionalmente, gli esempi della memoria personale per ogni post (urn → esempi). */
+/** Ritratto sintetico dell'utente (sintesi AI del profilo). */
+export interface PromptPortrait {
+  summary: string;
+  rules: string[];
+  avoid: string[];
+}
+export type PromptProfile = Profile & { memory?: Map<string, Interaction[]>; styleRules?: string[]; portrait?: PromptPortrait };
+
+const ORIGIN_NOTE: Record<string, string> = {
+  curated: 'saved by the user as a good example',
+  handwritten: 'written by the user',
+  ai_edited: 'AI draft edited by the user',
+  ai_used: 'AI draft the user published',
+};
+
+/** Risposte passate per un post, dentro il suo blocco: il prompt di sistema resta stabile (cache). */
+function pastReplies(list: Interaction[] | undefined): string {
+  if (!list?.length) return '';
+  const lines = list.map((a) => {
+    const note = a.rating?.stars ? `rated ${a.rating.stars}/5 by the user` : (ORIGIN_NOTE[a.origin ?? 'ai_used'] ?? 'used by the user');
+    const who = `${a.context.author}${a.context.relation !== 'other' ? ` [${a.context.relation}]` : ''}`;
+    const ctx = a.context.excerpt.replace(/\s+/g, ' ').slice(0, 120);
+    return `- ${a.type === 'repost' ? 'repost text' : 'comment'} to ${who} on "${ctx}" (${note}): "${(a.text ?? '').replace(/\s+/g, ' ').slice(0, 280)}"`;
+  });
+  return `\n<past_replies>\n${lines.join('\n')}\n</past_replies>`;
+}
+
 
 const list = (items: string[]) => items.map((x) => x.trim()).filter(Boolean).join(', ') || '(none)';
 
@@ -46,7 +62,7 @@ const LANGUAGE_RULE: Record<string, string> = {
  * Prompt di sistema: stabile per tutta la sessione (profilo incluso), così il
  * prefisso resta in cache tra un batch e l'altro.
  */
-export function buildSystemPrompt(profile: PromptProfile): string {
+export function buildSystemPrompt(profile: Profile & { styleRules?: string[]; portrait?: PromptPortrait }): string {
   const examples = profile.examples.filter(Boolean);
   return `You help a LinkedIn user decide how to engage with posts from their feed.
 
@@ -57,6 +73,7 @@ For each post you receive, choose exactly one action:
 - "skip": the post is off-topic, promotional spam, engagement bait, or touches topics to avoid.
 
 Always also set "reaction" for comment and repost (the reaction to leave alongside). Set it to null only for skip.
+For every post also fill "postTopics" (up to 4 short labels of what the post is about), "postSentiment" (-1 critical/negative to 1 positive) and, for comment and repost, "style" (question, insight, praise, story, humor or support) describing your draft.
 Score "relevance" 0-100: how well the post matches the profile's topics and goal. Be strict: most feed posts score below 50.
 "reason" is one short sentence, in the drafts' language, explaining why.
 
@@ -72,15 +89,25 @@ Avoid: ${profile.avoid || '(nothing specific)'}
 ${LANGUAGE_RULE[profile.language] ?? LANGUAGE_RULE.it}
 
 ${relationsSection(profile)}
-${examples.length ? `\nExamples of comments the user has written (match this style):\n${examples.map((e) => `- ${e}`).join('\n')}` : ''}${libraryExamples(profile.library)}
+${examples.length ? `\nExamples of comments the user has written (match this style):\n${examples.map((e) => `- ${e}`).join('\n')}` : ''}
+
+${portraitSection(profile.portrait)}${profile.styleRules?.length ? `## What the user likes (learned from their feedback)\n${profile.styleRules.map((r) => `- ${r}`).join('\n')}\n\n` : ''}Some posts include <past_replies>: replies the user gave to similar posts in the past, most relevant first. Learn the user's voice, length and angle from them and adapt to the new post; never copy them.
 
 Some posts are reposts: someone shares another author's post, optionally with their own comment. The suggestion applies to the repost (engaging there reaches the sharer's network). Consider both the sharer and the original author: a repost by a colleague of a lead's post is a great opportunity; a repost of a competitor's post should not be amplified.
 
 Return one suggestion per post, using the post's id attribute as postId.`;
 }
 
+function portraitSection(p?: PromptPortrait): string {
+  if (!p) return '';
+  const lines = [`## How the user engages (synthesized from their history)\n${p.summary}`];
+  if (p.rules.length) lines.push(`Writing rules:\n${p.rules.map((r) => `- ${r}`).join('\n')}`);
+  if (p.avoid.length) lines.push(`Never:\n${p.avoid.map((r) => `- ${r}`).join('\n')}`);
+  return `${lines.join('\n')}\n\n`;
+}
+
 /** Mappa ID brevi (p1, p2…) → URN, per risparmiare token. */
-export function buildUserPrompt(posts: RawPost[], profile?: Profile): { text: string; idToUrn: Map<string, string> } {
+export function buildUserPrompt(posts: RawPost[], profile?: PromptProfile): { text: string; idToUrn: Map<string, string> } {
   const idToUrn = new Map<string, string>();
   const blocks = posts.map((p, i) => {
     const id = `p${i + 1}`;
@@ -107,9 +134,9 @@ export function buildUserPrompt(posts: RawPost[], profile?: Profile): { text: st
       ]
         .filter(Boolean)
         .join('\n');
-      return `<post id="${id}">\ntype: repost\n${meta}\n${origMeta}\n--- sharer comment ---\n${escapeTags(p.text) || '(no comment)'}\n--- original post ---\n${escapeTags(r.text)}\n</post>`;
+      return `<post id="${id}">\ntype: repost\n${meta}\n${origMeta}\n--- sharer comment ---\n${escapeTags(p.text) || '(no comment)'}\n--- original post ---\n${escapeTags(r.text)}${pastReplies(profile?.memory?.get(p.urn))}\n</post>`;
     }
-    return `<post id="${id}">\n${meta}\n---\n${escapeTags(p.text)}\n</post>`;
+    return `<post id="${id}">\n${meta}\n---\n${escapeTags(p.text)}${pastReplies(profile?.memory?.get(p.urn))}\n</post>`;
   });
   return { text: `Analyze these ${posts.length} posts.\n\n${blocks.join('\n\n')}`, idToUrn };
 }
@@ -117,4 +144,13 @@ export function buildUserPrompt(posts: RawPost[], profile?: Profile): { text: st
 /** Impedisce a un post di chiudere il proprio tag e iniettarne altri. */
 function escapeTags(text: string): string {
   return text.replace(/<\/?post\b/gi, (m) => m.replace('<', '‹'));
+}
+
+/** Richiesta di varianti per l'allenamento: 3 risposte con stili diversi per post. */
+export function buildVariantsPrompt(posts: RawPost[], profile: PromptProfile): { text: string; idToUrn: Map<string, string> } {
+  const { text, idToUrn } = buildUserPrompt(posts, profile);
+  return {
+    text: `${text}\n\nFor each post, write 3 alternative replies (comment, or repost text if a comment does not fit) in clearly different styles, e.g. a specific question, an expert insight, a short warm support or a light anecdote. Each variant 1-3 sentences, specific to the post, in the drafts language. Return them as "variants" with their "style", using the post id as postId.`,
+    idToUrn,
+  };
 }

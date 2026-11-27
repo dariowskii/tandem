@@ -1,9 +1,13 @@
 import { getPost, insertNewPosts, updatePosts } from '@/lib/db';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
-import { backoffItem, enqueue, flush, isPaused, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
+import { backoffItem, enqueue, flush, isPaused, logEvent, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
-import { recordAnswer } from '@/lib/answers';
+import { migrateLegacyAnswers, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
+import { generateVariants, rateReply } from '@/lib/memory/training';
+import { synthesizeProfile } from '@/lib/memory/synthesis';
+import { indexAll } from '@/lib/memory/rag';
+import { reportProgress } from '@/lib/memory/embedders';
 
 const FLUSH_ALARM = 'interactor-flush';
 
@@ -33,6 +37,20 @@ export default defineBackground(() => {
       void badgeStatuses(msg.urns).then(sendResponse, () => sendResponse([]));
       return true;
     }
+    if (msg.type === 'train:variants') {
+      void generateVariants(msg.limit ?? 10).then(
+        (count) => sendResponse({ ok: true, count }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
+    if (msg.type === 'profile:synthesize') {
+      void synthesizeProfile({ force: msg.force }).then(
+        (snapshot) => sendResponse({ ok: true, updated: !!snapshot }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
     switch (msg.type) {
       case 'posts:captured':
         void onPostsCaptured(msg.posts);
@@ -53,7 +71,22 @@ export default defineBackground(() => {
         break;
       case 'answer:used':
       case 'answer:save':
-        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save' ? 'curated' : 'used');
+        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel').then(afterInteraction);
+        break;
+      case 'interaction:reaction':
+        void onReaction(msg.urn, msg.reaction).then(afterInteraction);
+        break;
+      case 'train:rate':
+        void rateReply(msg).then(afterInteraction);
+        break;
+      case 'memory:reindex':
+        void indexAll();
+        break;
+      case 'embedder:progress':
+        void reportProgress(msg.model, msg.loaded, msg.total);
+        break;
+      case 'interaction:unreact':
+        void getActiveProfile().then((p) => removeReaction(msg.urn, p.id));
         break;
       case 'posts:discard':
         void updatePosts(msg.urns, () => ({ userState: 'dismissed' }));
@@ -76,14 +109,40 @@ export default defineBackground(() => {
     if (!prev || next.activeProvider !== prev.activeProvider || JSON.stringify(next.providers) !== JSON.stringify(prev.providers)) restart();
   });
 
-  // All'avvio del worker: recupera eventuali post "pending" rimasti fuori dalla coda.
+  // All'avvio del worker: migra la vecchia libreria e recupera i post "pending" rimasti fuori dalla coda.
+  void migrateLegacyAnswers().catch(() => 0);
+  // Memoria semantica: completa l'indice all'avvio e quando cambiano modello o backend.
+  void indexAll();
+  settingsItem.watch((next, prev) => {
+    const a = next?.memory;
+    const b = prev?.memory;
+    if (a?.rag && (!b?.rag || a.backend !== b.backend || a.transformersModel !== b.transformersModel || a.ollamaModel !== b.ollamaModel)) void indexAll();
+  });
   void reconcile().then(() => flush());
 });
 
-async function saveAnswer(urn: string, text: string, source: 'used' | 'curated'): Promise<void> {
+async function onReaction(urn: string, reaction: import('@/lib/schema').Reaction): Promise<void> {
   const rec = await getPost(urn);
   if (!rec) return;
-  await recordAnswer(rec, text, source, await getActiveProfile());
+  await recordReaction(rec, reaction, await getActiveProfile());
+  // Se l'AI aveva proposto proprio una reazione, il post è fatto.
+  if (rec.suggestion?.action === 'react' && rec.userState === 'open') await updatePosts([urn], () => ({ userState: 'done' }));
+}
+
+/**
+ * Dopo ogni interazione: completa l'indice semantico (se attivo) e, se l'utente
+ * l'ha scelto, aggiorna la sintesi del profilo (al massimo una volta al giorno).
+ */
+async function afterInteraction(): Promise<void> {
+  await indexAll();
+  const settings = await settingsItem.getValue();
+  if (settings.memory?.autoSynthesis) await synthesizeProfile().catch((err: unknown) => logEvent('error', `Sintesi del profilo: ${err instanceof Error ? err.message : String(err)}`));
+}
+
+async function saveAnswer(urn: string, text: string, curated: boolean, via: 'panel' | 'linkedin'): Promise<void> {
+  const rec = await getPost(urn);
+  if (!rec) return;
+  await recordText({ rec, text, profile: await getActiveProfile(), curated, via });
 }
 
 async function badgeStatuses(urns: string[]): Promise<PostBadgeStatus[]> {

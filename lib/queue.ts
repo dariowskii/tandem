@@ -1,6 +1,9 @@
 import { storage } from 'wxt/utils/storage';
-import { answersItem, pickExamples } from './answers';
-import { getPost, listPosts, updatePosts } from './db';
+import { retrieveExamples } from './memory';
+import { listInteractions } from './memory/store';
+import { styleRulesFor } from './memory/training';
+import { exampleCandidates, ragSimilarity } from './memory/rag';
+import { getPost, getSnapshot, listPosts, updatePosts } from './db';
 import { ConfigError, createProvider, RetryableError } from './providers';
 import { getActiveProfile, getProviderConfig, settingsItem, statusItem, type RuntimeStatus } from './settings';
 import type { RawPost } from './types';
@@ -25,7 +28,7 @@ export const backoffItem = storage.defineItem<{ until: number; attempt: number }
 /** Ultimi eventi della coda, per la diagnostica nelle impostazioni. */
 export interface QueueEvent {
   at: number;
-  kind: 'batch' | 'ok' | 'retry' | 'paused' | 'error' | 'recovered' | 'unblock';
+  kind: 'batch' | 'ok' | 'retry' | 'paused' | 'error' | 'recovered' | 'unblock' | 'fallback' | 'index';
   detail: string;
 }
 export const queueLogItem = storage.defineItem<QueueEvent[]>('local:queueLog', { fallback: [] });
@@ -165,7 +168,15 @@ async function processOne(now: () => number): Promise<boolean> {
   try {
     const base = await getActiveProfile();
     // Le risposte usate o salvate dall'utente diventano esempi di stile per il modello.
-    const profile = { ...base, library: pickExamples(await answersItem.getValue(), base.id) };
+    // Esempi per post dalla memoria personale (le risposte passate più simili, pesate per origine).
+    // Con la RAG attiva la similarità è ibrida (semantica + lessicale), con ripiego automatico.
+    const interactions = await listInteractions(base.id);
+    const similarity = await ragSimilarity(exampleCandidates(interactions));
+    const examples = await retrieveExamples(posts, base, interactions, { k: settings.examplesPerPost ?? 3, similarity });
+    // Regole di stile apprese dall'allenamento (nel prompt di sistema).
+    const snapshot = await getSnapshot(base.id);
+    const portrait = snapshot ? { summary: snapshot.data.summary, rules: snapshot.data.rules, avoid: snapshot.data.avoid } : undefined;
+    const profile = { ...base, memory: examples, styleRules: await styleRulesFor(base.id), portrait };
     const providerId = settings.activeProvider;
     const provider = createProvider(providerId, await getProviderConfig(providerId));
     const t0 = now();

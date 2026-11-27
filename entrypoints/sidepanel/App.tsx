@@ -1,4 +1,4 @@
-import { AlertTriangle, Crosshair, Download, History, Inbox, MessageSquare, Repeat2, Settings, ThumbsUp } from 'lucide-react';
+import { AlertTriangle, Crosshair, Download, GalleryVerticalEnd, History, Inbox, Lightbulb, MessageSquare, Repeat2, Settings, ThumbsUp, UserRound } from 'lucide-react';
 import logoUrl from '@/assets/logo.svg';
 import { useEffect, useMemo, useState } from 'react';
 import { listPosts, type PostRecord } from '@/lib/db';
@@ -26,16 +26,26 @@ import { Setup } from './components/Setup';
 import { countRelations, filterByRelation, RelationFilterBar, RelationsContext, type RelationFilter } from './components/relations';
 import { normalizeProfile } from '@/lib/profiles';
 import { StatusStrip, type PipelineState } from './components/StatusStrip';
+import { Trainer } from './components/trainer/Trainer';
+import { ProfileView } from './components/profile/ProfileView';
 
-type Tab = 'collected' | 'comment' | 'repost' | 'react' | 'history';
+type Tab = 'me' | 'collected' | 'proposals' | 'train' | 'history';
+type ActionFilter = 'all' | 'comment' | 'repost' | 'react';
 type HistoryFilter = 'all' | 'collected' | 'analyzed' | 'pending' | 'filtered' | 'error';
 
-const TABS: { id: Tab; label: string; icon: typeof MessageSquare }[] = [
+const TABS: { id: Tab; label: string; icon: typeof Inbox }[] = [
+  { id: 'me', label: 'Tu', icon: UserRound },
   { id: 'collected', label: 'Raccolti', icon: Inbox },
-  { id: 'comment', label: 'Commenti', icon: MessageSquare },
-  { id: 'repost', label: 'Condividi', icon: Repeat2 },
-  { id: 'react', label: 'Reazioni', icon: ThumbsUp },
+  { id: 'proposals', label: 'Proposte', icon: Lightbulb },
+  { id: 'train', label: 'Allena', icon: GalleryVerticalEnd },
   { id: 'history', label: 'Storico', icon: History },
+];
+// Icona + numero: quattro segmenti stanno anche in 320px.
+const ACTION_FILTERS: { id: ActionFilter; label: string; icon?: typeof Inbox }[] = [
+  { id: 'all', label: 'Tutte' },
+  { id: 'comment', label: 'Commenti', icon: MessageSquare },
+  { id: 'repost', label: 'Condivisioni', icon: Repeat2 },
+  { id: 'react', label: 'Reazioni', icon: ThumbsUp },
 ];
 const HISTORY_FILTERS: { id: HistoryFilter; label: string }[] = [
   { id: 'all', label: 'Tutti' },
@@ -80,6 +90,7 @@ export default function App() {
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('all');
   const [showBelow, setShowBelow] = useState(false);
   const [relationFilter, setRelationFilter] = useState<RelationFilter>('all');
+  const [actionFilter, setActionFilter] = useState<ActionFilter>('all');
   const [confirmRisk, setConfirmRisk] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -98,32 +109,29 @@ export default function App() {
       .sort((a, b) => b.suggestion!.relevance - a.suggestion!.relevance);
     const relationCounts = countRelations(open, relations);
     const visible = filterByRelation(open, relations, relationFilter).filter((r) => showBelow || r.suggestion!.relevance >= minRelevance);
-    const by = (rs: PostRecord[], action: string) => rs.filter((r) => r.suggestion!.action === action);
+    const byAction = (rs: PostRecord[]) => (actionFilter === 'all' ? rs : rs.filter((r) => r.suggestion!.action === actionFilter));
+    const actionCounts: Record<ActionFilter, number> = { all: visible.length, comment: 0, repost: 0, react: 0 };
+    for (const r of visible) actionCounts[r.suggestion!.action as Exclude<ActionFilter, 'all'>]++;
     return {
       relationCounts,
-      comment: by(visible, 'comment'),
-      repost: by(visible, 'repost'),
-      react: by(visible, 'react'),
-      hidden: {
-        comment: by(open, 'comment').length - by(visible, 'comment').length,
-        repost: by(open, 'repost').length - by(visible, 'repost').length,
-        react: by(open, 'react').length - by(visible, 'react').length,
-      },
+      actionCounts,
+      proposals: byAction(visible),
+      hidden: byAction(open).length - byAction(visible).length,
       collected: records.filter((r) => r.state === 'collected' && r.userState === 'open'),
       history: historyFilter === 'all' ? records : records.filter((r) => r.state === historyFilter),
     };
-  }, [records, minRelevance, showBelow, historyFilter, relations, relationFilter]);
+  }, [records, minRelevance, showBelow, historyFilter, relations, relationFilter, actionFilter]);
 
   if (!settings || !profiles || !status || !secrets) return null;
-  // Vista iniziale: i raccolti se ce ne sono, altrimenti i commenti.
-  const activeView: Tab = view ?? (lists.collected.length && settings.analysisMode !== 'auto' ? 'collected' : 'comment');
+  // Vista iniziale: ciò che aspetta l'utente (raccolti o proposte), altrimenti il suo profilo.
+  const activeView: Tab = view ?? (lists.collected.length && settings.analysisMode !== 'auto' ? 'collected' : lists.actionCounts.all ? 'proposals' : 'me');
 
   const provider = settings.activeProvider;
   const providerReady =
     provider === 'claudeCode' ? true : provider === 'custom' ? !!settings.providers.custom?.model : !!secrets[provider];
   const profileReady = !!profile && (!!profile.about.trim() || profile.topics.length > 0);
   const showSetup = !providerReady || !profileReady || (records.length === 0 && !tab.onFeed);
-  const proposals = lists.comment.length + lists.repost.length + lists.react.length;
+  const proposals = lists.actionCounts.all;
   const autoscrollOn = autoscrollState === 'running';
 
   const pipeline: PipelineState = !providerReady || (status.lastError && status.queued > 0 && !status.analyzing)
@@ -159,7 +167,7 @@ export default function App() {
     await setSettings({ ...settings, analysisMode: on ? 'auto' : 'manual' });
   };
 
-  const currentList = activeView === 'history' || activeView === 'collected' ? [] : lists[activeView];
+  const currentList = lists.proposals;
   const emptyKind = status.analyzing || status.queued ? 'analyzing' : records.some((r) => r.suggestion && r.userState !== 'open') ? 'done' : tab.onFeed ? 'waiting' : 'offFeed';
 
   return (
@@ -285,7 +293,7 @@ export default function App() {
         {(!showSetup || records.length > 0) && (<>
         <nav className="sticky top-0 z-10 grid grid-cols-5 border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" role="tablist">
           {TABS.map(({ id, label, icon: Icon }) => {
-            const count = id === 'history' ? records.length : lists[id].length;
+            const count = id === 'collected' ? lists.collected.length : id === 'proposals' ? proposals : 0;
             const active = activeView === id;
             return (
               <button
@@ -300,8 +308,8 @@ export default function App() {
               >
                 <span className="relative">
                   <Icon size={16} />
-                  {count > 0 && id !== 'history' && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-sky-600 px-1 text-[9px] leading-4 font-semibold text-white">
+                  {count > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-sky-600 px-1 text-[10px] leading-4 font-semibold text-white">
                       {count}
                     </span>
                   )}
@@ -328,6 +336,10 @@ export default function App() {
                 </p>
               </div>
             )
+          ) : activeView === 'me' ? (
+            profile ? <ProfileView profileId={profile.id} autoSynthesis={!!settings.memory?.autoSynthesis} onTrain={() => setView('train')} /> : null
+          ) : activeView === 'train' ? (
+            profile ? <Trainer records={records} profileId={profile.id} /> : null
           ) : activeView === 'history' ? (
             <>
               <div className="flex flex-wrap gap-1">
@@ -358,22 +370,48 @@ export default function App() {
             </>
           ) : (
             <>
+              {lists.actionCounts.all > 0 && (
+                <div className="flex rounded-full bg-white p-0.5 shadow-[0_0_0_1px_rgba(140,140,140,.25)] dark:bg-neutral-900 dark:shadow-[0_0_0_1px_var(--color-neutral-800)]" role="tablist" aria-label="Tipo di azione">
+                  {ACTION_FILTERS.map((f) => {
+                    const n = lists.actionCounts[f.id];
+                    const active = actionFilter === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        role="tab"
+                        aria-selected={active}
+                        disabled={!n && !active}
+                        aria-label={`${f.label}: ${n}`}
+                        title={f.label}
+                        onClick={() => setActionFilter(f.id)}
+                        className={cx(
+                          'flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-full px-1.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-40',
+                          active ? 'bg-green-600 text-white' : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800',
+                        )}
+                      >
+                        {f.icon ? <f.icon size={13} aria-hidden /> : <span className="truncate">{f.label}</span>}
+                        <span className={cx('tabular-nums', active ? 'opacity-90' : 'opacity-60')}>{n}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <RelationFilterBar value={relationFilter} onChange={setRelationFilter} counts={lists.relationCounts} />
-              {(currentList.length > 0 || lists.hidden[activeView] > 0) && (
+              {(currentList.length > 0 || lists.hidden > 0) && (
                 <div className="flex items-center justify-between text-[11px] text-neutral-500">
                   <span>
                     Ordinati per rilevanza{!showBelow && ` · soglia ${minRelevance}`}
                   </span>
-                  {(lists.hidden[activeView] > 0 || showBelow) && (
+                  {(lists.hidden > 0 || showBelow) && (
                     <button className="text-sky-700 hover:underline dark:text-sky-400" onClick={() => setShowBelow(!showBelow)}>
-                      {showBelow ? 'Nascondi sotto soglia' : `+${lists.hidden[activeView]} sotto soglia`}
+                      {showBelow ? 'Nascondi sotto soglia' : `+${lists.hidden} sotto soglia`}
                     </button>
                   )}
                 </div>
               )}
               {currentList.length ? (
                 currentList.map((r) =>
-                  activeView === 'react' ? <ReactionRow key={r.urn} rec={r} /> : <SuggestionCard key={`${r.urn}-${r.analyzedAt}`} rec={r} />,
+                  r.suggestion!.action === 'react' ? <ReactionRow key={r.urn} rec={r} /> : <SuggestionCard key={`${r.urn}-${r.analyzedAt}`} rec={r} />,
                 )
               ) : emptyKind === 'analyzing' && providerReady ? (
                 <>
@@ -381,7 +419,7 @@ export default function App() {
                   <SkeletonCard />
                 </>
               ) : (
-                <Empty kind={emptyKind} hidden={lists.hidden[activeView]} onShowHidden={() => setShowBelow(true)} />
+                <Empty kind={emptyKind} hidden={lists.hidden} onShowHidden={() => setShowBelow(true)} />
               )}
             </>
           )}

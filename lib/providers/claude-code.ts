@@ -1,6 +1,5 @@
-import { ANALYSIS_JSON_SCHEMA, parseAnalysis } from '../schema';
-import { buildSystemPrompt, buildUserPrompt } from './prompt';
-import { ConfigError, RetryableError, type ProviderFactory } from './types';
+import { analyzeViaJson } from './analyze';
+import { ConfigError, RetryableError, type AiProvider, type ProviderFactory } from './types';
 
 export const NATIVE_HOST = 'dev.interactor.claude_host';
 /** Una chiamata alla CLI avvia un processo e può pensare a lungo. */
@@ -97,27 +96,14 @@ export const createClaudeCodeProvider: ProviderFactory = (config) => {
     if (!granted) throw new ConfigError('Concedi il permesso "native messaging" dalle impostazioni di Interactor');
   }
 
-  return {
-    async analyze(posts, profile, signal) {
+  const provider: AiProvider = {
+    analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
+
+    async generateJson(req, signal) {
       await ensurePermission();
-      const { text, idToUrn } = buildUserPrompt(posts, profile);
-      const reply = await callHost(
-        {
-          type: 'analyze',
-          system: buildSystemPrompt(profile),
-          prompt: text,
-          schema: ANALYSIS_JSON_SCHEMA,
-          model,
-          effort: 'low',
-        },
-        signal,
-      );
+      const reply = await callHost({ type: 'analyze', system: req.system, prompt: req.user, schema: req.schema, model, effort: 'low' }, signal);
       if (!reply.ok) throw mapCliError(reply.error ?? 'errore sconosciuto');
-      const suggestions = parseAnalysis(reply.data, new Set(idToUrn.keys())).map((s) => ({
-        ...s,
-        postId: idToUrn.get(s.postId)!,
-      }));
-      return { suggestions, model: reply.model ?? `claude-code:${model || 'default'}` };
+      return { data: reply.data, model: reply.model ?? `claude-code:${model || 'default'}` };
     },
 
     async testConnection() {
@@ -126,6 +112,7 @@ export const createClaudeCodeProvider: ProviderFactory = (config) => {
       if (!reply.ok) throw mapCliError(reply.error ?? 'errore sconosciuto');
     },
   };
+  return provider;
 };
 
 /** Versione della CLI vista dall'host (per le impostazioni). */

@@ -13,9 +13,18 @@ export type BackgroundMessage =
   | { type: 'posts:status'; urns: string[] }
   | { type: 'posts:done'; urns: string[] }
   /** L'utente ha copiato una risposta per usarla: va nella libreria delle risposte. */
-  | { type: 'answer:used'; urn: string; text: string }
+  | { type: 'answer:used'; urn: string; text: string; via?: 'panel' | 'linkedin' }
   /** L'utente salva a mano una risposta come esempio di qualità. */
-  | { type: 'answer:save'; urn: string; text: string };
+  | { type: 'answer:save'; urn: string; text: string }
+  /** Reazione lasciata (o cambiata) su LinkedIn su un post tracciato. */
+  | { type: 'interaction:reaction'; urn: string; reaction: import('./schema').Reaction }
+  | { type: 'interaction:unreact'; urn: string }
+  /** Allenamento: genera varianti (risponde con { ok, count } o { ok: false, error }). */
+  | { type: 'train:variants'; limit?: number }
+  | { type: 'profile:synthesize'; force?: boolean }
+  | { type: 'memory:reindex' }
+  | { type: 'embedder:progress'; model: string; loaded: number; total: number }
+  | { type: 'train:rate'; urn: string; text: string; style?: string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; variant?: boolean };
 
 /** Stato di un post per i badge in pagina (niente dati sensibili, solo ciò che serve a disegnare). */
 export interface PostBadgeStatus {

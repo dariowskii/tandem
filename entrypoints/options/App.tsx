@@ -1,5 +1,8 @@
-import { ArrowDownToLine, BookMarked, Check, Filter, Lock, Plug, Plus, Star, Trash2, User, X } from 'lucide-react';
-import { answersItem, type SavedAnswer } from '@/lib/answers';
+import { ArrowDownToLine, Brain, Check, Filter, Lock, Plug, Plus, Star, Trash2, User, X } from 'lucide-react';
+import { deleteInteraction, listInteractions, putInteraction } from '@/lib/memory/store';
+import { interactionWeight } from '@/lib/memory/score';
+import type { Interaction, Origin } from '@/lib/memory/types';
+import { dbVersionItem } from '@/lib/settings';
 import { RELATIONSHIP_LABELS } from '@/lib/relationships';
 import logoUrl from '@/assets/logo.svg';
 import { useEffect, useState } from 'react';
@@ -21,12 +24,13 @@ import {
 } from '@/lib/settings';
 import { btn, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
+import { MemorySettings } from './MemorySettings';
 
-type Section = 'providers' | 'profiles' | 'answers' | 'autoscroll' | 'filters' | 'privacy';
+type Section = 'providers' | 'profiles' | 'memory' | 'autoscroll' | 'filters' | 'privacy';
 const SECTIONS: { id: Section; label: string; icon: typeof Plug }[] = [
   { id: 'providers', label: 'Provider AI', icon: Plug },
   { id: 'profiles', label: 'Profili', icon: User },
-  { id: 'answers', label: 'Risposte salvate', icon: BookMarked },
+  { id: 'memory', label: 'Memoria', icon: Brain },
   { id: 'autoscroll', label: 'Auto-scroll', icon: ArrowDownToLine },
   { id: 'filters', label: 'Filtri', icon: Filter },
   { id: 'privacy', label: 'Privacy e dati', icon: Lock },
@@ -46,7 +50,8 @@ const hint = 'text-neutral-500';
 export default function App() {
   const [settings, setSettings] = useStorageItem(settingsItem);
   const [profiles, setProfiles] = useStorageItem(profilesItem);
-  const initial = location.hash.slice(1) as Section;
+  // #answers era la vecchia sezione «Risposte salvate», ora dentro Memoria.
+  const initial = (location.hash.slice(1) === 'answers' ? 'memory' : location.hash.slice(1)) as Section;
   const [section, setSection] = useState<Section>(SECTIONS.some((x) => x.id === initial) ? initial : 'providers');
   const [missingPerms, setMissingPerms] = useState(false);
 
@@ -86,7 +91,13 @@ export default function App() {
         )}
         {section === 'providers' && <Providers settings={settings} save={setSettings} />}
         {section === 'profiles' && <Profiles profiles={profiles} save={setProfiles} settings={settings} saveSettings={setSettings} />}
-        {section === 'answers' && <Answers profiles={profiles} />}
+        {section === 'memory' && (
+          <>
+            <Title sub="Tutto ciò che Interactor impara da te resta in questo browser. Da qui scegli quanto usarlo e come cercarlo.">Memoria</Title>
+            <MemorySettings settings={settings} save={setSettings} />
+            <Answers profiles={profiles} />
+          </>
+        )}
         {section === 'autoscroll' && <AutoscrollSection settings={settings} save={setSettings} />}
         {section === 'filters' && <Filters settings={settings} save={setSettings} />}
         {section === 'privacy' && <Privacy />}
@@ -490,32 +501,51 @@ function Profiles({
   );
 }
 
+const ORIGIN_LABEL: Record<Origin, string> = {
+  curated: 'Salvata da te',
+  handwritten: 'Scritta da te',
+  ai_edited: 'Bozza modificata',
+  ai_used: 'Bozza AI',
+};
+
+/** Origine da ripristinare quando si toglie la stella a un esempio salvato. */
+function unstarredOrigin(a: Interaction): Origin {
+  if (!a.aiDraft) return 'handwritten';
+  return (a.editRatio ?? 0) < 0.05 ? 'ai_used' : 'ai_edited';
+}
+
 function Answers({ profiles }: { profiles: Profile[] }) {
-  const [answers, setAnswers] = useStorageItem(answersItem);
-  const [filter, setFilter] = useState<'all' | 'curated' | 'used'>('all');
+  const [version] = useStorageItem(dbVersionItem);
+  const [answers, setAnswers] = useState<Interaction[] | null>(null);
+  const [filter, setFilter] = useState<'all' | 'mine' | 'ai'>('all');
+  useEffect(() => {
+    void listInteractions(undefined, ['comment', 'repost']).then(setAnswers);
+  }, [version]);
   if (!answers) return null;
-  const list = answers.filter((a) => filter === 'all' || a.source === filter);
-  const update = (id: string, patch: Partial<SavedAnswer> | null) =>
-    setAnswers(patch ? answers.map((a) => (a.id === id ? { ...a, ...patch } : a)) : answers.filter((a) => a.id !== id));
+  const mine = (a: Interaction) => a.origin === 'curated' || a.origin === 'handwritten';
+  const list = answers.filter((a) => filter === 'all' || (filter === 'mine' ? mine(a) : !mine(a)));
   const profileName = (id: string) => profiles.find((p) => p.id === id)?.name ?? 'Profilo eliminato';
 
   return (
     <>
-      <Title sub="Le risposte che copi per pubblicarle vengono salvate con il loro contesto. Quelle segnate con la stella (o salvate dal pannello) pesano di più: l’AI le usa come esempi di stile, senza copiarle.">
-        Risposte salvate
-      </Title>
+      <div className="mt-2">
+        <h2 className="text-[14px] font-semibold">Risposte salvate</h2>
+        <p className="mt-1 text-[13px] text-neutral-500">
+          Le risposte che copi o pubblichi vengono salvate con il loro contesto. Quelle scritte o scelte da te pesano di più: l’AI le usa come esempi di stile, senza copiarle.
+        </p>
+      </div>
       <div className="flex gap-1.5 text-xs">
         {(
           [
             ['all', `Tutte ${answers.length}`],
-            ['curated', `Esempi ${answers.filter((a) => a.source === 'curated').length}`],
-            ['used', `Usate ${answers.filter((a) => a.source === 'used').length}`],
+            ['mine', `Tue ${answers.filter(mine).length}`],
+            ['ai', `Bozze AI ${answers.filter((a) => !mine(a)).length}`],
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             onClick={() => setFilter(id)}
-            className={`rounded-full border px-3 py-1 ${filter === id ? 'border-green-600 bg-green-600 text-white' : 'border-neutral-200 dark:border-neutral-800'}`}
+            className={`rounded-full border px-3 py-1 ${filter === id ? 'border-green-600 bg-green-600 text-white' : 'border-neutral-400 text-neutral-600 dark:text-neutral-400'}`}
           >
             {label}
           </button>
@@ -523,7 +553,7 @@ function Answers({ profiles }: { profiles: Profile[] }) {
       </div>
       {list.length === 0 ? (
         <p className="py-6 text-center text-[13px] text-neutral-500">
-          Nessuna risposta ancora. Usa «Copia e apri» nel pannello o salva una bozza scritta da te.
+          Nessuna risposta ancora. Usa «Copia e apri» nel pannello, pubblica un commento o salva una bozza scritta da te.
         </p>
       ) : (
         <div className="flex flex-col gap-2">
@@ -534,13 +564,14 @@ function Answers({ profiles }: { profiles: Profile[] }) {
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
                     <span className="font-medium text-neutral-700 dark:text-neutral-300">{a.context.author}</span>
                     {a.context.relation !== 'other' && (
-                      <span className="rounded bg-violet-100 px-1.5 py-px text-[10px] font-medium text-violet-800 dark:bg-violet-950 dark:text-violet-300">
+                      <span className="rounded bg-sky-100 px-1.5 py-px text-[10px] font-semibold text-sky-700 dark:bg-sky-300/10 dark:text-sky-300">
                         {RELATIONSHIP_LABELS[a.context.relation]}
                       </span>
                     )}
-                    <span>· {a.kind === 'repost' ? 'ricondivisione' : 'commento'}</span>
-                    {a.edited && <span>· scritta da te</span>}
+                    <span>· {a.type === 'repost' ? 'ricondivisione' : 'commento'}</span>
+                    <span>· {a.origin ? ORIGIN_LABEL[a.origin] : 'Bozza AI'}</span>
                     {a.usedCount > 1 && <span>· usata {a.usedCount} volte</span>}
+                    <span>· peso {interactionWeight(a).toFixed(1)}</span>
                     <span>· {profileName(a.profileId)}</span>
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs text-neutral-500">{a.context.excerpt}</p>
@@ -549,12 +580,12 @@ function Answers({ profiles }: { profiles: Profile[] }) {
                 <div className="flex shrink-0 gap-1">
                   <button
                     className={btn}
-                    title={a.source === 'curated' ? 'Togli dagli esempi' : 'Usa come esempio'}
-                    onClick={() => void update(a.id, { source: a.source === 'curated' ? 'used' : 'curated' })}
+                    title={a.origin === 'curated' ? 'Togli dagli esempi' : 'Usa come esempio'}
+                    onClick={() => void putInteraction({ ...a, origin: a.origin === 'curated' ? unstarredOrigin(a) : 'curated', updatedAt: Date.now() })}
                   >
-                    <Star size={13} className={a.source === 'curated' ? 'fill-amber-400 text-amber-500' : ''} />
+                    <Star size={13} className={a.origin === 'curated' ? 'fill-amber-400 text-amber-500' : ''} />
                   </button>
-                  <button className={btn} title="Elimina" onClick={() => void update(a.id, null)}>
+                  <button className={btn} title="Elimina" onClick={() => void deleteInteraction(a.id)}>
                     <Trash2 size={13} />
                   </button>
                 </div>
@@ -631,7 +662,7 @@ function Diagnostics() {
   const now = Date.now();
   const paused = backoff.until > now;
   const ago = (t: number) => `${Math.max(0, Math.round((now - t) / 1000))} s fa`;
-  const KIND: Record<string, string> = { batch: 'Invio', ok: 'OK', retry: 'Ritento', paused: 'Pausa', error: 'Errore', recovered: 'Recupero', unblock: 'Sblocco' };
+  const KIND: Record<string, string> = { batch: 'Invio', ok: 'OK', retry: 'Ritento', paused: 'Pausa', error: 'Errore', recovered: 'Recupero', unblock: 'Sblocco', fallback: 'Ripiego', index: 'Indice' };
   return (
     <Card>
       <div className="flex items-center justify-between">

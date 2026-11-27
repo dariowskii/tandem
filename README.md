@@ -80,7 +80,8 @@ Poi riavvia il browser. In *Impostazioni → Provider AI* scegli *Claude Code (l
 linkedin-hook (MAIN world)   legge le risposte di paginazione del feed → coppie token↔URN
 linkedin (content script)    osserva le card visibili, estrae autore/testo/link, auto-scroll opt-in
 background                   dedupe (IndexedDB), filtri, coda persistente, batch verso il provider
-sidepanel / options          proposte, profili, provider, export CSV/JSON
+embedder (offscreen)         solo Chromium: embedding locali con transformers.js per la ricerca semantica
+sidepanel / options          Tu, Raccolti, Proposte, Allena, Storico; profili, provider, memoria, export
 ```
 
 - **Link ai post.** Il nuovo feed SDUI di LinkedIn non espone l'URN dei post nel DOM. Lo script `linkedin-hook` gira nel contesto della pagina e legge, senza modificarle, le risposte di `/flagship-web/rsc-action/actions/pagination` e gli script inline del primo caricamento, da cui ricava il collegamento tra card e URN. Il parsing è in [`lib/linkedin/urn-map.ts`](lib/linkedin/urn-map.ts). Se l'URN non si trova, "Cerca post" apre una ricerca LinkedIn sulle prime parole del post.
@@ -95,6 +96,49 @@ sidepanel / options          proposte, profili, provider, export CSV/JSON
 - **Coda.** La coda e il batch in volo sono salvati in `storage.local`: se il service worker viene terminato, il batch viene ripreso dopo 2 minuti. Rate limit ed errori di rete vanno in backoff esponenziale.
 - **API key.** Le chiavi sono in un item separato di `storage.local` (mai `sync`) e le leggono solo il background e la pagina delle impostazioni. Il content script su linkedin.com non le legge mai.
 - **Prompt injection.** I post sono trattati come dati non fidati: vanno dentro tag delimitati, con tag annidati neutralizzati. L'output è validato con zod e mostrato solo come testo. In ogni caso nessuna azione è automatica.
+
+## Memoria personale
+
+Interactor impara dal tuo modo di interagire. Tutto resta in IndexedDB, in questo browser.
+
+- **Cosa ricorda.** Ricorda le interazioni, ognuna con il contesto del post (autore, relazione, temi, sentiment, estratto):
+  - le risposte che copi, pubblichi o salvi come esempio;
+  - le reazioni che lasci su LinkedIn (rilevate in sola lettura dal click su *Consiglia* o dal menu delle reazioni);
+  - le valutazioni nell'allenamento.
+- **Quanto pesa ogni interazione.** Ciò che scrivi o scegli tu vale più di una bozza AI usata così com'è:
+  - salvata come esempio 3.0;
+  - scritta da te 2.5;
+  - bozza modificata 1.3–2.0;
+  - bozza intatta 1.0.
+
+  Le stelle moltiplicano il peso, le bozze bocciate non diventano mai esempi, e le interazioni vecchie pesano meno (tranne le tue e quelle da 4–5 stelle). Il codice è in [`lib/memory/score.ts`](lib/memory/score.ts).
+- **Esempi per post.** Per ogni post da analizzare cerca le risposte passate più simili:
+  - ricerca BM25 sul contesto del post;
+  - MMR per evitare doppioni.
+
+  Le risposte trovate entrano nel prompt dentro un blocco `<past_replies>` del post. Il numero si regola in *Impostazioni → Memoria*.
+- **Allena.** Nella tab Allena valuti le proposte, e le varianti generate su richiesta, con uno swipe. Funziona così:
+  - a destra «sì», poi da 1 a 5 stelle;
+  - a sinistra «no»;
+  - tastiera: ← → 1–5 S Esc.
+
+  Un modello di preferenze locale (regressione logistica, [`lib/memory/preference.ts`](lib/memory/preference.ts)) ricava le regole di stile, ad esempio «Preferisci chiudere con una domanda». Le regole vanno nel prompt di sistema.
+- **Tu.** È il tuo profilo, calcolato in locale:
+  - impronta di stile su 5 assi;
+  - mix delle reazioni con i colori ufficiali;
+  - temi con trend su 4 settimane;
+  - relazioni e sentiment dei post;
+  - quota di proposte accettate, settimana per settimana.
+
+  La *Sintesi AI* (un pulsante, oppure in automatico al massimo una volta al giorno se lo attivi) chiede al tuo provider un ritratto con regole e divieti. Il ritratto entra nel prompt di analisi.
+- **Ricerca semantica (opzionale).** È spenta di default e si attiva in *Impostazioni → Memoria*. Affianca alla ricerca per parole quella per significato: 70% semantica, 30% BM25. I vettori sono quantizzati int8. Gli embedding si calcolano in due modi:
+  - **nel browser**, con [transformers.js](https://huggingface.co/docs/transformers.js):
+    - su Chromium in un documento offscreen, su Firefox nella pagina di background;
+    - il modello (default `Xenova/multilingual-e5-small`, 118 MB quantizzato; non ancora confrontato con le alternative sull'italiano) si scarica da Hugging Face al primo uso e poi funziona offline;
+    - il runtime ONNX (WASM, 14 MB) è incluso nel pacchetto, perché MV3 non permette codice remoto;
+  - **con Ollama**, ad esempio `ollama pull nomic-embed-text`, usando il base URL del provider locale.
+
+  Se il modello non è pronto, l'indice è incompleto o l'embedding non risponde entro 3 secondi, gli esempi si scelgono per parole e l'evento compare nella diagnostica.
 
 ## Rischi
 
@@ -115,11 +159,13 @@ Restano comunque due punti sensibili, che usi a tuo rischio:
 npm run preview:panel   # side panel con API simulate e dati finti, su http://localhost:5181
 ```
 
-Scenari: `?scenario=main`, `setup`, `analyzing`, `error`, `broken`. Aggiungi `&tab=https://www.google.com/` per simulare una tab fuori dal feed.
+Scenari: `?scenario=main`, `setup`, `analyzing`, `error`, `broken`, `allena` (carte e serie), `tu` (profilo con sintesi AI), `tu-locale` (solo statistiche locali). Aggiungi `&tab=https://www.google.com/` per simulare una tab fuori dal feed, `&page=options#memory` per la pagina delle impostazioni.
+
+Il linguaggio visivo è descritto in [`DESIGN.md`](DESIGN.md), il prodotto in [`PRODUCT.md`](PRODUCT.md).
 
 ## Test
 
 ```bash
-npm test          # estrattore su fixture, schema/prompt, coda persistente
+npm test          # estrattore, schema/prompt, coda, memoria (pesi, BM25, preferenze, profilo, indice vettoriale)
 npm run compile   # type-check
 ```

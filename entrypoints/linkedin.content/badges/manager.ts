@@ -4,6 +4,7 @@ import { normalizeProfile, type Relations } from '@/lib/profiles';
 import { classifyAuthor, RELATIONSHIP_LABELS, type Relationship } from '@/lib/relationships';
 import { dbVersionItem, profilesItem, settingsItem } from '@/lib/settings';
 import type { RawPost } from '@/lib/types';
+import type { Reaction } from '@/lib/schema';
 import { cardToken } from '../extract';
 import { FloatingLayer } from './floating';
 import { BADGE_CSS, MARK_SVG } from './styles';
@@ -113,12 +114,92 @@ export class BadgeManager {
     // Box commento di LinkedIn: si ascolta cosa scrive l'utente (senza toccare l'editor).
     const onInput = (e: Event) => this.onComposerInput(e);
     const onClick = (e: MouseEvent) => this.onComposerSubmit(e);
+    const onReaction = (e: MouseEvent) => this.onReactionClick(e);
+    const onHover = (e: PointerEvent) => this.trackReactionHover(e);
     document.addEventListener('input', onInput, true);
     document.addEventListener('click', onClick, true);
+    document.addEventListener('click', onReaction, true);
+    document.addEventListener('pointerover', onHover, true);
     this.unwatch.push(() => {
       document.removeEventListener('input', onInput, true);
       document.removeEventListener('click', onClick, true);
+      document.removeEventListener('click', onReaction, true);
+      document.removeEventListener('pointerover', onHover, true);
     });
+  }
+
+  // ------------------------------------------------------------ reazioni
+
+  /** Card su cui l'utente ha aperto (o sta aprendo) il menu reazioni: il menu può vivere fuori dalla card. */
+  private reactionEntry: { entry: Entry; at: number } | null = null;
+
+  private static readonly REACTION_WORDS: [RegExp, Reaction][] = [
+    [/celebra|celebrate/i, 'celebrate'],
+    [/supporto|sostegno|support/i, 'support'],
+    [/amore|love/i, 'love'],
+    [/interessante|insightful/i, 'insightful'],
+    [/divertente|funny/i, 'funny'],
+    [/consiglia|like/i, 'like'],
+  ];
+
+  private reactionFromLabel(label: string): Reaction | null {
+    for (const [re, r] of BadgeManager.REACTION_WORDS) if (re.test(label)) return r;
+    return null;
+  }
+
+  private likeButtonOf(entry: Entry): HTMLElement | null {
+    return this.findAction(entry, 'react');
+  }
+
+  private trackReactionHover(e: PointerEvent): void {
+    if (!(e.target instanceof Element)) return;
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const entry = this.entryForElement(btn);
+    if (entry && btn === this.likeButtonOf(entry)) this.reactionEntry = { entry, at: Date.now() };
+  }
+
+  /** Stato attuale del pulsante reazione: tipo, "nessuna" o sconosciuto. */
+  private reactionState(entry: Entry): Reaction | 'none' | null {
+    const btn = this.likeButtonOf(entry);
+    if (!btn) return null;
+    const label = (btn.getAttribute('aria-label') || '').trim();
+    if (/nessuna reazione|no reaction/i.test(label)) return 'none';
+    const fromLabel = this.reactionFromLabel(label.replace(/^stato pulsante reazione:?|^reaction button state:?/i, ''));
+    if (fromLabel) return fromLabel;
+    return btn.getAttribute('aria-pressed') === 'true' ? 'like' : btn.getAttribute('aria-pressed') === 'false' ? 'none' : null;
+  }
+
+  /**
+   * Click su Consiglia o su una voce del menu reazioni: dopo un attimo si
+   * legge lo stato del pulsante (sola lettura) e si registra la reazione,
+   * oppure la si toglie se l'utente l'ha annullata.
+   */
+  private onReactionClick(e: MouseEvent): void {
+    if (!this.enabled || !(e.target instanceof Element)) return;
+    const btn = e.target.closest('button, [role="menuitem"], [role="button"]');
+    if (!btn || this.isOwn(btn)) return;
+    let entry = this.entryForElement(btn);
+    const label = (btn.getAttribute('aria-label') || btn.textContent || '').trim();
+    const isLike = entry ? btn === this.likeButtonOf(entry) : false;
+    // Voce del menu reazioni (spesso fuori dalla card): si usa la card del pulsante appena sorvolato.
+    const menuReaction = !isLike ? this.reactionFromLabel(label) : null;
+    if (!isLike && !menuReaction) return;
+    if (!isLike && label.length > 24) return; // evita falsi positivi su testi lunghi
+    if (!entry && this.reactionEntry && Date.now() - this.reactionEntry.at < 15_000) entry = this.reactionEntry.entry;
+    if (!entry) return;
+    const target = entry;
+    const check = (attempt: number) => {
+      const state = this.reactionState(target);
+      if (state === null && attempt < 3) {
+        window.setTimeout(() => check(attempt + 1), 500);
+        return;
+      }
+      const reaction = state === null ? (menuReaction ?? 'like') : state;
+      if (reaction === 'none') void sendToBackground({ type: 'interaction:unreact', urn: target.urn });
+      else void sendToBackground({ type: 'interaction:reaction', urn: target.urn, reaction });
+    };
+    window.setTimeout(() => check(0), 450);
   }
 
   // ------------------------------------------------------------ box commento
@@ -250,7 +331,7 @@ export class BadgeManager {
     if (cx < box.left - 8 || cx > box.right + 8 || cy < box.top - 8 || cy > box.bottom + 48) return;
     const text = this.editorText(c.editor) || c.lastText;
     if (text.length < BadgeManager.MIN_COMMENT) return;
-    void sendToBackground({ type: 'answer:used', urn: entry.urn, text });
+    void sendToBackground({ type: 'answer:used', urn: entry.urn, text, via: 'linkedin' });
     if (c.button) this.floating?.remove(c.button);
     entry.composer = null;
     const toast = document.createElement('div');

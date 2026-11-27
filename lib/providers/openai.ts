@@ -1,7 +1,6 @@
 import OpenAI from 'openai';
-import { ANALYSIS_JSON_SCHEMA, parseAnalysis } from '../schema';
-import { buildSystemPrompt, buildUserPrompt } from './prompt';
-import { ConfigError, RetryableError, type ProviderFactory } from './types';
+import { analyzeViaJson } from './analyze';
+import { ConfigError, RetryableError, type AiProvider, type JsonRequest, type ProviderFactory } from './types';
 
 /**
  * OpenAI, OpenRouter e qualsiasi endpoint compatibile (Ollama, LM Studio).
@@ -19,7 +18,7 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
     const model = config.model;
     let jsonSchemaSupported = true;
 
-    async function complete(system: string, user: string, signal?: AbortSignal) {
+    async function complete({ system, user, schema, name }: JsonRequest, signal?: AbortSignal) {
       const messages = [
         { role: 'system' as const, content: system },
         { role: 'user' as const, content: user },
@@ -32,7 +31,7 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
               messages,
               response_format: {
                 type: 'json_schema',
-                json_schema: { name: 'analysis', strict: true, schema: ANALYSIS_JSON_SCHEMA as unknown as Record<string, unknown> },
+                json_schema: { name, strict: true, schema },
               },
             },
             { signal },
@@ -48,7 +47,7 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
           messages: [
             {
               role: 'system',
-              content: `${system}\n\nReply with JSON only, matching this JSON Schema:\n${JSON.stringify(ANALYSIS_JSON_SCHEMA)}`,
+              content: `${system}\n\nReply with JSON only, matching this JSON Schema:\n${JSON.stringify(schema)}`,
             },
             { role: 'user', content: user },
           ],
@@ -58,23 +57,18 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
       );
     }
 
-    return {
-      async analyze(posts, profile, signal) {
+    const provider: AiProvider = {
+      analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
+
+      async generateJson(req, signal) {
         if (!model) throw new ConfigError('Nessun modello configurato');
-        const { text, idToUrn } = buildUserPrompt(posts, profile);
         try {
-          const res = await complete(buildSystemPrompt(profile), text, signal);
+          const res = await complete(req, signal);
           const choice = res.choices[0];
-          if (choice?.finish_reason === 'length') {
-            throw new Error('Risposta troncata: riduci la dimensione del batch');
-          }
+          if (choice?.finish_reason === 'length') throw new Error('Risposta troncata: riduci la dimensione del batch');
           const content = choice?.message.content;
           if (!content) throw new Error('Risposta vuota dal modello');
-          const suggestions = parseAnalysis(content, new Set(idToUrn.keys())).map((s) => ({
-            ...s,
-            postId: idToUrn.get(s.postId)!,
-          }));
-          return { suggestions, model: res.model || model };
+          return { data: content, model: res.model || model };
         } catch (err) {
           throw mapError(err);
         }
@@ -89,6 +83,7 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
         }
       },
     };
+    return provider;
   };
 }
 

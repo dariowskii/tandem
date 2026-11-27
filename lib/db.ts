@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { RawPost } from './types';
-import type { Suggestion } from './schema';
+import type { Interaction } from './memory/types';
+import type { ProfileSynthesis, Suggestion } from './schema';
 import { dbVersionItem } from './settings';
 
 /**
@@ -22,6 +23,25 @@ export interface PostRecord {
   model?: string;
   error?: string;
   analyzedAt?: number;
+  /** Varianti generate per l'allenamento (stili diversi dalla bozza principale). */
+  variants?: { text: string; style: string | null }[];
+}
+
+/** Vettore di embedding quantizzato int8 per un'interazione (RAG opzionale). */
+export interface EmbeddingRecord {
+  id: string;
+  modelId: string;
+  dims: number;
+  vec: Int8Array;
+  scale: number;
+}
+
+/** Sintesi AI del profilo utente (tab "Tu"). */
+export interface ProfileSnapshot {
+  profileId: string;
+  at: number;
+  basedOn: number;
+  data: ProfileSynthesis;
 }
 
 interface InteractorDB extends DBSchema {
@@ -30,21 +50,45 @@ interface InteractorDB extends DBSchema {
     value: PostRecord;
     indexes: { capturedAt: number };
   };
+  interactions: {
+    key: string;
+    value: Interaction;
+    indexes: { byProfile: [string, number]; type: string; urn: string };
+  };
+  embeddings: {
+    key: string;
+    value: EmbeddingRecord;
+  };
+  profileSnapshots: {
+    key: string;
+    value: ProfileSnapshot;
+  };
 }
 
 let dbPromise: Promise<IDBPDatabase<InteractorDB>> | null = null;
 
 export function db(): Promise<IDBPDatabase<InteractorDB>> {
-  dbPromise ??= openDB<InteractorDB>('interactor', 1, {
-    upgrade(d) {
-      const store = d.createObjectStore('posts', { keyPath: 'urn' });
-      store.createIndex('capturedAt', 'post.capturedAt');
+  dbPromise ??= openDB<InteractorDB>('interactor', 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        const store = d.createObjectStore('posts', { keyPath: 'urn' });
+        store.createIndex('capturedAt', 'post.capturedAt');
+      }
+      if (oldVersion < 2) {
+        // v2: memoria personale (interazioni, embedding, sintesi del profilo).
+        const interactions = d.createObjectStore('interactions', { keyPath: 'id' });
+        interactions.createIndex('byProfile', ['profileId', 'at']);
+        interactions.createIndex('type', 'type');
+        interactions.createIndex('urn', 'urn');
+        d.createObjectStore('embeddings', { keyPath: 'id' });
+        d.createObjectStore('profileSnapshots', { keyPath: 'profileId' });
+      }
     },
   });
   return dbPromise;
 }
 
-async function bump(): Promise<void> {
+export async function bump(): Promise<void> {
   await dbVersionItem.setValue((await dbVersionItem.getValue()) + 1);
 }
 
@@ -81,6 +125,15 @@ export async function updatePosts(
   await bump();
 }
 
+export async function getSnapshot(profileId: string): Promise<ProfileSnapshot | undefined> {
+  return (await db()).get('profileSnapshots', profileId);
+}
+
+export async function putSnapshot(snapshot: ProfileSnapshot): Promise<void> {
+  await (await db()).put('profileSnapshots', snapshot);
+  await bump();
+}
+
 export async function listPosts(): Promise<PostRecord[]> {
   const all = await (await db()).getAllFromIndex('posts', 'capturedAt');
   return all.reverse();
@@ -88,5 +141,12 @@ export async function listPosts(): Promise<PostRecord[]> {
 
 export async function clearAll(): Promise<void> {
   await (await db()).clear('posts');
+  await bump();
+}
+
+/** Svuota la memoria personale (interazioni, vettori, sintesi). */
+export async function clearMemory(): Promise<void> {
+  const d = await db();
+  await Promise.all([d.clear('interactions'), d.clear('embeddings'), d.clear('profileSnapshots')]);
   await bump();
 }
