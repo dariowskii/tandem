@@ -9,6 +9,10 @@ import type { Reaction } from '@/lib/schema';
 import { cardToken } from '../extract';
 import { FloatingLayer } from './floating';
 import { BADGE_CSS, MARK_SVG } from './styles';
+import { themed, watchTheme } from '../theme';
+
+/** Stili con il tema di LinkedIn (non del sistema): vedi theme.ts. */
+const CSS = themed(BADGE_CSS);
 
 const REACTION_EMOJI: Record<string, string> = {
   like: '👍',
@@ -29,11 +33,26 @@ const BURST_COLORS = ['#f59e0b', '#22d3ee', '#a78bfa', '#34d399', '#fb7185'];
 type CoachKind = 'react' | 'comment' | 'repost';
 
 /** Box commento di LinkedIn sotto un post tracciato, mentre l'utente scrive. */
+/** Pulsanti di invio del box commento di LinkedIn (IT/EN): servono a riconoscerlo, non sono testi nostri. */
+const GLOBE_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.3"/><path d="M1.8 8h12.4M8 1.7c1.8 1.9 2.7 4 2.7 6.3s-.9 4.4-2.7 6.3M8 1.7C6.2 3.6 5.3 5.7 5.3 8s.9 4.4 2.7 6.3"/></svg>';
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+}
+
+const SUBMIT_RE = /^(commenta|comment|pubblica|post|rispondi|reply|invia)$/i;
+
 interface Composer {
   editor: HTMLElement;
   button: HTMLButtonElement | null;
   savedText: string | null;
   lastText: string;
+  /** Pulsante «Commenta» di LinkedIn accanto a cui si allinea il nostro. */
+  submit?: HTMLElement | null;
+  submitCheckedAt?: number;
 }
 
 interface Entry {
@@ -71,6 +90,8 @@ export class BadgeManager {
   private unwatch: (() => void)[] = [];
   /** Popover, guida e pulsanti flottanti: fuori dalle card, che li taglierebbero. */
   private floating: FloatingLayer | null = null;
+  /** LinkedIn in tema scuro. */
+  private dark = false;
   private openPop: Entry | null = null;
 
   async start(): Promise<void> {
@@ -81,7 +102,14 @@ export class BadgeManager {
       if (!this.enabled) this.clear();
       this.redrawAll(true);
     };
-    this.floating = new FloatingLayer();
+    this.floating = new FloatingLayer(CSS);
+    this.unwatch.push(
+      watchTheme((dark) => {
+        this.dark = dark;
+        this.floating?.root.classList.toggle('li-dark', dark);
+        for (const e of this.entries.values()) e.wrap.classList.toggle('li-dark', dark);
+      }),
+    );
     await loadRelations();
     this.unwatch.push(settingsItem.watch(() => void loadRelations()), profilesItem.watch(() => void loadRelations()));
     this.unwatch.push(dbVersionItem.watch(() => this.scheduleRefresh()));
@@ -269,6 +297,24 @@ export class BadgeManager {
       this.floating?.add(b, {
         anchor: this.composerBox(entry),
         place: (el, r, view) => {
+          const sub = this.submitFor(entry);
+          const sr = sub?.getBoundingClientRect();
+          if (sub && sr && sr.width > 0) {
+            // Stessa riga e altezza di «Commenta», subito a sinistra, in stile secondario con il suo colore.
+            if (!el.classList.contains('inline')) {
+              const cs = getComputedStyle(sub);
+              el.classList.add('inline');
+              el.style.setProperty('--acc', cs.backgroundColor);
+              el.style.setProperty('--acc-text', cs.color);
+              el.style.fontSize = cs.fontSize;
+            }
+            el.style.height = `${Math.round(sr.height)}px`;
+            el.style.top = `${Math.round(sr.top)}px`;
+            el.style.left = `${Math.round(sr.left - el.offsetWidth - 8)}px`;
+            return;
+          }
+          el.classList.remove('inline');
+          el.style.height = '';
           el.style.top = `${Math.round(Math.max(view.top + 4, r.top - 14))}px`;
           el.style.left = `${Math.round(r.right - el.offsetWidth - 12)}px`;
         },
@@ -298,6 +344,79 @@ export class BadgeManager {
     b.title = saved ? t('content.composer.savedTitle') : t('content.composer.saveTitle');
   }
 
+  /**
+   * Riga sotto la bozza: «Traduci nella lingua del post», oppure «Tradotta in X · Mostra originale».
+   * La traduzione diventa la bozza attiva (anche nel pannello e per «Copia»).
+   */
+  private translateRow(entry: Entry, s: PostBadgeStatus, draftEl: HTMLElement): HTMLElement {
+    const row = el('div', 'tr');
+    const paint = () => {
+      row.replaceChildren();
+      row.classList.remove('err');
+      if (s.translatedTo) {
+        row.append(el('span', 'tr-note', t('content.pop.translation.translated', { language: s.translatedTo })));
+        const back = el('button', 'tr-btn', t('content.pop.translation.original'));
+        back.addEventListener('click', () => void run(true, back));
+        row.append(back);
+      } else {
+        const go = el('button', 'tr-btn', t('content.pop.translation.translate'));
+        go.insertAdjacentHTML('afterbegin', GLOBE_SVG);
+        go.addEventListener('click', () => void run(false, go));
+        row.append(go);
+      }
+    };
+    const run = async (revert: boolean, btn: HTMLElement) => {
+      btn.setAttribute('disabled', '');
+      if (!revert) btn.textContent = t('content.pop.translation.translating');
+      const res = (await sendToBackground({ type: 'draft:translate', urn: entry.urn, revert }).catch((e: unknown) => ({ ok: false, error: String(e) }))) as
+        | { ok: boolean; text?: string; language?: string; same?: boolean; error?: string }
+        | undefined;
+      if (!res?.ok) {
+        paint();
+        row.classList.add('err');
+        row.append(el('span', 'tr-note', t('content.pop.translation.failed', { error: res?.error ?? '—' })));
+        return;
+      }
+      if (res.same) {
+        paint();
+        row.append(el('span', 'tr-note', t('content.pop.translation.same', { language: res.language ?? '' })));
+        return;
+      }
+      s.draft = res.text ?? s.draft;
+      s.translatedTo = revert ? null : (res.language ?? null);
+      if (entry.status) entry.status = { ...entry.status, draft: s.draft, translatedTo: s.translatedTo };
+      draftEl.textContent = s.draft ?? '';
+      draftEl.classList.remove('flash');
+      void draftEl.offsetWidth;
+      draftEl.classList.add('flash');
+      paint();
+    };
+    paint();
+    return row;
+  }
+
+  /** Pulsante di invio del box (cercato al massimo ogni 400 ms, poi in cache finché resta nel DOM). */
+  private submitFor(entry: Entry): HTMLElement | null {
+    const c = entry.composer;
+    if (!c) return null;
+    const now = performance.now();
+    if (c.submit?.isConnected) return c.submit;
+    if (c.submitCheckedAt && now - c.submitCheckedAt < 400) return null;
+    c.submitCheckedAt = now;
+    const box = this.composerBox(entry);
+    const br = box.getBoundingClientRect();
+    const scope = box.parentElement?.parentElement ?? box;
+    c.submit =
+      [...scope.querySelectorAll<HTMLElement>('button')].find((b) => {
+        if (this.isOwn(b)) return false;
+        if (!SUBMIT_RE.test((b.getAttribute('aria-label') || b.textContent || '').trim())) return false;
+        const r = b.getBoundingClientRect();
+        const cy = r.top + r.height / 2;
+        return r.width > 0 && r.left >= br.left - 8 && r.right <= br.right + 8 && cy >= br.top && cy <= br.bottom + 48;
+      }) ?? null;
+    return c.submit;
+  }
+
   /** Il box visibile è spesso un contenitore attorno all'editor: si risale finché ha un bordo arrotondato. */
   private composerBox(entry: Entry): HTMLElement {
     let box: HTMLElement = entry.composer!.editor;
@@ -320,7 +439,7 @@ export class BadgeManager {
     const button = e.target.closest('button');
     if (!button || this.isOwn(button)) return;
     const label = (button.getAttribute('aria-label') || button.textContent || '').trim();
-    if (!/^(commenta|comment|pubblica|post|rispondi|reply|invia)$/i.test(label)) return;
+    if (!SUBMIT_RE.test(label)) return;
     const entry = this.entryForElement(button);
     const c = entry?.composer;
     if (!entry || !c) return;
@@ -375,9 +494,9 @@ export class BadgeManager {
     host.style.cssText = 'position:relative!important;display:block!important;width:100%!important;height:0!important;margin:0!important;padding:0!important;border:0!important;z-index:3!important;';
     const root = host.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
-    style.textContent = BADGE_CSS;
+    style.textContent = CSS;
     const wrap = document.createElement('div');
-    wrap.className = 'wrap';
+    wrap.className = this.dark ? 'wrap li-dark' : 'wrap';
     const pill = document.createElement('button');
     pill.type = 'button';
     pill.className = 'pill s-collected';
@@ -880,7 +999,10 @@ export class BadgeManager {
     } else {
       if (s.reason) pop.append(el('p', '', s.reason));
       if (s.leadSignal) pop.append(el('div', 'lead', t('content.pop.leadSignal', { signal: s.leadSignal })));
-      if (s.draft) pop.append(el('div', 'draft', s.draft));
+      if (s.draft) {
+        const draftEl = el('div', 'draft', s.draft);
+        pop.append(draftEl, this.translateRow(entry, s, draftEl));
+      }
       const how = el('button', 'btn secondary', t('content.pop.how'));
       how.addEventListener('click', () => {
         this.closePop();

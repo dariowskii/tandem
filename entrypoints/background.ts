@@ -1,5 +1,6 @@
 import { getPost, insertNewPosts, updatePosts } from '@/lib/db';
 import { initI18n } from '@/lib/i18n/setup';
+import { languageName, translateDraft } from '@/lib/translate';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
@@ -46,6 +47,13 @@ export default defineBackground(() => {
     if (msg.type === 'train:variants') {
       void generateVariants(msg.limit ?? 10).then(
         (count) => sendResponse({ ok: true, count }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
+    if (msg.type === 'draft:translate') {
+      void translateDraft(msg.urn, { revert: msg.revert }).then(
+        (r) => sendResponse({ ok: true, ...r }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
       return true;
@@ -171,6 +179,7 @@ async function badgeStatuses(urns: string[]): Promise<PostBadgeStatus[]> {
         relevance: s?.relevance,
         reason: s?.reason ?? r.error,
         draft: r.editedText ?? s?.commentDraft ?? s?.repostText ?? null,
+        translatedTo: r.translation && r.editedText === r.translation.text ? languageName(r.translation.lang) : null,
         audience: s?.audience,
         leadSignal: s?.leadSignal,
         paused: r.state === 'pending' && paused,

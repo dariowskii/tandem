@@ -218,5 +218,13 @@
     "errAnthropicKey": "La chiave Anthropic inizia con sk-ant-",
     "errKeyShort": "Chiave troppo corta",
     "errNativeMessaging": "Serve il permesso \"native messaging\" per parlare con la CLI."
+  },
+  "translation": {
+    "translate": "Traduci nella lingua del post",
+    "translating": "Traduco…",
+    "translated": "Tradotta in {language}",
+    "original": "Mostra originale",
+    "same": "È già nella lingua del post ({language})",
+    "failed": "Traduzione non riuscita: {error}"
   }
 }

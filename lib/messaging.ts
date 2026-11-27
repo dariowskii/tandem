@@ -23,6 +23,7 @@ export type BackgroundMessage =
   | { type: 'train:variants'; limit?: number }
   | { type: 'profile:synthesize'; force?: boolean }
   | { type: 'memory:reindex' }
+  | { type: 'draft:translate'; urn: string; revert?: boolean }
   | { type: 'embedder:progress'; model: string; loaded: number; total: number }
   | { type: 'train:rate'; urn: string; text: string; style?: string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; variant?: boolean };
 
@@ -41,6 +42,8 @@ export interface PostBadgeStatus {
   /** In coda ma la coda è in pausa (configurazione o limiti): il badge non deve "girare" all'infinito. */
   paused?: boolean;
   pauseReason?: string | null;
+  /** La bozza mostrata è una traduzione nella lingua del post (nome della lingua, nella lingua dell'interfaccia). */
+  translatedTo?: string | null;
 }
 
 /** Messaggi verso il content script della tab LinkedIn. */

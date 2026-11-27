@@ -49,5 +49,8 @@
   },
   "vector": {
     "timeout": "{label}: nessuna risposta in {seconds} s"
+  },
+  "translate": {
+    "noDraft": "Nessuna bozza da tradurre per questo post."
   }
 }

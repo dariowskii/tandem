@@ -1,4 +1,3 @@
-import { BADGE_CSS } from './styles';
 
 export interface Placement {
   /** Elemento della pagina da seguire: se esce dal DOM, l'elemento flottante viene rimosso. */
@@ -20,13 +19,13 @@ export class FloatingLayer {
   private items = new Map<HTMLElement, Placement>();
   private raf = 0;
 
-  constructor() {
+  constructor(css: string) {
     this.host = document.createElement('div');
     this.host.style.cssText =
       'position:fixed!important;inset:0!important;pointer-events:none!important;z-index:900!important;margin:0!important;padding:0!important;border:0!important;';
     const shadow = this.host.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
-    style.textContent = BADGE_CSS;
+    style.textContent = css;
     this.root = document.createElement('div');
     this.root.className = 'float-root';
     shadow.append(style, this.root);

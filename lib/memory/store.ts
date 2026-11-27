@@ -73,7 +73,10 @@ export async function recordText(params: {
   if (text.length < 3) return null;
   const now = params.now ?? Date.now();
   const s = params.rec.suggestion;
-  const aiDraft = (s?.action === 'repost' ? s.repostText : s?.commentDraft) ?? null;
+  // La bozza di riferimento è l'originale o la sua traduzione nella lingua del post, quella più vicina al testo usato.
+  const original = (s?.action === 'repost' ? s.repostText : s?.commentDraft) ?? null;
+  const candidates = [original, params.rec.translation?.text ?? null].filter((d): d is string => !!d?.trim());
+  const aiDraft = candidates.sort((a, b) => editRatio(a, text) - editRatio(b, text))[0] ?? original;
   const ratio = editRatio(aiDraft, text);
   const origin = originFor({ curated: params.curated, via: params.via, ratio, hadDraft: !!aiDraft?.trim() });
   const type: InteractionType = s?.action === 'repost' ? 'repost' : 'comment';

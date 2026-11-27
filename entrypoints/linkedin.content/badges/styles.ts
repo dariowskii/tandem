@@ -177,6 +177,16 @@ export const BADGE_CSS = `
 .save.saved { background: #01754f; color: #fff; box-shadow: 0 2px 8px rgba(1,117,79,.35); }
 .save.saved .ico { background: rgba(255,255,255,.25); animation: bump .5s cubic-bezier(.34,1.56,.64,1); }
 .save.out { animation: saveout .25s ease forwards; }
+/* Accanto a «Commenta»: pulsante secondario di LinkedIn, con il colore del pulsante principale. */
+.save.inline {
+  --ok: #01754f;
+  height: 32px; padding: 0 14px 0 10px; font-size: 14px; background: transparent; color: var(--acc, #0a66c2);
+  box-shadow: inset 0 0 0 1px var(--acc, #0a66c2); animation: fadein .2s ease both;
+}
+.save.inline:hover { background: color-mix(in srgb, var(--acc, #0a66c2) 10%, transparent); color: var(--acc, #0a66c2); box-shadow: inset 0 0 0 2px var(--acc, #0a66c2); transform: none; }
+.save.inline .ico { background: var(--acc, #0a66c2); color: var(--acc-text, #fff); }
+.save.inline.saved { background: transparent; color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.save.inline.saved .ico { background: var(--ok); color: #fff; }
 .toast {
   position: absolute; pointer-events: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; white-space: nowrap;
   font: 600 13px/1 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
@@ -188,6 +198,11 @@ export const BADGE_CSS = `
   .save { background: #1b1f23; color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb, 0 2px 8px rgba(0,0,0,.4); }
   .save:hover { background: #22282d; color: #a8d4ff; box-shadow: inset 0 0 0 2px #a8d4ff; }
   .save .ico { background: #71b7fb; color: #000; }
+  .save.inline { --ok: #7fc15e; background: transparent; color: var(--acc, #71b7fb); box-shadow: inset 0 0 0 1px var(--acc, #71b7fb); }
+  .save.inline:hover { background: color-mix(in srgb, var(--acc, #71b7fb) 12%, transparent); color: var(--acc, #71b7fb); box-shadow: inset 0 0 0 2px var(--acc, #71b7fb); }
+  .save.inline .ico { background: var(--acc, #71b7fb); color: var(--acc-text, #000); }
+  .save.inline.saved { color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+  .save.inline.saved .ico { background: var(--ok); color: #000; }
   .toast { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.5); }
 }
 
@@ -216,6 +231,17 @@ export const BADGE_CSS = `
 .lead { background: #eef3f8; color: #004182; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 13px; }
 .draft { background: #f4f2ee; border-radius: 8px; padding: 10px; margin-bottom: 12px; color: rgba(0,0,0,.9); font-size: 13px; user-select: text; }
 .row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+/* Traduzione della bozza nella lingua del post */
+.tr { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: -6px 0 12px; font-size: 12px; color: rgba(0,0,0,.6); }
+.tr-btn {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: #0a66c2; border-radius: 4px; padding: 2px 4px; margin-left: -4px;
+}
+.tr-btn:hover { background: rgba(112,181,249,.12); color: #004182; text-decoration: underline; }
+.tr-btn:focus-visible { outline: 2px solid #0a66c2; outline-offset: 1px; }
+.tr-btn[disabled] { cursor: progress; opacity: .7; }
+.tr.err .tr-note { color: #cc1016; }
+.draft.flash { animation: drafttr .6s ease; }
+@keyframes drafttr { from { box-shadow: inset 0 0 0 2px rgba(10,102,194,.5); } to { box-shadow: inset 0 0 0 2px rgba(10,102,194,0); } }
 .btn {
   font: 600 14px/20px -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif; padding: 5px 14px; border-radius: 999px; border: 0; cursor: pointer;
   background: transparent; color: rgba(0,0,0,.6); transition: background .15s ease, box-shadow .15s ease, color .15s ease;
@@ -229,6 +255,10 @@ export const BADGE_CSS = `
   .pop { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 4px 16px rgba(0,0,0,.6); }
   .pop p { color: rgba(255,255,255,.6); }
   .draft { background: #000; color: rgba(255,255,255,.9); }
+  .tr { color: rgba(255,255,255,.6); }
+  .tr-btn { color: #71b7fb; }
+  .tr-btn:hover { color: #a8d4ff; background: rgba(113,183,251,.12); }
+  .tr.err .tr-note { color: #f5987e; }
   .lead { background: rgba(113,183,251,.12); color: #a8d4ff; }
   .btn { color: rgba(255,255,255,.6); }
   .btn:hover { background: rgba(255,255,255,.08); color: #fff; }
@@ -264,4 +294,4 @@ export const BADGE_CSS = `
 `;
 
 /** Logo in miniatura per il badge. */
-export const MARK_SVG = `<svg viewBox="0 0 128 128" aria-hidden="true"><path d="M30 40c0-7.7 6.3-14 14-14h40c7.7 0 14 6.3 14 14v26c0 7.7-6.3 14-14 14H58l-16 14v-14c-6.6-.5-12-6.4-12-13.3V40z" fill="#4338CA"/><path d="M64 34c1.6 9.4 5.6 13.4 15 15-9.4 1.6-13.4 5.6-15 15-1.6-9.4-5.6-13.4-15-15 9.4-1.6 13.4-5.6 15-15z" fill="#F59E0B"/></svg>`;
+export const MARK_SVG = `<svg viewBox="0 0 128 128" aria-hidden="true"><path d="M62 24h28c8.3 0 15 6.7 15 15v12c0 8.3-6.7 15-15 15h-2v12L76 66H62c-8.3 0-15-6.7-15-15V39c0-8.3 6.7-15 15-15z" fill="#F59E0B"/><path d="M38 50h32c8.8 0 16 7.2 16 16v10c0 8.8-7.2 16-16 16H50L34 105V91.4C27.6 89.6 22 83.5 22 76V66c0-8.8 7.2-16 16-16z" fill="#4338CA" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/></svg>`;

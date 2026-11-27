@@ -218,5 +218,13 @@
     "errAnthropicKey": "Anthropic keys start with sk-ant-",
     "errKeyShort": "Key too short",
     "errNativeMessaging": "The \"native messaging\" permission is needed to talk to the CLI."
+  },
+  "translation": {
+    "translate": "Translate to the post’s language",
+    "translating": "Translating…",
+    "translated": "Translated to {language}",
+    "original": "Show original",
+    "same": "Already in the post’s language ({language})",
+    "failed": "Translation failed: {error}"
   }
 }

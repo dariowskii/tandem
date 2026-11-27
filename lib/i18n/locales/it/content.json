@@ -60,7 +60,15 @@
     "leadSignal": "Segnale lead: {signal}",
     "how": "Come fare",
     "copy": "Copia",
-    "copied": "Copiato"
+    "copied": "Copiato",
+    "translation": {
+      "translate": "Traduci nella lingua del post",
+      "translating": "Traduco…",
+      "translated": "Tradotta in {language}",
+      "original": "Mostra originale",
+      "same": "È già nella lingua del post ({language})",
+      "failed": "Traduzione non riuscita: {error}"
+    }
   },
   "picker": {
     "stepCard": "Card",

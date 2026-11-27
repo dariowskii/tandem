@@ -3,6 +3,7 @@ import { selectorOverridesItem } from '@/lib/settings';
 import { DEFAULT_SELECTORS } from '../selectors';
 import { guessAuthorElement, guessTextElement, inferSelectors, snapToCard, type InferenceResult } from './infer';
 import { PICKER_CSS } from './styles';
+import { linkedInIsDark, themed } from '../theme';
 
 type Step = 'card' | 'text' | 'author' | 'review';
 interface Rect { x: number; y: number; w: number; h: number }
@@ -81,7 +82,8 @@ export class SelectorPicker {
   constructor(private onClose: (saved: boolean) => void) {
     this.root = this.host.attachShadow({ mode: 'closed' });
     const style = h('style');
-    style.textContent = PICKER_CSS;
+    style.textContent = themed(PICKER_CSS);
+    this.layer.classList.toggle('li-dark', linkedInIsDark());
     this.markText.append(h('span', '', t('content.picker.markText')));
     this.markAuthor.append(h('span', '', t('content.picker.markAuthor')));
     this.layer.append(h('div', 'scrim'), this.catcher, this.spot, this.markText, this.markAuthor, this.ring, this.chip, this.halo, this.dock);

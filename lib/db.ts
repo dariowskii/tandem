@@ -19,6 +19,8 @@ export interface PostRecord {
   suggestion?: Suggestion;
   /** Testo modificato dall'utente nel side panel. */
   editedText?: string;
+  /** Bozza tradotta nella lingua del post (da «Traduci»): `from` è la bozza di partenza. */
+  translation?: { text: string; lang: string; language: string; from: string };
   profileId?: string;
   model?: string;
   error?: string;

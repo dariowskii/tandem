@@ -7,10 +7,18 @@ const statuses = new Map<string, PostBadgeStatus>();
   ...browserStub,
   runtime: {
     ...browserStub.runtime,
-    sendMessage: async (m: { type: string; urns?: string[] }) => {
+    sendMessage: async (m: { type: string; urns?: string[]; urn?: string; revert?: boolean }) => {
       ((window as unknown as { __msgs: unknown[] }).__msgs ??= []).push(m);
       if (m.type === 'posts:status') return (m.urns ?? []).flatMap((u) => (statuses.has(u) ? [statuses.get(u)!] : []));
       if (m.type === 'posts:analyze') for (const u of m.urns ?? []) statuses.set(u, { urn: u, state: 'pending', userState: 'open' });
+      // Traduzione finta: in inglese, o ritorno all'originale.
+      if (m.type === 'draft:translate') {
+        const st = statuses.get(m.urn ?? '');
+        await new Promise((r) => setTimeout(r, 600));
+        if (m.revert) return { ok: true, text: (st as { original?: string } | undefined)?.original ?? st?.draft, language: '', same: false };
+        if (st) (st as { original?: string }).original ??= st.draft ?? '';
+        return { ok: true, text: 'Great result! How did you handle consumer idempotency during the migration? That is where we lost the most time.', language: 'inglese', same: false };
+      }
       return undefined;
     },
   },

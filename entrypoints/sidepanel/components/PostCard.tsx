@@ -1,4 +1,4 @@
-import { Bookmark, BookmarkCheck, Check, Copy, ExternalLink, Lightbulb, MoreHorizontal, RefreshCw, Repeat2, RotateCcw, Target, X } from 'lucide-react';
+import { Languages, Loader2, Bookmark, BookmarkCheck, Check, Copy, ExternalLink, Lightbulb, MoreHorizontal, RefreshCw, Repeat2, RotateCcw, Target, X } from 'lucide-react';
 import { useState } from 'react';
 import { updatePosts, type PostRecord } from '@/lib/db';
 import { t } from '@/lib/i18n';
@@ -182,6 +182,26 @@ export function SuggestionCard({ rec }: { rec: PostRecord }) {
   const s = rec.suggestion!;
   const original = (s.action === 'comment' ? s.commentDraft : s.repostText) ?? '';
   const [draft, setDraft] = useState(rec.editedText ?? original);
+  // Traduzione nella lingua del post: diventa la bozza attiva, «Mostra originale» torna indietro.
+  const [translated, setTranslated] = useState(rec.translation && rec.editedText === rec.translation.text ? rec.translation : null);
+  const [tr, setTr] = useState<{ busy: boolean; note: string | null; error: boolean }>({ busy: false, note: null, error: false });
+  const translate = async (revert: boolean) => {
+    if (draft !== (rec.editedText ?? original)) await updatePosts([rec.urn], () => ({ editedText: draft }));
+    setTr({ busy: true, note: null, error: false });
+    const res = (await browser.runtime.sendMessage({ type: 'draft:translate', urn: rec.urn, revert }).catch((e: unknown) => ({ ok: false, error: String(e) }))) as
+      | { ok: boolean; text?: string; language?: string; same?: boolean; error?: string }
+      | undefined;
+    if (!res?.ok) return setTr({ busy: false, note: t('panel.translation.failed', { error: res?.error ?? '—' }), error: true });
+    if (res.same) return setTr({ busy: false, note: t('panel.translation.same', { language: res.language ?? '' }), error: false });
+    if (revert) {
+      setDraft(res.text || original);
+      setTranslated(null);
+    } else {
+      setDraft(res.text ?? draft);
+      setTranslated({ text: res.text ?? draft, lang: '', language: res.language ?? '', from: draft });
+    }
+    setTr({ busy: false, note: null, error: false });
+  };
   const { copied, copy, copyAndOpen } = useCopyOpen(rec);
   const save = () => {
     if (draft !== (rec.editedText ?? original)) void updatePosts([rec.urn], () => ({ editedText: draft }));
@@ -210,7 +230,7 @@ export function SuggestionCard({ rec }: { rec: PostRecord }) {
         </p>
       )}
       <div className="relative mt-2">
-        <SaveExample rec={rec} text={draft} visible={draft.trim().length > 2 && draft.trim() !== original.trim()} />
+        <SaveExample rec={rec} text={draft} visible={draft.trim().length > 2 && draft.trim() !== original.trim() && draft.trim() !== translated?.text.trim()} />
         {s.action === 'comment' ? (
           <textarea
             aria-label={t('panel.card.commentDraft')}
@@ -229,6 +249,22 @@ export function SuggestionCard({ rec }: { rec: PostRecord }) {
             onBlur={save}
           />
         )}
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-500">
+        {translated ? (
+          <>
+            <span>{t('panel.translation.translated', { language: translated.language })}</span>
+            <button className="font-semibold text-sky-700 hover:underline disabled:opacity-50 dark:text-sky-300" disabled={tr.busy} onClick={() => void translate(true)}>
+              {t('panel.translation.original')}
+            </button>
+          </>
+        ) : (
+          <button className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:underline disabled:cursor-progress disabled:opacity-60 dark:text-sky-300" disabled={tr.busy} onClick={() => void translate(false)}>
+            {tr.busy ? <Loader2 size={11} className="animate-spin" /> : <Languages size={11} />}
+            {tr.busy ? t('panel.translation.translating') : t('panel.translation.translate')}
+          </button>
+        )}
+        {tr.note && <span className={cx(tr.error && 'text-red-600 dark:text-red-400')}>{tr.note}</span>}
       </div>
       <footer className="mt-2 flex items-center gap-2">
         <button className={btnPrimary} onClick={() => void copyAndOpen(draft)}>
