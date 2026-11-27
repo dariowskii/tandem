@@ -10,3 +10,5 @@ native-host/run-host.bat
 
 # Graphify
 graphify-out/
+# Claude Code (configurazioni locali)
+.claude/launch.json
