@@ -1,0 +1,100 @@
+{
+  "pill": {
+    "collected": "Raccolto",
+    "pending": "Analisi…",
+    "paused": "⏸ In pausa",
+    "comment": "💬 Commenta",
+    "repost": "🔁 Condividi",
+    "skip": "Ignorato",
+    "filtered": "Filtrato",
+    "error": "⚠ Errore",
+    "done": "✓ Fatto",
+    "dismissed": "Scartato",
+    "aria": "Tandem: {label}",
+    "title": "Tandem · {label}",
+    "titleRelation": "Tandem · {label} · {relation}"
+  },
+  "mini": {
+    "signal": "🎯 Segnale",
+    "reshared": "🔁 Ricondiviso"
+  },
+  "composer": {
+    "saved": "Salvato come esempio",
+    "save": "Salva come esempio",
+    "savedTitle": "L’AI prenderà spunto da questo commento",
+    "saveTitle": "Usa questo commento come esempio di stile per le prossime proposte",
+    "toast": "Commento salvato tra le risposte usate"
+  },
+  "coach": {
+    "reactTitle": "Lascia «{reaction}»",
+    "reactHover": "Passa il mouse su {like}",
+    "reactPick": "Scegli {emoji} {reaction}",
+    "reactClick": "Clicca su {like}",
+    "commentTitle": "Lascia un commento",
+    "commentStep1": "Copia la bozza",
+    "commentStep2": "Clicca Commenta e incolla",
+    "commentStep3": "Rileggi e pubblica",
+    "repostTitle": "Ricondividi con un pensiero",
+    "repostStep1": "Copia il testo",
+    "repostStep2": "Clicca Diffondi → «con i tuoi pensieri»",
+    "repostStep3": "Incolla e pubblica",
+    "close": "Chiudi",
+    "copyDraft": "Copia bozza",
+    "copyText": "Copia testo",
+    "copied": "Copiato ✓",
+    "doneReact": "Fatto",
+    "doneOther": "Ho capito"
+  },
+  "pop": {
+    "close": "Chiudi",
+    "collected": "Post raccolto. Analizzalo per avere una proposta di commento, ricondivisione o reazione.",
+    "error": "Errore: {reason}",
+    "errorUnknown": "sconosciuto",
+    "skipDefault": "Il modello consiglia di saltarlo.",
+    "analyze": "Analizza",
+    "reanalyze": "Rianalizza",
+    "paused": "L'analisi è in pausa: {reason}",
+    "pausedDefault": "controlla il provider nelle impostazioni.",
+    "retry": "Riprova",
+    "pending": "Analisi in corso: la proposta compare qui e nel pannello.",
+    "leadSignal": "Segnale lead: {signal}",
+    "how": "Come fare",
+    "copy": "Copia",
+    "copied": "Copiato"
+  },
+  "picker": {
+    "stepCard": "Card",
+    "stepText": "Testo",
+    "stepAuthor": "Autore",
+    "markText": "Testo",
+    "markAuthor": "Autore",
+    "chipCard": "Questa è una card",
+    "chipText": "Clicca il testo del post",
+    "chipAuthor": "Clicca il nome dell’autore",
+    "chipChosen": "Card scelta",
+    "saved": {
+      "one": "Fatto: {count} post riconosciuto con i nuovi selettori.",
+      "other": "Fatto: {count} post riconosciuti con i nuovi selettori."
+    },
+    "cancel": "Annulla",
+    "back": "Indietro",
+    "next": "Sì, avanti",
+    "retry": "Riprova",
+    "save": "Salva selettori",
+    "cardMsg": "Clicca su un post del feed",
+    "cardHint": "Il riquadro si aggancia da solo alla card. Puoi scorrere la pagina. Esc per uscire.",
+    "textMsgOk": "Il testo in verde è corretto?",
+    "textHint": "Se non lo è, clicca il testo giusto dentro la card.",
+    "authorMsgOk": "Il nome in viola è l’autore?",
+    "authorHint": "Se non lo è, clicca il nome giusto dentro la card.",
+    "failMsg": "Non riesco a ricavare selettori affidabili da questa card.",
+    "failHint": "Prova con un altro post, meglio se senza immagini o commenti in anteprima.",
+    "found": {
+      "one": "{count} post riconosciuto su questa pagina",
+      "other": "{count} post riconosciuti su questa pagina"
+    },
+    "foundHintOk": "Ecco alcuni autori trovati con i nuovi selettori:",
+    "foundHintLow": "Pochi risultati: scorri per caricare altri post e riprova, oppure salva comunque.",
+    "noName": "(senza nome)"
+  }
+}

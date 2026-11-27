@@ -4,6 +4,7 @@ import { createClaudeCodeProvider } from './claude-code';
 import { createGeminiProvider } from './gemini';
 import { createOpenAiCompatibleProvider } from './openai';
 import { ConfigError, type AiProvider, type ProviderFactory } from './types';
+import { t } from '@/lib/i18n';
 
 const FACTORIES: Record<ProviderId, ProviderFactory> = {
   anthropic: createAnthropicProvider,
@@ -15,7 +16,7 @@ const FACTORIES: Record<ProviderId, ProviderFactory> = {
 };
 
 export function createProvider(id: ProviderId, config: ProviderConfig): AiProvider {
-  if (!KEYLESS_PROVIDERS.includes(id) && !config.apiKey) throw new ConfigError('API key mancante: configurala nelle impostazioni');
+  if (!KEYLESS_PROVIDERS.includes(id) && !config.apiKey) throw new ConfigError(t('errors.missingApiKey'));
   return FACTORIES[id](config);
 }
 

@@ -1,4 +1,5 @@
 import type { PostRecord } from './db';
+import { t } from '@/lib/i18n';
 
 function rows(records: PostRecord[]) {
   return records.map((r) => ({
@@ -20,9 +21,23 @@ function rows(records: PostRecord[]) {
 export function toCsv(records: PostRecord[]): string {
   const data = rows(records);
   if (!data.length) return '';
-  const headers = Object.keys(data[0]!);
+  const keys = Object.keys(data[0]!) as (keyof (typeof data)[number])[];
+  const labels: Record<(typeof keys)[number], string> = {
+    data: t('diagnostics.export.date'),
+    autore: t('diagnostics.export.author'),
+    link: t('diagnostics.export.link'),
+    azione: t('diagnostics.export.action'),
+    reazione: t('diagnostics.export.reaction'),
+    relevance: t('diagnostics.export.relevance'),
+    proposta: t('diagnostics.export.proposal'),
+    motivazione: t('diagnostics.export.reason'),
+    stato: t('diagnostics.export.state'),
+    testo: t('diagnostics.export.text'),
+    ricondiviso_da: t('diagnostics.export.resharedBy'),
+    testo_originale: t('diagnostics.export.originalText'),
+  };
   const esc = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`;
-  return [headers.join(','), ...data.map((r) => headers.map((h) => esc(r[h as keyof typeof r])).join(','))].join('\n');
+  return [keys.map((k) => labels[k]).join(','), ...data.map((r) => keys.map((k) => esc(r[k])).join(','))].join('\n');
 }
 
 export function download(filename: string, content: string, type: string): void {

@@ -2,6 +2,7 @@ import { db, type EmbeddingRecord } from '../db';
 import type { RawPost } from '../types';
 import { contextText, lexicalSimilarity, queryText, type SimilarityFn } from './index';
 import type { Interaction } from './types';
+import { t } from '@/lib/i18n';
 
 /** Calcola gli embedding di un gruppo di testi. `kind` serve ai modelli con prefissi (e5: "query:" / "passage:"). */
 export interface Embedder {
@@ -80,14 +81,14 @@ export async function clearEmbeddings(): Promise<void> {
 /** Rifiuta se la promessa non si risolve in tempo. */
 export function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error(`${label}: nessuna risposta in ${ms / 1000} s`)), ms);
+    const timer = setTimeout(() => reject(new Error(t('errors.vector.timeout', { label, seconds: ms / 1000 }))), ms);
     p.then(
       (v) => {
-        clearTimeout(t);
+        clearTimeout(timer);
         resolve(v);
       },
       (e: unknown) => {
-        clearTimeout(t);
+        clearTimeout(timer);
         reject(e instanceof Error ? e : new Error(String(e)));
       },
     );

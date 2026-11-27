@@ -1,0 +1,61 @@
+{
+  "examples": {
+    "title": "Examples per post",
+    "hint": "How many similar past replies to show the AI for each post. 0 turns them off."
+  },
+  "autoSynthesis": {
+    "label": "Update the “You” profile automatically",
+    "hint": "One request to your provider at most once a day, when there are at least 10 new interactions. Otherwise it only updates with the button."
+  },
+  "rag": {
+    "label": "Semantic search (local RAG)",
+    "hint": "Finds examples by meaning, not just shared words. Everything runs on your computer; if it is unavailable, it falls back to keyword search."
+  },
+  "confirm": {
+    "transformers": "On first use I download the {model} model from Hugging Face ({size}, one time only). After that it also works offline.",
+    "sizeUnknown": "a few tens of MB",
+    "ollama": "I use Ollama on your computer with the {model} model. Download it first with {cmd}.",
+    "enable": "Enable",
+    "cancel": "Cancel"
+  },
+  "backend": {
+    "label": "Where to compute embeddings",
+    "browser": "In the browser",
+    "browserHint": "transformers.js, nothing to install",
+    "ollama": "Ollama",
+    "ollamaHint": "uses the local provider’s base URL"
+  },
+  "model": {
+    "label": "Embedding model",
+    "multilingualDefault": "multilingual, {size} (default)",
+    "multilingual": "multilingual, {size}",
+    "englishOnly": "English only, {size}"
+  },
+  "status": {
+    "downloading": "Downloading the model… {loaded}",
+    "downloadingOf": "Downloading the model… {loaded} of {total}",
+    "error": "{error} Using keyword search until this is resolved.",
+    "indexed": {
+      "one": "{indexed} / {total} reply indexed",
+      "other": "{indexed} / {total} replies indexed"
+    },
+    "nothingToIndex": "No replies to index yet"
+  },
+  "actions": {
+    "rebuild": "Rebuild index",
+    "deleteModel": "Delete model"
+  },
+  "notice": {
+    "permOllama": "Permission is needed to reach Ollama on localhost.",
+    "permHf": "Permission is needed to download the model from Hugging Face.",
+    "reindexing": "Index cleared: rebuilding it in the background.",
+    "modelDeleted": "Model and index deleted. Semantic search is off."
+  },
+  "clear": {
+    "title": "Clear memory",
+    "hint": "Deletes replies, reactions, ratings, learned rules, the index and the profile summary. Collected posts are kept.",
+    "confirm": "Yes, delete everything",
+    "cancel": "Cancel",
+    "button": "Clear"
+  }
+}

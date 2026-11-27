@@ -1,5 +1,6 @@
 import { analyzeViaJson } from './analyze';
 import { ConfigError, RetryableError, type AiProvider, type ProviderFactory } from './types';
+import { t } from '@/lib/i18n';
 
 export const NATIVE_HOST = 'dev.tandem.claude_host';
 /** Una chiamata alla CLI avvia un processo e può pensare a lungo. */
@@ -23,7 +24,7 @@ function callHost(message: Record<string, unknown>, signal?: AbortSignal): Promi
   return new Promise((resolve, reject) => {
     let port: ReturnType<typeof browser.runtime.connectNative>;
     if (typeof browser.runtime.connectNative !== 'function') {
-      reject(new ConfigError('Native messaging non disponibile: ricarica Tandem da chrome://extensions'));
+      reject(new ConfigError(t('errors.claudeCode.nativeUnavailable')));
       return;
     }
     try {
@@ -46,8 +47,8 @@ function callHost(message: Record<string, unknown>, signal?: AbortSignal): Promi
       }
       fn();
     };
-    const timer = setTimeout(() => finish(() => reject(new RetryableError('La CLI claude non ha risposto in tempo'))), TIMEOUT_MS);
-    const onAbort = () => finish(() => reject(new DOMException('Annullato', 'AbortError')));
+    const timer = setTimeout(() => finish(() => reject(new RetryableError(t('errors.claudeCode.timeout')))), TIMEOUT_MS);
+    const onAbort = () => finish(() => reject(new DOMException(t('errors.cancelled'), 'AbortError')));
     signal?.addEventListener('abort', onAbort);
 
     port.onMessage.addListener((raw) => {
@@ -55,7 +56,7 @@ function callHost(message: Record<string, unknown>, signal?: AbortSignal): Promi
       if (reply.id === id || reply.id === null) finish(() => resolve(reply));
     });
     port.onDisconnect.addListener(() => {
-      const reason = browser.runtime.lastError?.message ?? (port as { error?: { message?: string } }).error?.message ?? 'Host chiuso';
+      const reason = browser.runtime.lastError?.message ?? (port as { error?: { message?: string } }).error?.message ?? t('errors.claudeCode.hostClosedDefault');
       finish(() => reject(mapHostError(reason)));
     });
     port.postMessage({ ...message, id });
@@ -64,28 +65,28 @@ function callHost(message: Record<string, unknown>, signal?: AbortSignal): Promi
 
 function mapHostError(message: string): Error {
   if (/not found|not exist|non trovato|no such native/i.test(message)) {
-    return new ConfigError('Host di Claude Code non installato: esegui `npm run install-host` e riavvia il browser');
+    return new ConfigError(t('errors.claudeCode.hostNotInstalled', { command: 'npm run install-host' }));
   }
   if (/has exited|failed to start/i.test(message)) {
     return new ConfigError(
-      'L’host di Claude Code si è chiuso subito. Riesegui `npm run install-host`, riavvia il browser e, se continua, guarda il log in ~/Library/Application Support/Tandem/native-host/host.log',
+      t('errors.claudeCode.hostExited', { command: 'npm run install-host', logPath: '~/Library/Application Support/Tandem/native-host/host.log' }),
     );
   }
   if (/forbidden|not allowed|access.*denied/i.test(message)) {
-    return new ConfigError('Host di Claude Code non autorizzato per questa estensione: riesegui `npm run install-host`');
+    return new ConfigError(t('errors.claudeCode.hostForbidden', { command: 'npm run install-host' }));
   }
-  return new RetryableError(`Host di Claude Code: ${message}`);
+  return new RetryableError(t('errors.claudeCode.host', { message }));
 }
 
 /** Errori della CLI: login scaduto e limiti d'uso richiedono un intervento o un'attesa. */
 function mapCliError(message: string): Error {
   if (/authenticat|oauth|log ?in|not logged/i.test(message)) {
-    return new ConfigError(`La CLI claude non è autenticata: esegui \`claude\` nel terminale e fai il login (${message})`);
+    return new ConfigError(t('errors.claudeCode.notAuthenticated', { command: 'claude', message }));
   }
   if (/usage limit|rate limit|limit reached|overloaded|529|429/i.test(message)) {
-    return new RetryableError(`Limite d'uso di Claude raggiunto: ${message}`, 10 * 60_000);
+    return new RetryableError(t('errors.claudeCode.usageLimit', { message }), 10 * 60_000);
   }
-  return new Error(`CLI claude: ${message}`);
+  return new Error(t('errors.claudeCode.cli', { message }));
 }
 
 export const createClaudeCodeProvider: ProviderFactory = (config) => {
@@ -93,7 +94,7 @@ export const createClaudeCodeProvider: ProviderFactory = (config) => {
 
   async function ensurePermission() {
     const granted = await browser.permissions.contains({ permissions: ['nativeMessaging'] });
-    if (!granted) throw new ConfigError('Concedi il permesso "native messaging" dalle impostazioni di Tandem');
+    if (!granted) throw new ConfigError(t('errors.claudeCode.permission'));
   }
 
   const provider: AiProvider = {
@@ -102,14 +103,14 @@ export const createClaudeCodeProvider: ProviderFactory = (config) => {
     async generateJson(req, signal) {
       await ensurePermission();
       const reply = await callHost({ type: 'analyze', system: req.system, prompt: req.user, schema: req.schema, model, effort: 'low' }, signal);
-      if (!reply.ok) throw mapCliError(reply.error ?? 'errore sconosciuto');
+      if (!reply.ok) throw mapCliError(reply.error ?? t('errors.claudeCode.unknownError'));
       return { data: reply.data, model: reply.model ?? `claude-code:${model || 'default'}` };
     },
 
     async testConnection() {
       await ensurePermission();
       const reply = await callHost({ type: 'ping' });
-      if (!reply.ok) throw mapCliError(reply.error ?? 'errore sconosciuto');
+      if (!reply.ok) throw mapCliError(reply.error ?? t('errors.claudeCode.unknownError'));
     },
   };
   return provider;
@@ -118,6 +119,6 @@ export const createClaudeCodeProvider: ProviderFactory = (config) => {
 /** Versione della CLI vista dall'host (per le impostazioni). */
 export async function claudeCodeVersion(): Promise<string> {
   const reply = await callHost({ type: 'ping' });
-  if (!reply.ok) throw mapCliError(reply.error ?? 'errore sconosciuto');
+  if (!reply.ok) throw mapCliError(reply.error ?? t('errors.claudeCode.unknownError'));
   return reply.version ?? '';
 }

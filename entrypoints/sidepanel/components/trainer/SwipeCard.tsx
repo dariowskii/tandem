@@ -1,5 +1,6 @@
 import { MessageSquare, Repeat2 } from 'lucide-react';
 import { useEffect, useImperativeHandle, useRef, useState, type PointerEvent as ReactPointerEvent, type Ref } from 'react';
+import { t } from '@/lib/i18n';
 import type { TrainingItem } from '@/lib/memory/trainer-queue';
 import { cx } from '@/lib/ui';
 import { Avatar, Meta, PostBody } from '../PostCard';
@@ -14,14 +15,11 @@ export interface SwipeCardHandle {
   skipStars: () => void;
 }
 
-export const STYLE_LABELS: Record<string, string> = {
-  question: 'Domanda',
-  insight: 'Spunto tecnico',
-  praise: 'Complimento',
-  story: 'Aneddoto',
-  humor: 'Ironia',
-  support: 'Sostegno',
-};
+/** Etichette tradotte (getter: seguono la lingua corrente). */
+export const STYLE_LABELS: Record<string, string> = Object.defineProperties(
+  {},
+  Object.fromEntries(['question', 'insight', 'praise', 'story', 'humor', 'support'].map((k) => [k, { enumerable: true, get: () => t(`trainer.style.${k}`) }])),
+);
 
 /** Oltre questa distanza (px) lo swipe vale come decisione. */
 const THRESHOLD = 90;
@@ -56,7 +54,7 @@ export function SwipeCard({
   // Una sola decisione per carta: tasti o click ripetuti durante l'attesa non contano.
   const decided = useRef(false);
   const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
   const setPhase = (p: typeof phase) => {
@@ -166,13 +164,13 @@ export function SwipeCard({
           className="pointer-events-none absolute top-3 left-3 z-10 -rotate-12 rounded-md border-2 border-green-600 bg-white/90 px-2 py-0.5 text-[16px] font-bold tracking-wider text-green-600 dark:bg-neutral-900/90 dark:border-green-400 dark:text-green-400"
           style={{ opacity: yes, transform: `rotate(-12deg) scale(${0.85 + yes * 0.15})`, transition: dragging ? 'none' : 'opacity 250ms ease-out' }}
         >
-          SÌ
+          {t('trainer.card.yes')}
         </span>
         <span
           className="pointer-events-none absolute top-3 right-3 z-10 rotate-12 rounded-md border-2 border-red-600 bg-white/90 px-2 py-0.5 text-[16px] font-bold tracking-wider text-red-600 dark:bg-neutral-900/90 dark:border-red-400 dark:text-red-400"
           style={{ opacity: no, transform: `rotate(12deg) scale(${0.85 + no * 0.15})`, transition: dragging ? 'none' : 'opacity 250ms ease-out' }}
         >
-          NO
+          {t('trainer.card.no')}
         </span>
 
         <div className="flex items-start gap-2">
@@ -184,7 +182,7 @@ export function SwipeCard({
 
         <div className="flex items-start gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
           <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[10px] font-semibold text-white dark:bg-sky-300 dark:text-neutral-950">
-            Tu
+            {t('trainer.card.you')}
           </div>
           <div className="min-w-0 flex-1 rounded-lg rounded-tl-none bg-neutral-100 px-3 py-2 dark:bg-neutral-800">
             <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-neutral-900 dark:text-neutral-100">{item.text}</p>
@@ -200,18 +198,18 @@ export function SwipeCard({
               onClick={skipStars}
               disabled={phase === 'leaving'}
             >
-              Salta le stelle
+              {t('trainer.card.skipStars')}
             </button>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-600 dark:text-neutral-400">
             <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 px-2 py-0.5 dark:border-neutral-800">
-              <ActionIcon size={11} /> {item.action === 'repost' ? 'Ricondivisione' : 'Commento'}
+              <ActionIcon size={11} /> {item.action === 'repost' ? t('trainer.card.repost') : t('trainer.card.comment')}
             </span>
             {item.style && STYLE_LABELS[item.style] && (
               <span className="rounded-full border border-neutral-200 px-2 py-0.5 dark:border-neutral-800">{STYLE_LABELS[item.style]}</span>
             )}
-            <span className="ml-auto text-neutral-500">{item.primary ? 'Proposta' : 'Variante'}</span>
+            <span className="ml-auto text-neutral-500">{item.primary ? t('trainer.card.primary') : t('trainer.card.variant')}</span>
           </div>
         )}
       </div>

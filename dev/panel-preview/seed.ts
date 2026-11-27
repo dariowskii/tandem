@@ -101,6 +101,7 @@ export async function seed(scenario: string) {
     queued: scenario === 'analyzing' ? 4 : 0,
     analyzing: scenario === 'analyzing' ? 6 : 0,
     lastError: scenario === 'error' ? 'Rate limit Anthropic. Nuovo tentativo tra 40 s' : null,
+    retrying: scenario === 'error',
   });
   if (scenario === 'broken') await selectorHealthItem.setValue({ state: 'broken', candidates: 6, extracted: 0, checkedAt: now });
 

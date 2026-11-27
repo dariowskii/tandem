@@ -1,4 +1,5 @@
 import { CirclePause, Loader2, Radio } from 'lucide-react';
+import { t } from '@/lib/i18n';
 import type { RuntimeStatus } from '@/lib/settings';
 import { cx } from '@/lib/ui';
 
@@ -72,10 +73,10 @@ export function StatusStrip({
   autoscrollDisabled: boolean;
 }) {
   const badge = {
-    paused: { icon: <CirclePause size={12} />, text: 'In pausa', cls: 'text-amber-700 dark:text-amber-400' },
-    analyzing: { icon: <Loader2 size={12} className="animate-spin" />, text: 'Analisi in corso', cls: 'text-sky-700 dark:text-sky-400' },
-    listening: { icon: <Radio size={12} />, text: autoAnalysis ? 'Analizzo mentre scorri' : 'Raccolgo mentre scorri', cls: 'text-green-700 dark:text-green-400' },
-    idle: { icon: <Radio size={12} />, text: 'Apri il feed per iniziare', cls: 'text-neutral-500' },
+    paused: { icon: <CirclePause size={12} />, text: t('panel.status.paused'), cls: 'text-amber-700 dark:text-amber-400' },
+    analyzing: { icon: <Loader2 size={12} className="animate-spin" />, text: t('panel.status.analyzing'), cls: 'text-sky-700 dark:text-sky-400' },
+    listening: { icon: <Radio size={12} />, text: autoAnalysis ? t('panel.status.listeningAuto') : t('panel.status.listeningManual'), cls: 'text-green-700 dark:text-green-400' },
+    idle: { icon: <Radio size={12} />, text: t('panel.status.idle'), cls: 'text-neutral-500' },
   }[state];
 
   return (
@@ -90,30 +91,30 @@ export function StatusStrip({
           {badge.icon}
           {badge.text}
         </span>
-        <span className="text-[11px] text-neutral-500 tabular-nums">{status.seen} letti</span>
+        <span className="text-[11px] text-neutral-500 tabular-nums">{t('panel.status.seen', { count: status.seen })}</span>
       </div>
       <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-center gap-1 px-2.5 pt-1.5 pb-2">
-        <Step value={collected} label="Raccolti" />
+        <Step value={collected} label={t('panel.status.collected')} />
         <Arrow />
-        <Step value={status.queued} label="In coda" />
+        <Step value={status.queued} label={t('panel.status.queued')} />
         <Arrow />
-        <Step value={status.analyzing} label="In analisi" active={status.analyzing > 0} />
+        <Step value={status.analyzing} label={t('panel.status.analyzingStep')} active={status.analyzing > 0} />
         <Arrow />
-        <Step value={proposals} label="Proposte" />
+        <Step value={proposals} label={t('panel.status.proposals')} />
       </div>
       <div className="flex items-center justify-between gap-2 border-t border-neutral-200 px-2.5 py-1.5 dark:border-neutral-800">
         <Switch
-          label="Analisi automatica"
+          label={t('panel.status.autoAnalysis')}
           on={autoAnalysis}
           onChange={onAutoAnalysis}
-          title="Se attiva, ogni post letto viene analizzato subito. Se spenta, i post vengono solo raccolti e scegli tu cosa analizzare."
+          title={t('panel.status.autoAnalysisHint')}
         />
         <Switch
-          label="Auto-scroll"
+          label={t('panel.status.autoscroll')}
           on={autoscroll}
           onChange={onAutoscroll}
           disabled={autoscrollDisabled}
-          title={autoscrollDisabled ? 'Apri il feed LinkedIn in questa finestra' : 'Scorre il feed da solo, con limiti di post e minuti'}
+          title={autoscrollDisabled ? t('panel.status.autoscrollNeedsFeed') : t('panel.status.autoscrollHint')}
         />
       </div>
     </div>

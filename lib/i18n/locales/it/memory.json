@@ -1,0 +1,61 @@
+{
+  "examples": {
+    "title": "Esempi per post",
+    "hint": "Quante risposte passate simili mostrare all’AI per ogni post. 0 le disattiva."
+  },
+  "autoSynthesis": {
+    "label": "Aggiorna da solo il profilo «Tu»",
+    "hint": "Una richiesta al tuo provider al massimo una volta al giorno, quando ci sono almeno 10 interazioni nuove. Altrimenti si aggiorna solo con il pulsante."
+  },
+  "rag": {
+    "label": "Ricerca semantica (RAG locale)",
+    "hint": "Trova gli esempi per significato e non solo per parole in comune. Gira tutto sul tuo computer; se non è disponibile si torna alla ricerca per parole."
+  },
+  "confirm": {
+    "transformers": "Al primo utilizzo scarico il modello {model} da Hugging Face ({size}, una volta sola). Poi funziona anche offline.",
+    "sizeUnknown": "qualche decina di MB",
+    "ollama": "Uso Ollama sul tuo computer con il modello {model}. Scaricalo prima con {cmd}.",
+    "enable": "Attiva",
+    "cancel": "Annulla"
+  },
+  "backend": {
+    "label": "Dove calcolare gli embedding",
+    "browser": "Nel browser",
+    "browserHint": "transformers.js, nessun programma da installare",
+    "ollama": "Ollama",
+    "ollamaHint": "usa il base URL del provider locale"
+  },
+  "model": {
+    "label": "Modello di embedding",
+    "multilingualDefault": "multilingue, {size} (predefinito)",
+    "multilingual": "multilingue, {size}",
+    "englishOnly": "solo inglese, {size}"
+  },
+  "status": {
+    "downloading": "Scarico il modello… {loaded}",
+    "downloadingOf": "Scarico il modello… {loaded} di {total}",
+    "error": "{error} Uso la ricerca per parole finché non si risolve.",
+    "indexed": {
+      "one": "{indexed} / {total} risposta indicizzata",
+      "other": "{indexed} / {total} risposte indicizzate"
+    },
+    "nothingToIndex": "Nessuna risposta da indicizzare ancora"
+  },
+  "actions": {
+    "rebuild": "Ricalcola indice",
+    "deleteModel": "Elimina modello"
+  },
+  "notice": {
+    "permOllama": "Serve il permesso per contattare Ollama su localhost.",
+    "permHf": "Serve il permesso per scaricare il modello da Hugging Face.",
+    "reindexing": "Indice svuotato: lo ricalcolo in background.",
+    "modelDeleted": "Modello e indice eliminati. La ricerca semantica è spenta."
+  },
+  "clear": {
+    "title": "Svuota la memoria",
+    "hint": "Elimina risposte, reazioni, valutazioni, regole apprese, indice e sintesi del profilo. I post raccolti restano.",
+    "confirm": "Sì, elimina tutto",
+    "cancel": "Annulla",
+    "button": "Svuota"
+  }
+}

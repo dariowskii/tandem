@@ -1,6 +1,7 @@
 import { ApiError, GoogleGenAI } from '@google/genai';
 import { analyzeViaJson } from './analyze';
 import { ConfigError, RetryableError, type AiProvider, type ProviderFactory } from './types';
+import { t } from '@/lib/i18n';
 
 export const createGeminiProvider: ProviderFactory = (config) => {
   const ai = new GoogleGenAI({ apiKey: config.apiKey });
@@ -10,7 +11,7 @@ export const createGeminiProvider: ProviderFactory = (config) => {
     analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
 
     async generateJson(req, signal) {
-      if (!model) throw new ConfigError('Nessun modello configurato');
+      if (!model) throw new ConfigError(t('errors.noModel'));
       try {
         const res = await ai.models.generateContent({
           model,
@@ -18,7 +19,7 @@ export const createGeminiProvider: ProviderFactory = (config) => {
           config: { systemInstruction: req.system, responseMimeType: 'application/json', responseJsonSchema: req.schema, abortSignal: signal },
         });
         const content = res.text;
-        if (!content) throw new Error('Risposta vuota da Gemini');
+        if (!content) throw new Error(t('errors.gemini.empty'));
         return { data: content, model };
       } catch (err) {
         throw mapError(err);
@@ -26,7 +27,7 @@ export const createGeminiProvider: ProviderFactory = (config) => {
     },
 
     async testConnection() {
-      if (!model) throw new ConfigError('Nessun modello configurato');
+      if (!model) throw new ConfigError(t('errors.noModel'));
       try {
         await ai.models.get({ model });
       } catch (err) {
@@ -39,9 +40,9 @@ export const createGeminiProvider: ProviderFactory = (config) => {
 
 function mapError(err: unknown): unknown {
   if (err instanceof ApiError) {
-    if (err.status === 429) return new RetryableError('Rate limit Gemini');
-    if (err.status >= 500) return new RetryableError(`Gemini non raggiungibile: ${err.message}`);
-    if (err.status === 401 || err.status === 403) return new ConfigError(`Gemini: ${err.message}`);
+    if (err.status === 429) return new RetryableError(t('errors.gemini.rateLimit'));
+    if (err.status >= 500) return new RetryableError(t('errors.gemini.unreachable', { message: err.message }));
+    if (err.status === 401 || err.status === 403) return new ConfigError(t('errors.gemini.auth', { message: err.message }));
   }
   return err;
 }

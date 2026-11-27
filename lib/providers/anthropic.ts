@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { analyzeViaJson } from './analyze';
 import { ConfigError, RetryableError, type AiProvider, type ProviderFactory } from './types';
+import { t } from '@/lib/i18n';
 
 export const createAnthropicProvider: ProviderFactory = (config) => {
   const client = new Anthropic({
@@ -30,10 +31,10 @@ export const createAnthropicProvider: ProviderFactory = (config) => {
           { signal },
         );
         if (response.stop_reason === 'refusal') {
-          throw new Error(`Il modello ha rifiutato la richiesta (${response.stop_details?.category ?? 'n/d'})`);
+          throw new Error(t('errors.anthropic.refused', { category: response.stop_details?.category ?? t('errors.anthropic.refusedUnknown') }));
         }
         if (response.stop_reason === 'max_tokens') {
-          throw new Error('Risposta troncata (max_tokens): riduci la dimensione del batch');
+          throw new Error(t('errors.anthropic.truncated'));
         }
         const json = response.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
         return { data: json, model: response.model };
@@ -56,11 +57,11 @@ export const createAnthropicProvider: ProviderFactory = (config) => {
 function mapError(err: unknown): unknown {
   if (err instanceof Anthropic.RateLimitError) {
     const retryAfter = Number(err.headers?.get('retry-after'));
-    return new RetryableError('Rate limit Anthropic', Number.isFinite(retryAfter) ? retryAfter * 1000 : undefined);
+    return new RetryableError(t('errors.anthropic.rateLimit'), Number.isFinite(retryAfter) ? retryAfter * 1000 : undefined);
   }
-  if (err instanceof Anthropic.AuthenticationError) return new ConfigError('API key Anthropic non valida');
+  if (err instanceof Anthropic.AuthenticationError) return new ConfigError(t('errors.anthropic.invalidKey'));
   if (err instanceof Anthropic.InternalServerError || err instanceof Anthropic.APIConnectionError) {
-    return new RetryableError(`Anthropic non raggiungibile: ${err.message}`);
+    return new RetryableError(t('errors.anthropic.unreachable', { message: err.message }));
   }
   return err;
 }

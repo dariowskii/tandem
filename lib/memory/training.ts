@@ -9,6 +9,7 @@ import { contextOf, listInteractions, putInteraction } from './store';
 import { styleFeatures } from './style';
 import { ratingKey } from './trainer-queue';
 import type { Interaction } from './types';
+import { t } from '@/lib/i18n';
 
 /** Regole di stile apprese, pronte per il prompt di sistema. */
 export async function styleRulesFor(profileId: string): Promise<string[]> {
@@ -34,7 +35,7 @@ export async function generateVariants(limit = 10): Promise<number> {
     records.map((r) => r.post),
     withRules,
   );
-  await logEvent('batch', `${records.length} post → varianti per l'allenamento`);
+  await logEvent('batch', t('diagnostics.training.variantsBatch', { count: records.length }));
   const { data } = await provider.generateJson({
     system: buildSystemPrompt(withRules),
     user: text,
@@ -44,7 +45,7 @@ export async function generateVariants(limit = 10): Promise<number> {
   const parsed = parseVariants(data, new Set(idToUrn.keys()));
   const byUrn = new Map([...parsed].map(([id, v]) => [idToUrn.get(id)!, v]));
   await updatePosts([...byUrn.keys()], (rec) => ({ variants: byUrn.get(rec.urn) }));
-  await logEvent('ok', `Varianti generate per ${byUrn.size} post`);
+  await logEvent('ok', t('diagnostics.training.variantsDone', { count: byUrn.size }));
   return byUrn.size;
 }
 

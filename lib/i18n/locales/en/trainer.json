@@ -1,0 +1,91 @@
+{
+  "stars": {
+    "group": "How much does it sound like you",
+    "prompt": "How much does it sound like you?",
+    "option": {
+      "one": "{count} star: {label}",
+      "other": "{count} stars: {label}"
+    },
+    "label": {
+      "1": "Not at all",
+      "2": "A little",
+      "3": "So-so",
+      "4": "A lot",
+      "5": "That's totally me"
+    }
+  },
+  "style": {
+    "question": "Question",
+    "insight": "Technical insight",
+    "praise": "Compliment",
+    "story": "Anecdote",
+    "humor": "Humor",
+    "support": "Support"
+  },
+  "card": {
+    "yes": "YES",
+    "no": "NO",
+    "you": "You",
+    "skipStars": "Skip the stars",
+    "repost": "Repost",
+    "comment": "Comment",
+    "primary": "Suggestion",
+    "variant": "Variant"
+  },
+  "progress": "Progress",
+  "title": "Train your replies",
+  "streak": {
+    "title": "Consecutive days with at least one rating",
+    "days": {
+      "one": "{count} day",
+      "other": "{count} days in a row"
+    }
+  },
+  "today": "Today's ratings",
+  "todayCount": "{count}/{goal} today",
+  "learned": "Learned: {rule}",
+  "remaining": {
+    "one": "{count} more rating and I'll start finding your rules.",
+    "other": "{count} more ratings and I'll start finding your rules."
+  },
+  "hint": "Swipe right on the replies you'd write yourself, left on the rest.",
+  "dislike": {
+    "aria": "I wouldn't write this (left arrow)",
+    "title": "I wouldn't write this (←)"
+  },
+  "like": {
+    "aria": "I would write this (right arrow)",
+    "title": "I would write this (→)"
+  },
+  "skip": "Skip",
+  "skipTitle": "Send to the back (S)",
+  "keys": {
+    "stars": "Keys 1–5 for stars · Esc to skip them",
+    "swipe": "← no · → yes · {count} to rate"
+  },
+  "allDone": {
+    "title": "You've rated everything",
+    "body": {
+      "one": "{count} rating today. Upcoming suggestions will reflect your taste.",
+      "other": "{count} ratings today. Upcoming suggestions will reflect your taste."
+    }
+  },
+  "empty": {
+    "title": "Nothing to train on yet",
+    "withProposals": "Generate a few variants of your suggestions to get cards to rate.",
+    "withoutProposals": "Analyze a few posts: comment drafts will show up here for you to rate."
+  },
+  "gen": {
+    "loading": "Generating variants…",
+    "more": "Generate more variants",
+    "done": {
+      "one": "Variants ready for {count} post.",
+      "other": "Variants ready for {count} posts."
+    },
+    "none": "No new posts to vary.",
+    "error": "Variants not generated: {message}",
+    "noResponse": "No response from the background.",
+    "unknown": "Unknown error."
+  },
+  "understoodPrefix": "So far I've learned that:"
+}

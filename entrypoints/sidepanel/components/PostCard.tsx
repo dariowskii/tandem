@@ -1,6 +1,7 @@
 import { Bookmark, BookmarkCheck, Check, Copy, ExternalLink, Lightbulb, MoreHorizontal, RefreshCw, Repeat2, RotateCcw, Target, X } from 'lucide-react';
 import { useState } from 'react';
 import { updatePosts, type PostRecord } from '@/lib/db';
+import { t } from '@/lib/i18n';
 import { sendToBackground } from '@/lib/messaging';
 import { avatarTint, btnGhost, btnPrimary, cx, initials, input } from '@/lib/ui';
 import { REACTION_LABELS } from './reactions';
@@ -24,7 +25,7 @@ export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
 function Relevance({ value }: { value: number }) {
   const color = value >= 75 ? 'bg-green-500' : value >= 50 ? 'bg-amber-500' : 'bg-neutral-400';
   return (
-    <div className="flex shrink-0 items-center gap-1.5" title={`Rilevanza ${value}/100`}>
+    <div className="flex shrink-0 items-center gap-1.5" title={t('panel.card.relevance', { value })}>
       <div className="h-1.5 w-10 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
         <div className={cx('h-full rounded-full', color)} style={{ width: `${value}%` }} />
       </div>
@@ -73,7 +74,7 @@ function Excerpt({ text, clamp = 3 }: { text: string; clamp?: 2 | 3 }) {
       <span className={cx(!expanded && (clamp === 2 ? 'line-clamp-2' : 'line-clamp-3'))}>{text}</span>
       {long && (
         <button className="mt-0.5 block text-[11px] font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100" onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'Mostra meno' : 'Mostra tutto'}
+          {expanded ? t('panel.card.showLess') : t('panel.card.showMore')}
         </button>
       )}
     </p>
@@ -119,7 +120,7 @@ function SaveExample({ rec, text, visible }: { rec: PostRecord; text: string; vi
         setSavedText(text);
         setState('saved');
       }}
-      title={saved ? 'Salvata nella libreria delle risposte' : 'Salva come esempio: l’AI prenderà spunto da questa risposta'}
+      title={saved ? t('panel.card.savedTitle') : t('panel.card.saveExampleTitle')}
       className={cx(
         'absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-1 overflow-hidden rounded-full px-2 py-1 text-[10px] font-semibold shadow-sm',
         'animate-[ix-pop_.45s_cubic-bezier(.16,1,.3,1)] transition-[background-color,color,transform] duration-300 active:scale-95',
@@ -129,7 +130,7 @@ function SaveExample({ rec, text, visible }: { rec: PostRecord; text: string; vi
       )}
     >
       {saved ? <BookmarkCheck size={11} className="animate-[ix-pop_.4s_ease]" /> : <Bookmark size={11} />}
-      <span className="whitespace-nowrap">{saved ? 'Salvata' : 'Salva come esempio'}</span>
+      <span className="whitespace-nowrap">{saved ? t('panel.card.saved') : t('panel.card.saveExample')}</span>
     </button>
   );
 }
@@ -139,14 +140,14 @@ function SecondaryActions({ rec, onCopy, copied }: { rec: PostRecord; onCopy?: (
   return (
     <div className="relative flex items-center">
       {onCopy && (
-        <button className={btnGhost} aria-label="Copia" title={copied ? 'Copiato' : 'Copia il testo'} onClick={onCopy}>
+        <button className={btnGhost} aria-label={t('panel.card.copy')} title={copied ? t('panel.card.copiedTitle') : t('panel.card.copyTitle')} onClick={onCopy}>
           {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
         </button>
       )}
-      <button className={btnGhost} aria-label="Fatto" title="Segna come fatto" onClick={() => void setUserState(rec.urn, 'done')}>
+      <button className={btnGhost} aria-label={t('panel.card.done')} title={t('panel.card.doneTitle')} onClick={() => void setUserState(rec.urn, 'done')}>
         <Check size={14} />
       </button>
-      <button className={btnGhost} aria-label="Altre azioni" title="Altre azioni" onClick={() => setMenu(!menu)}>
+      <button className={btnGhost} aria-label={t('panel.card.moreActions')} title={t('panel.card.moreActions')} onClick={() => setMenu(!menu)}>
         <MoreHorizontal size={14} />
       </button>
       {menu && (
@@ -155,9 +156,9 @@ function SecondaryActions({ rec, onCopy, copied }: { rec: PostRecord; onCopy?: (
           onMouseLeave={() => setMenu(false)}
         >
           {[
-            { icon: <ExternalLink size={13} />, label: rec.post.hasRealUrn ? 'Apri il post' : 'Cerca il post', run: () => open(rec.post.url) },
-            { icon: <RefreshCw size={13} />, label: 'Rigenera proposta', run: () => void sendToBackground({ type: 'post:regenerate', urn: rec.urn }) },
-            { icon: <X size={13} />, label: 'Scarta', run: () => void setUserState(rec.urn, 'dismissed') },
+            { icon: <ExternalLink size={13} />, label: rec.post.hasRealUrn ? t('panel.card.openPost') : t('panel.card.searchPost'), run: () => open(rec.post.url) },
+            { icon: <RefreshCw size={13} />, label: t('panel.card.regenerate'), run: () => void sendToBackground({ type: 'post:regenerate', urn: rec.urn }) },
+            { icon: <X size={13} />, label: t('panel.card.dismiss'), run: () => void setUserState(rec.urn, 'dismissed') },
           ].map((item) => (
             <button
               key={item.label}
@@ -204,7 +205,7 @@ export function SuggestionCard({ rec }: { rec: PostRecord }) {
         <p className="mt-1 flex gap-1.5 rounded-md bg-violet-50 px-2 py-1 text-[11px] leading-snug text-violet-900 dark:bg-violet-950/60 dark:text-violet-200">
           <Target size={12} className="mt-px shrink-0" />
           <span>
-            <span className="font-medium">Segnale lead:</span> {s.leadSignal}
+            <span className="font-medium">{t('panel.card.leadSignal')}</span> {s.leadSignal}
           </span>
         </p>
       )}
@@ -212,7 +213,7 @@ export function SuggestionCard({ rec }: { rec: PostRecord }) {
         <SaveExample rec={rec} text={draft} visible={draft.trim().length > 2 && draft.trim() !== original.trim()} />
         {s.action === 'comment' ? (
           <textarea
-            aria-label="Bozza di commento"
+            aria-label={t('panel.card.commentDraft')}
             className={cx(input, 'min-h-16 resize-y pr-2 text-[13px] leading-relaxed [field-sizing:content]', draft.trim() !== original.trim() && 'pt-8')}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -220,7 +221,7 @@ export function SuggestionCard({ rec }: { rec: PostRecord }) {
           />
         ) : (
           <textarea
-            aria-label="Testo della ricondivisione"
+            aria-label={t('panel.card.repostText')}
             rows={2}
             className={cx(input, 'min-h-10 resize-y text-[13px] leading-relaxed [field-sizing:content]', draft.trim() !== original.trim() && 'pt-8')}
             value={draft}
@@ -231,10 +232,10 @@ export function SuggestionCard({ rec }: { rec: PostRecord }) {
       </div>
       <footer className="mt-2 flex items-center gap-2">
         <button className={btnPrimary} onClick={() => void copyAndOpen(draft)}>
-          <Copy size={12} /> {copied ? 'Copiato, apro…' : 'Copia e apri'}
+          <Copy size={12} /> {copied ? t('panel.card.copyOpening') : t('panel.card.copyAndOpen')}
         </button>
         {reaction && (
-          <span className="truncate text-[11px] text-neutral-500" title="Reazione da lasciare insieme">
+          <span className="truncate text-[11px] text-neutral-500" title={t('panel.card.reactionTitle')}>
             + {reaction.emoji} {reaction.label}
           </span>
         )}
@@ -253,7 +254,7 @@ export function ReactionRow({ rec }: { rec: PostRecord }) {
     <article className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 dark:border-neutral-800 dark:bg-neutral-900">
       <button
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-lg hover:scale-105 dark:bg-amber-950"
-        title={`${reaction.label}: apri il post`}
+        title={t('panel.card.reactionOpenTitle', { reaction: reaction.label })}
         onClick={() => open(rec.post.url)}
       >
         {reaction.emoji}
@@ -268,31 +269,32 @@ export function ReactionRow({ rec }: { rec: PostRecord }) {
           {rec.post.reshare ? `🔁 ${rec.post.reshare.authorName}: ${rec.post.reshare.text}` : rec.post.text}
         </p>
       </div>
-      <button className={btnGhost} aria-label="Apri post" title="Apri il post" onClick={() => open(rec.post.url)}>
+      <button className={btnGhost} aria-label={t('panel.history.openPost')} title={t('panel.history.openPostTitle')} onClick={() => open(rec.post.url)}>
         <ExternalLink size={14} />
       </button>
-      <button className={btnGhost} aria-label="Fatto" title="Segna come fatto" onClick={() => void setUserState(rec.urn, 'done')}>
+      <button className={btnGhost} aria-label={t('panel.card.done')} title={t('panel.card.doneTitle')} onClick={() => void setUserState(rec.urn, 'done')}>
         <Check size={14} />
       </button>
     </article>
   );
 }
 
-const STATE_BADGE: Record<string, { label: string; cls: string }> = {
-  collected: { label: 'Raccolto', cls: 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300' },
-  pending: { label: 'In coda', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300' },
-  analyzed: { label: 'Analizzato', cls: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300' },
-  filtered: { label: 'Filtrato', cls: 'bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-500' },
-  error: { label: 'Errore', cls: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300' },
+const STATE_BADGE: Record<string, { cls: string }> = {
+  collected: { cls: 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300' },
+  pending: { cls: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300' },
+  analyzed: { cls: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300' },
+  filtered: { cls: 'bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-500' },
+  error: { cls: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300' },
 };
-
-const ACTION_LABEL = { comment: 'Commento', repost: 'Ricondivisione', react: 'Reazione', skip: 'Ignorato' } as const;
 
 export function HistoryRow({ rec }: { rec: PostRecord }) {
   const s = rec.suggestion;
   const badge = STATE_BADGE[rec.state]!;
   const detail = s
-    ? `${ACTION_LABEL[s.action]} · ${s.relevance}${rec.userState === 'done' ? ' · fatto' : rec.userState === 'dismissed' ? ' · scartato' : ''}`
+    ? t(rec.userState === 'done' ? 'panel.history.detailDone' : rec.userState === 'dismissed' ? 'panel.history.detailDismissed' : 'panel.history.detail', {
+        action: t(`panel.action.${s.action}`),
+        relevance: s.relevance,
+      })
     : rec.error;
   return (
     <div className="flex items-center gap-2.5 py-2">
@@ -300,18 +302,18 @@ export function HistoryRow({ rec }: { rec: PostRecord }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-xs font-medium">{rec.post.authorName}</span>
-          <span className={cx('shrink-0 rounded px-1.5 py-px text-[10px] font-medium', badge.cls)}>{badge.label}</span>
+          <span className={cx('shrink-0 rounded px-1.5 py-px text-[10px] font-medium', badge.cls)}>{t(`panel.state.${rec.state}`)}</span>
         </div>
         <p className="truncate text-[11px] text-neutral-500" title={detail ?? undefined}>
           {detail ?? (rec.post.text || rec.post.reshare?.text)}
         </p>
       </div>
       {rec.state === 'error' || rec.state === 'filtered' ? (
-        <button className={btnGhost} aria-label="Analizza di nuovo" title="Analizza di nuovo" onClick={() => void sendToBackground({ type: 'post:regenerate', urn: rec.urn })}>
+        <button className={btnGhost} aria-label={t('panel.history.reanalyze')} title={t('panel.history.reanalyze')} onClick={() => void sendToBackground({ type: 'post:regenerate', urn: rec.urn })}>
           <RotateCcw size={13} />
         </button>
       ) : (
-        <button className={btnGhost} aria-label="Apri post" title="Apri il post" onClick={() => open(rec.post.url)}>
+        <button className={btnGhost} aria-label={t('panel.history.openPost')} title={t('panel.history.openPostTitle')} onClick={() => open(rec.post.url)}>
           <ExternalLink size={13} />
         </button>
       )}

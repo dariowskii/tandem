@@ -7,6 +7,7 @@ import { listInteractions } from '@/lib/memory/store';
 import { clearEmbeddings, indexStatus } from '@/lib/memory/vector';
 import { sendToBackground } from '@/lib/messaging';
 import { dbVersionItem, DEFAULT_MEMORY, embedderStatusItem, type EmbedBackend, type MemorySettings as Memory, type Settings } from '@/lib/settings';
+import { getLocale, t } from '@/lib/i18n';
 import { btn, btnPrimary, cx, input, useStorageItem } from '@/lib/ui';
 
 const HF_ORIGINS = ['https://huggingface.co/*', 'https://*.hf.co/*'];
@@ -14,13 +15,23 @@ const LOCAL_ORIGINS = ['http://localhost/*', 'http://127.0.0.1/*'];
 
 // Dimensioni del file ONNX quantizzato (q8) su Hugging Face, verificate il 27/11/2026.
 const TRANSFORMERS_MODELS = [
-  { id: 'Xenova/multilingual-e5-small', size: '118 MB', note: 'multilingue, 118 MB (predefinito)' },
-  { id: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', size: '118 MB', note: 'multilingue, 118 MB' },
-  { id: 'Xenova/all-MiniLM-L6-v2', size: '23 MB', note: 'solo inglese, 23 MB' },
+  { id: 'Xenova/multilingual-e5-small', size: '118 MB', noteKey: 'memory.model.multilingualDefault' },
+  { id: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', size: '118 MB', noteKey: 'memory.model.multilingual' },
+  { id: 'Xenova/all-MiniLM-L6-v2', size: '23 MB', noteKey: 'memory.model.englishOnly' },
 ];
 const OLLAMA_MODELS = ['nomic-embed-text', 'bge-m3', 'embeddinggemma'];
 
 const mb = (n?: number) => (n ? `${Math.round(n / 1_000_000)} MB` : '');
+
+/** Traduzione con segnaposto sostituiti da elementi JSX ({model} → <strong>…</strong>). */
+function rich(key: string, nodes: Record<string, React.ReactNode>, params?: Parameters<typeof t>[1]) {
+  return t(key, params)
+    .split(/(\{\w+\})/)
+    .map((part, i) => {
+      const name = /^\{(\w+)\}$/.exec(part)?.[1];
+      return name && name in nodes ? <span key={i}>{nodes[name]}</span> : part;
+    });
+}
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
@@ -72,7 +83,7 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
     const origins = memory.backend === 'ollama' ? LOCAL_ORIGINS : HF_ORIGINS;
     const granted = await browser.permissions.request({ origins }).catch(() => false);
     if (!granted) {
-      setNotice(memory.backend === 'ollama' ? 'Serve il permesso per contattare Ollama su localhost.' : 'Serve il permesso per scaricare il modello da Hugging Face.');
+      setNotice(t(memory.backend === 'ollama' ? 'memory.notice.permOllama' : 'memory.notice.permHf'));
       return;
     }
     setConfirmRag(false);
@@ -93,7 +104,7 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
   const rebuild = async () => {
     await clearEmbeddings();
     void sendToBackground({ type: 'memory:reindex' });
-    setNotice('Indice svuotato: lo ricalcolo in background.');
+    setNotice(t('memory.notice.reindexing'));
   };
 
   const deleteModel = async () => {
@@ -103,7 +114,7 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
     await clearEmbeddings();
     await setMemory({ rag: false });
     await embedderStatusItem.setValue({ state: 'idle', at: Date.now() });
-    setNotice('Modello e indice eliminati. La ricerca semantica è spenta.');
+    setNotice(t('memory.notice.modelDeleted'));
   };
 
   const pct = index && index.total ? Math.round((index.indexed / index.total) * 100) : 0;
@@ -114,8 +125,8 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
       <Card>
         <div className="flex items-center justify-between gap-4">
           <span className="text-[13px]">
-            <span className="font-medium">Esempi per post</span>
-            <span className="block text-xs text-neutral-500">Quante risposte passate simili mostrare all’AI per ogni post. 0 le disattiva.</span>
+            <span className="font-medium">{t('memory.examples.title')}</span>
+            <span className="block text-xs text-neutral-500">{t('memory.examples.hint')}</span>
           </span>
           <input
             className={cx(input, 'w-20 text-center')}
@@ -126,8 +137,8 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
             onChange={(e) => void save({ ...settings, examplesPerPost: Math.max(0, Math.min(5, Number(e.target.value) || 0)) })}
           />
         </div>
-        <Toggle checked={memory.autoSynthesis} onChange={(v) => void setMemory({ autoSynthesis: v })} label="Aggiorna da solo il profilo «Tu»">
-          Una richiesta al tuo provider al massimo una volta al giorno, quando ci sono almeno 10 interazioni nuove. Altrimenti si aggiorna solo con il pulsante.
+        <Toggle checked={memory.autoSynthesis} onChange={(v) => void setMemory({ autoSynthesis: v })} label={t('memory.autoSynthesis.label')}>
+          {t('memory.autoSynthesis.hint')}
         </Toggle>
       </Card>
 
@@ -135,39 +146,42 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
         <Toggle
           checked={memory.rag}
           onChange={(v) => (v ? setConfirmRag(true) : void setMemory({ rag: false }))}
-          label="Ricerca semantica (RAG locale)"
+          label={t('memory.rag.label')}
         >
-          Trova gli esempi per significato e non solo per parole in comune. Gira tutto sul tuo computer; se non è disponibile si torna alla ricerca per parole.
+          {t('memory.rag.hint')}
         </Toggle>
 
         {confirmRag && !memory.rag && (
           <div className="rounded-md border border-sky-200 bg-sky-50 p-3 text-[13px] text-sky-900 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-100">
             {memory.backend === 'transformers' ? (
               <p>
-                Al primo utilizzo scarico il modello <strong>{memory.transformersModel}</strong> da Hugging Face ({TRANSFORMERS_MODELS.find((m) => m.id === memory.transformersModel)?.size ?? 'qualche decina di MB'}, una volta sola). Poi
-                funziona anche offline.
+                {rich(
+                  'memory.confirm.transformers',
+                  { model: <strong>{memory.transformersModel}</strong> },
+                  { size: TRANSFORMERS_MODELS.find((m) => m.id === memory.transformersModel)?.size ?? t('memory.confirm.sizeUnknown') },
+                )}
               </p>
             ) : (
               <p>
-                Uso Ollama sul tuo computer con il modello <strong>{memory.ollamaModel}</strong>. Scaricalo prima con <code>ollama pull {memory.ollamaModel}</code>.
+                {rich('memory.confirm.ollama', { model: <strong>{memory.ollamaModel}</strong>, cmd: <code>ollama pull {memory.ollamaModel}</code> })}
               </p>
             )}
             <div className="mt-2 flex gap-2">
               <button className={btnPrimary} onClick={() => void enableRag()}>
-                Attiva
+                {t('memory.confirm.enable')}
               </button>
               <button className={btn} onClick={() => setConfirmRag(false)}>
-                Annulla
+                {t('memory.confirm.cancel')}
               </button>
             </div>
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Dove calcolare gli embedding">
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('memory.backend.label')}>
           {(
             [
-              ['transformers', Cpu, 'Nel browser', 'transformers.js, nessun programma da installare'],
-              ['ollama', Server, 'Ollama', 'usa il base URL del provider locale'],
+              ['transformers', Cpu, t('memory.backend.browser'), t('memory.backend.browserHint')],
+              ['ollama', Server, t('memory.backend.ollama'), t('memory.backend.ollamaHint')],
             ] as const
           ).map(([id, Icon, title, sub]) => (
             <button
@@ -192,12 +206,12 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
         </div>
 
         <label className="flex flex-col gap-1 text-[13px]">
-          <span className="text-neutral-500">Modello di embedding</span>
+          <span className="text-neutral-500">{t('memory.model.label')}</span>
           {memory.backend === 'transformers' ? (
             <select className={input} value={memory.transformersModel} onChange={(e) => void setMemory({ transformersModel: e.target.value })}>
               {TRANSFORMERS_MODELS.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.id} · {m.note}
+                  {m.id} · {t(m.noteKey, { size: m.size })}
                 </option>
               ))}
             </select>
@@ -218,8 +232,10 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
             {loading ? (
               <div className="flex flex-col gap-1.5 text-[13px]" role="status">
                 <span className="flex items-center gap-1.5">
-                  <Loader2 size={13} className="animate-spin" /> Scarico il modello… {mb(status?.loaded)}
-                  {status?.total ? ` di ${mb(status.total)}` : ''}
+                  <Loader2 size={13} className="animate-spin" />{' '}
+                  {status?.total
+                    ? t('memory.status.downloadingOf', { loaded: mb(status.loaded), total: mb(status.total) })
+                    : t('memory.status.downloading', { loaded: mb(status?.loaded) })}
                 </span>
                 <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
                   <div className="h-full rounded-full bg-sky-600 transition-[width]" style={{ width: `${status?.total ? (100 * (status.loaded ?? 0)) / status.total : 5}%` }} />
@@ -227,7 +243,7 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
               </div>
             ) : status?.state === 'error' ? (
               <p className="flex items-start gap-1.5 text-[13px] text-red-700 dark:text-red-400" role="alert">
-                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {status.error} Uso la ricerca per parole finché non si risolve.
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t('memory.status.error', { error: status.error })}
               </p>
             ) : null}
             {index && (
@@ -235,8 +251,8 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
                 <span className="flex items-center gap-1.5">
                   {pct === 100 ? <Check size={14} className="text-green-600" /> : status?.state === 'indexing' ? <Loader2 size={13} className="animate-spin" /> : null}
                   {index.total
-                    ? `${index.indexed.toLocaleString('it-IT')} / ${index.total.toLocaleString('it-IT')} risposte indicizzate`
-                    : 'Nessuna risposta da indicizzare ancora'}
+                    ? t('memory.status.indexed', { count: index.total, indexed: index.indexed.toLocaleString(getLocale()), total: index.total.toLocaleString(getLocale()) })
+                    : t('memory.status.nothingToIndex')}
                 </span>
                 {index.total > 0 && pct < 100 && (
                   <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
@@ -247,11 +263,11 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
             )}
             <div className="flex flex-wrap gap-2">
               <button className={btn} onClick={() => void rebuild()}>
-                <RefreshCw size={12} /> Ricalcola indice
+                <RefreshCw size={12} /> {t('memory.actions.rebuild')}
               </button>
               {memory.backend === 'transformers' && (
                 <button className={btn} onClick={() => void deleteModel()}>
-                  <Trash2 size={12} /> Elimina modello
+                  <Trash2 size={12} /> {t('memory.actions.deleteModel')}
                 </button>
               )}
             </div>
@@ -263,8 +279,8 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
       <Card>
         <div className="flex items-center justify-between gap-4">
           <span className="text-[13px]">
-            <span className="font-medium">Svuota la memoria</span>
-            <span className="block text-xs text-neutral-500">Elimina risposte, reazioni, valutazioni, regole apprese, indice e sintesi del profilo. I post raccolti restano.</span>
+            <span className="font-medium">{t('memory.clear.title')}</span>
+            <span className="block text-xs text-neutral-500">{t('memory.clear.hint')}</span>
           </span>
           {confirmClear ? (
             <span className="flex shrink-0 gap-2">
@@ -272,15 +288,15 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
                 className={cx(btn, 'border-red-600 text-red-600 hover:bg-red-50 dark:border-red-400 dark:text-red-400')}
                 onClick={() => void Promise.all([clearMemory(), preferenceItem.setValue({})]).then(() => setConfirmClear(false))}
               >
-                Sì, elimina tutto
+                {t('memory.clear.confirm')}
               </button>
               <button className={btn} onClick={() => setConfirmClear(false)}>
-                Annulla
+                {t('memory.clear.cancel')}
               </button>
             </span>
           ) : (
             <button className={cx(btn, 'shrink-0')} onClick={() => setConfirmClear(true)}>
-              <Trash2 size={12} /> Svuota
+              <Trash2 size={12} /> {t('memory.clear.button')}
             </button>
           )}
         </div>

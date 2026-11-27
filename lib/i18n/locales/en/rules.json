@@ -1,0 +1,54 @@
+{
+  "len_short": {
+    "positive": "You prefer short replies",
+    "negative": "Replies that are too short don't do it for you"
+  },
+  "len_long": {
+    "positive": "You like well-developed replies",
+    "negative": "You avoid long replies"
+  },
+  "question": {
+    "positive": "You love ending with a question",
+    "negative": "You'd rather not ask questions"
+  },
+  "emoji": {
+    "positive": "You happily use emojis",
+    "negative": "No emojis"
+  },
+  "exclamation": {
+    "positive": "You like an enthusiastic tone",
+    "negative": "You avoid exclamation marks"
+  },
+  "first_person": {
+    "positive": "You share your own experience",
+    "negative": "You avoid talking about yourself"
+  },
+  "style_praise": {
+    "positive": "You appreciate sincere compliments",
+    "negative": "You skip generic compliments"
+  },
+  "style_insight": {
+    "positive": "You like adding a technical perspective",
+    "negative": "You avoid overly technical replies"
+  },
+  "style_humor": {
+    "positive": "You like a light joke",
+    "negative": "You avoid irony"
+  },
+  "style_story": {
+    "positive": "You like anecdotes",
+    "negative": "You avoid anecdotes"
+  },
+  "lead:question": {
+    "positive": "With leads, you prefer a technical question",
+    "negative": "With leads, you avoid questions"
+  },
+  "colleague:praise": {
+    "positive": "With colleagues, a warm compliment works",
+    "negative": "Even with colleagues, you avoid compliments"
+  },
+  "competitor:insight": {
+    "positive": "With competitors, you only chime in with technical content",
+    "negative": "With competitors, you stay out of the discussion"
+  }
+}

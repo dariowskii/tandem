@@ -1,8 +1,9 @@
 import { Star } from 'lucide-react';
 import { useState } from 'react';
+import { t } from '@/lib/i18n';
 import { cx } from '@/lib/ui';
 
-export const STAR_LABELS = ['Per niente', 'Poco', 'Così così', 'Molto', 'È proprio me'] as const;
+export const starLabel = (n: number) => t(`trainer.stars.label.${n}`);
 
 /** Cinque stelle oro: anteprima al passaggio del mouse, scatto quando una viene scelta. */
 export function Stars({ value, onPick, disabled }: { value: number; onPick: (n: 1 | 2 | 3 | 4 | 5) => void; disabled?: boolean }) {
@@ -10,7 +11,7 @@ export function Stars({ value, onPick, disabled }: { value: number; onPick: (n: 
   const shown = hover || value;
   return (
     <div className="flex flex-col items-center gap-1">
-      <div className="flex items-center" role="radiogroup" aria-label="Quanto ti somiglia" onMouseLeave={() => setHover(0)}>
+      <div className="flex items-center" role="radiogroup" aria-label={t('trainer.stars.group')} onMouseLeave={() => setHover(0)}>
         {([1, 2, 3, 4, 5] as const).map((n) => {
           const on = n <= shown;
           return (
@@ -19,7 +20,7 @@ export function Stars({ value, onPick, disabled }: { value: number; onPick: (n: 
               type="button"
               role="radio"
               aria-checked={value === n}
-              aria-label={`${n} ${n === 1 ? 'stella' : 'stelle'}: ${STAR_LABELS[n - 1]}`}
+              aria-label={t('trainer.stars.option', { count: n, label: starLabel(n) })}
               disabled={disabled}
               onMouseEnter={() => setHover(n)}
               onFocus={() => setHover(n)}
@@ -41,7 +42,7 @@ export function Stars({ value, onPick, disabled }: { value: number; onPick: (n: 
         })}
       </div>
       <span className="h-4 text-[11px] font-medium text-neutral-600 dark:text-neutral-400" aria-live="polite">
-        {shown ? STAR_LABELS[shown - 1] : 'Quanto ti somiglia?'}
+        {shown ? starLabel(shown) : t('trainer.stars.prompt')}
       </span>
     </div>
   );

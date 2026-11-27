@@ -1,0 +1,53 @@
+{
+  "queue": {
+    "stuck": "Flush stuck for more than {minutes} minutes: restarted",
+    "orphans": {
+      "one": "{count} pending post put back in the queue",
+      "other": "{count} pending posts put back in the queue"
+    },
+    "unblocked": "Queue unblocked manually",
+    "batch": "{count} posts → {provider}",
+    "ok": "{done}/{total} suggestions in {seconds} s ({model})",
+    "retryLog": "{message} (retrying in {seconds} s)",
+    "retryStatus": "{message}. Retrying in {seconds} s"
+  },
+  "rag": {
+    "indexFailed": "Indexing failed: {message}",
+    "indexPartial": "Semantic index at {percent}%: using lexical examples for now",
+    "searchFailedWith": "Semantic search unavailable ({message}): using lexical examples",
+    "searchFailed": "Semantic search unavailable: {message}"
+  },
+  "training": {
+    "variantsBatch": "{count} posts → training variants",
+    "variantsDone": "Variants generated for {count} posts"
+  },
+  "background": {
+    "synthesisFailed": "Profile synthesis: {message}"
+  },
+  "filters": {
+    "promoted": "Promoted post",
+    "tooShort": "Text too short",
+    "blockedAuthor": "Author on blocklist"
+  },
+  "export": {
+    "date": "date",
+    "author": "author",
+    "link": "link",
+    "action": "action",
+    "reaction": "reaction",
+    "relevance": "relevance",
+    "proposal": "proposal",
+    "reason": "reason",
+    "state": "state",
+    "text": "text",
+    "resharedBy": "reshared_by",
+    "originalText": "original_text"
+  },
+  "synthesis": {
+    "start": {
+      "one": "Profile synthesis from {count} interaction",
+      "other": "Profile synthesis from {count} interactions"
+    },
+    "done": "Profile updated"
+  }
+}

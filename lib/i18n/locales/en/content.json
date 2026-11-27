@@ -1,0 +1,100 @@
+{
+  "pill": {
+    "collected": "Collected",
+    "pending": "Analyzing…",
+    "paused": "⏸ Paused",
+    "comment": "💬 Comment",
+    "repost": "🔁 Repost",
+    "skip": "Skipped",
+    "filtered": "Filtered",
+    "error": "⚠ Error",
+    "done": "✓ Done",
+    "dismissed": "Dismissed",
+    "aria": "Tandem: {label}",
+    "title": "Tandem · {label}",
+    "titleRelation": "Tandem · {label} · {relation}"
+  },
+  "mini": {
+    "signal": "🎯 Signal",
+    "reshared": "🔁 Reshared"
+  },
+  "composer": {
+    "saved": "Saved as example",
+    "save": "Save as example",
+    "savedTitle": "The AI will draw on this comment",
+    "saveTitle": "Use this comment as a style example for future suggestions",
+    "toast": "Comment saved to used replies"
+  },
+  "coach": {
+    "reactTitle": "Leave “{reaction}”",
+    "reactHover": "Hover over {like}",
+    "reactPick": "Pick {emoji} {reaction}",
+    "reactClick": "Click {like}",
+    "commentTitle": "Leave a comment",
+    "commentStep1": "Copy the draft",
+    "commentStep2": "Click Comment and paste",
+    "commentStep3": "Review and post",
+    "repostTitle": "Repost with your thoughts",
+    "repostStep1": "Copy the text",
+    "repostStep2": "Click Repost → “Repost with your thoughts”",
+    "repostStep3": "Paste and post",
+    "close": "Close",
+    "copyDraft": "Copy draft",
+    "copyText": "Copy text",
+    "copied": "Copied ✓",
+    "doneReact": "Done",
+    "doneOther": "Got it"
+  },
+  "pop": {
+    "close": "Close",
+    "collected": "Post collected. Analyze it to get a comment, repost or reaction suggestion.",
+    "error": "Error: {reason}",
+    "errorUnknown": "unknown",
+    "skipDefault": "The model suggests skipping it.",
+    "analyze": "Analyze",
+    "reanalyze": "Re-analyze",
+    "paused": "Analysis is paused: {reason}",
+    "pausedDefault": "check the provider in settings.",
+    "retry": "Retry",
+    "pending": "Analysis in progress: the suggestion will appear here and in the panel.",
+    "leadSignal": "Lead signal: {signal}",
+    "how": "How to",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "picker": {
+    "stepCard": "Card",
+    "stepText": "Text",
+    "stepAuthor": "Author",
+    "markText": "Text",
+    "markAuthor": "Author",
+    "chipCard": "This is a card",
+    "chipText": "Click the post text",
+    "chipAuthor": "Click the author’s name",
+    "chipChosen": "Card selected",
+    "saved": {
+      "one": "Done: {count} post recognized with the new selectors.",
+      "other": "Done: {count} posts recognized with the new selectors."
+    },
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Yes, continue",
+    "retry": "Try again",
+    "save": "Save selectors",
+    "cardMsg": "Click a post in the feed",
+    "cardHint": "The frame snaps to the card on its own. You can scroll the page. Press Esc to exit.",
+    "textMsgOk": "Is the text in green correct?",
+    "textHint": "If not, click the right text inside the card.",
+    "authorMsgOk": "Is the name in purple the author?",
+    "authorHint": "If not, click the right name inside the card.",
+    "failMsg": "Couldn’t derive reliable selectors from this card.",
+    "failHint": "Try another post, preferably one without images or comment previews.",
+    "found": {
+      "one": "{count} post recognized on this page",
+      "other": "{count} posts recognized on this page"
+    },
+    "foundHintOk": "Here are some authors found with the new selectors:",
+    "foundHintLow": "Few results: scroll to load more posts and try again, or save anyway.",
+    "noName": "(no name)"
+  }
+}

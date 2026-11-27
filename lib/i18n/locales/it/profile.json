@@ -1,0 +1,102 @@
+{
+  "axis": {
+    "technical": "Tecnico",
+    "curious": "Curioso",
+    "ironic": "Ironico",
+    "empathetic": "Empatico",
+    "concise": "Sintetico"
+  },
+  "radar": {
+    "aria": "Impronta di stile: {axes}",
+    "ariaEstimate": "Impronta di stile (stima): {axes}"
+  },
+  "relationPlural": {
+    "lead": "Lead",
+    "colleague": "Colleghi",
+    "competitor": "Competitor",
+    "watch": "Da seguire"
+  },
+  "ago": {
+    "today": "oggi",
+    "yesterday": "ieri",
+    "days": {
+      "one": "{count} giorno fa",
+      "other": "{count} giorni fa"
+    }
+  },
+  "summary": {
+    "who": {
+      "lead": "i lead",
+      "colleague": "i colleghi",
+      "competitor": "i competitor",
+      "watch": "le persone che segui"
+    },
+    "interactWithTopics": "Interagisci soprattutto con {who} su {topics}.",
+    "interactWith": "Interagisci soprattutto con {who}.",
+    "interactTopics": "Interagisci soprattutto su {topics}.",
+    "short": "Scrivi commenti brevi.",
+    "shortQ": "Scrivi commenti brevi, spesso con una domanda.",
+    "mid": "Scrivi commenti di media lunghezza.",
+    "midQ": "Scrivi commenti di media lunghezza, spesso con una domanda.",
+    "long": "Scrivi commenti articolati.",
+    "longQ": "Scrivi commenti articolati, spesso con una domanda.",
+    "fallback": "Il profilo si arricchisce a ogni commento, reazione e valutazione."
+  },
+  "sentiment": {
+    "positive": "Ti fermi soprattutto su post positivi: traguardi, lezioni, buone notizie.",
+    "negative": "Ti attirano i post critici e le discussioni accese.",
+    "neutral": "Interagisci con post di ogni tono, senza preferenze nette.",
+    "aria": "Sentiment medio dei post",
+    "critical": "Critici",
+    "neutralLabel": "Neutri",
+    "positiveLabel": "Positivi"
+  },
+  "accuracy": {
+    "thisWeek": "questa settimana",
+    "thisWeekWas": "questa settimana · era {rate} il {date}",
+    "note": "Bozze usate senza modifiche o valutate con il sì, per settimana."
+  },
+  "empty": {
+    "title": "Il tuo profilo prende forma qui",
+    "body": "Reagisci o commenta qualche post su LinkedIn, oppure valuta un po’ di proposte: impari tu, impara anche Tandem.",
+    "cta": "Inizia ad allenare"
+  },
+  "headline": "Il tuo modo di esserci su LinkedIn",
+  "metric": {
+    "comments": "Commenti",
+    "reactions": "Reazioni",
+    "accepted": "Proposte accettate"
+  },
+  "synth": {
+    "status": "Sintesi AI di {ago} · {updates}",
+    "updates": {
+      "one": "{count} novità da allora",
+      "other": "{count} novità da allora"
+    },
+    "upToDate": "aggiornata",
+    "local": "Stima locale · la sintesi AI usa il tuo provider",
+    "loading": "Analizzo…",
+    "refresh": "Aggiorna",
+    "run": "Sintesi AI",
+    "error": "Sintesi non riuscita: {message}",
+    "unknown": "Errore sconosciuto.",
+    "needData": "Servono almeno qualche commento o reazione."
+  },
+  "learned": "L’AI ha imparato che",
+  "topics": {
+    "title": "I tuoi temi",
+    "window": "ultime 4 settimane",
+    "tooltip": "{recent} nelle ultime 4 settimane, {previous} nelle 4 precedenti",
+    "up": "in crescita",
+    "down": "in calo"
+  },
+  "reactions": {
+    "title": "Come reagisci",
+    "count": {
+      "one": "{count} reazione",
+      "other": "{count} reazioni"
+    }
+  },
+  "with": "Con chi e su cosa",
+  "accuracyTitle": "Quanto ti somigliano le proposte"
+}

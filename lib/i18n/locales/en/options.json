@@ -2,5 +2,187 @@
   "language": {
     "label": "Interface language",
     "auto": "Same as browser"
+  },
+  "sections": {
+    "providers": "AI providers",
+    "profiles": "Profiles",
+    "memory": "Memory",
+    "autoscroll": "Auto-scroll",
+    "filters": "Filters",
+    "privacy": "Privacy & data"
+  },
+  "perms": {
+    "message": "Tandem needs access to read your LinkedIn feed and reach the AI providers.",
+    "grant": "Grant permissions"
+  },
+  "memory": {
+    "title": "Memory",
+    "sub": "Everything Tandem learns from you stays in this browser. Choose here how much to use it and how to search it."
+  },
+  "outputLanguage": {
+    "auto": "Same as the post"
+  },
+  "goals": {
+    "leads": "leads and visibility",
+    "employerBranding": "employer branding",
+    "networking": "networking",
+    "thoughtLeadership": "thought leadership"
+  },
+  "providers": {
+    "title": "AI providers",
+    "sub": "Keys stay in this browser and are only used to call the provider you choose.",
+    "active": "Active",
+    "configured": "Configured",
+    "notConfigured": "Not configured",
+    "baseUrl": "Base URL (OpenAI-compatible)",
+    "ollamaHint": "For Ollama, start it with {cmd}.",
+    "apiKey": "API key",
+    "apiKeyOptional": "API key (optional)",
+    "model": "Model",
+    "modelCli": "CLI default",
+    "modelId": "Model ID",
+    "batchSize": "Posts per batch",
+    "verifying": "Checking…",
+    "test": "Test connection",
+    "use": "Use this provider",
+    "connected": "Connected · {seconds} s",
+    "nativeDenied": "\"Native messaging\" permission denied",
+    "originDenied": "Permission denied for {origin}"
+  },
+  "claudeCode": {
+    "warning": "Uses your Claude Code login through the {cli} CLI installed on this computer. For personal use only and at your own risk: headless use consumes your subscription’s programmatic credit, and it is unclear whether Anthropic’s rules allow a wrapper like this. Slower than the APIs: every batch starts a process.",
+    "step1": "Check that {cli} works in your terminal and that you are logged in.",
+    "step2": "From the project folder, run {cmd}. It registers the host for Chrome, Dia, Arc, Edge, Brave and Firefox.",
+    "step3": "Restart the browser, then press “Test connection” and grant the permission.",
+    "note": "The CLI runs without tools (no commands, files or web), in an empty temporary folder, ignoring your settings and hooks."
+  },
+  "relations": {
+    "title": "Who is who",
+    "desc": "Matched against the name and headline of whoever posts, before analysis. Posts are tagged as {colleague}, {competitor}, {lead} or {watch}, and the AI adapts its strategy accordingly.",
+    "myCompany": "Your company (and name variants)",
+    "myCompanyPh": "Webion, Webion Ltd",
+    "myCompanyHelp": "Anyone who mentions it in their headline is a colleague.",
+    "colleagues": "Colleagues by name",
+    "colleaguesPh": "Jane Smith",
+    "competitors": "Competitors",
+    "companyPh": "Company name",
+    "leadRoles": "Leads: roles",
+    "leadRolesPh": "CTO, Head of IT",
+    "leadIndustries": "Leads: industries",
+    "leadIndustriesPh": "Fintech, Manufacturing",
+    "leadCompanies": "Leads: target companies",
+    "watchlist": "People to follow",
+    "watchlistPh": "Full name",
+    "watchlistHelp": "Partners, influencers, warm prospects: the AI prefers to comment.",
+    "amplify": "Always support colleagues (repost or react)",
+    "noRepost": "Never repost competitors"
+  },
+  "profiles": {
+    "title": "Profiles",
+    "sub": "The active profile drives which posts are picked and the tone of the suggestions.",
+    "activeTag": "· active",
+    "add": "New",
+    "newName": "New profile",
+    "name": "Name",
+    "about": "Who you are / who you are as a team",
+    "aboutPh": "Software house: .NET development, Flutter apps, AI integrations for SMEs.",
+    "topics": "Topics of interest",
+    "topicPh": "Add a topic and press Enter",
+    "remove": "Remove {name}",
+    "goal": "Goal",
+    "tone": "Tone",
+    "language": "Language",
+    "avoid": "Avoid",
+    "avoidPh": "Politics, direct competitors, recruiting posts",
+    "examples": "Examples of your comments (one per line, optional)",
+    "minRelevance": "Minimum relevance threshold",
+    "makeActive": "Make active",
+    "delete": "Delete profile"
+  },
+  "answers": {
+    "title": "Saved replies",
+    "intro": "Replies you copy or publish are saved with their context. The ones you wrote or picked weigh more: the AI uses them as style examples, without copying them.",
+    "filterAll": "All {count}",
+    "filterMine": "Yours {count}",
+    "filterAi": "AI drafts {count}",
+    "empty": "No replies yet. Use “Copy and open” in the panel, publish a comment or save a draft you wrote.",
+    "deletedProfile": "Deleted profile",
+    "repost": "repost",
+    "comment": "comment",
+    "usedCount": {
+      "one": "used {count} time",
+      "other": "used {count} times"
+    },
+    "weight": "weight {weight}",
+    "unstar": "Remove from examples",
+    "star": "Use as example",
+    "delete": "Delete"
+  },
+  "origin": {
+    "curated": "Saved by you",
+    "handwritten": "Written by you",
+    "ai_edited": "Edited draft",
+    "ai_used": "AI draft"
+  },
+  "autoscroll": {
+    "title": "Auto-scroll",
+    "sub": "Auto-scroll is optional and stops by itself at the limits or when you interact with the page. LinkedIn prohibits automation: use it sparingly.",
+    "maxPosts": "Max posts per session",
+    "maxMinutes": "Max minutes per session",
+    "minDelay": "Minimum pause between scrolls (s)",
+    "maxDelay": "Maximum pause between scrolls (s)"
+  },
+  "filters": {
+    "title": "Filters",
+    "sub": "These posts are dropped before analysis, without using any tokens.",
+    "skipPromoted": "Skip sponsored posts",
+    "minChars": "Minimum text length (characters)",
+    "blockedAuthors": "Authors to ignore (one per line)"
+  },
+  "diag": {
+    "title": "Queue diagnostics",
+    "unblock": "Unblock and retry",
+    "queued": "Queued",
+    "analyzing": "Analyzing",
+    "analyzingDetail": {
+      "one": "{count} post, started {ago}",
+      "other": "{count} posts, started {ago}"
+    },
+    "none": "none",
+    "ago": "{seconds} s ago",
+    "status": "Status",
+    "pausedUntilFixed": "Paused until you fix the configuration",
+    "pausedFor": "Paused for {seconds} s",
+    "running": "Running",
+    "lastError": "Last error",
+    "events": "Latest events",
+    "noEvents": "No events.",
+    "kind": {
+      "batch": "Sent",
+      "ok": "OK",
+      "retry": "Retry",
+      "paused": "Paused",
+      "error": "Error",
+      "recovered": "Recovered",
+      "unblock": "Unblocked",
+      "fallback": "Fallback",
+      "index": "Index"
+    }
+  },
+  "privacy": {
+    "title": "Privacy & data",
+    "badges": "Badges on feed posts",
+    "badgesHint": "Shows each post’s status on its card (collected, analyzing, suggestion) with a popover to copy the draft. Adds small elements to the LinkedIn page: turn it off to keep changes to the page to a minimum.",
+    "detection": "Post detection",
+    "customSelectors": "You are using custom selectors, set on {date}.",
+    "auto": "(automatic)",
+    "reset": "Restore default selectors",
+    "defaultSelectors": "Default selectors. If LinkedIn changes the page and posts are no longer detected, use the crosshair in the side panel to point at a card and recompute them.",
+    "point1": "Posts read and suggestions stay in this browser (IndexedDB).",
+    "point2": "Post text is only sent to the AI provider you chose, with your key.",
+    "point3": "Tandem never posts, comments or reacts on your behalf.",
+    "point4": "API keys are stored locally and are not synced across devices.",
+    "cleared": "Data deleted",
+    "clear": "Delete posts and suggestions"
   }
 }

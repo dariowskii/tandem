@@ -85,7 +85,7 @@ describe('indice vettoriale', () => {
   });
 
   it('timeout sull’embedding della query', async () => {
-    await expect(withTimeout(new Promise(() => {}), 20, 'Embedding')).rejects.toThrow('nessuna risposta');
+    await expect(withTimeout(new Promise(() => {}), 20, 'Embedding')).rejects.toThrow('no response');
   });
 });
 
@@ -147,7 +147,7 @@ describe('ripiego della RAG', async () => {
       expect(sim).toBeDefined();
       const scores = await sim!(post('Migrazione backend completata'), items);
       expect(scores.get('net')).toBeGreaterThan(0);
-      expect((await queueLogItem.getValue())[0]?.detail).toMatch(/lessicali/);
+      expect((await queueLogItem.getValue())[0]?.detail).toMatch(/lexical/);
     } finally {
       globalThis.fetch = original;
     }

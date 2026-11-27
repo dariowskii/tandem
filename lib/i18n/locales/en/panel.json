@@ -1,0 +1,222 @@
+{
+  "tabs": {
+    "me": "You",
+    "collected": "Collected",
+    "proposals": "Suggestions",
+    "train": "Train",
+    "history": "History"
+  },
+  "actionFilters": {
+    "all": "All",
+    "comment": "Comments",
+    "repost": "Reposts",
+    "react": "Reactions",
+    "aria": "{label}: {count}",
+    "groupLabel": "Action type"
+  },
+  "historyFilters": {
+    "all": "All",
+    "collected": "Collected",
+    "analyzed": "Analyzed",
+    "pending": "Queued",
+    "filtered": "Filtered",
+    "error": "Errors"
+  },
+  "relationFilters": {
+    "all": "All",
+    "colleague": "Colleagues",
+    "other": "Others"
+  },
+  "relation": {
+    "ruleTitle": "Profile rule: \"{rule}\"",
+    "inferredTitle": "Inferred by the model"
+  },
+  "header": {
+    "recalibrate": "Recalibrate post detection",
+    "recalibrateOffFeed": "Open the LinkedIn feed to recalibrate",
+    "settings": "Settings"
+  },
+  "risk": {
+    "title": "Before you turn on auto-scroll",
+    "body": "LinkedIn prohibits extensions that automate activity and may restrict your account. Scrolling stops on its own after {posts} posts or {minutes} minutes, or as soon as you touch the page.",
+    "confirm": "Got it, start",
+    "cancel": "Cancel"
+  },
+  "health": {
+    "title": "Can't recognize feed posts anymore",
+    "candidates": {
+      "one": "I found {count} card but can't read it. Point me to a post and I'll recalculate the selectors.",
+      "other": "I found {count} cards but can't read them. Point me to a post and I'll recalculate the selectors."
+    },
+    "changed": "LinkedIn may have changed the page. Point me to a post and I'll recalculate the selectors.",
+    "pick": "Select a card"
+  },
+  "error": {
+    "pausedTitle": "Temporary pause, retrying automatically",
+    "stoppedTitle": "Analysis stopped",
+    "retry": "Retry",
+    "providerSettings": "{provider} settings"
+  },
+  "collectedEmpty": {
+    "title": "Nothing to review",
+    "auto": "With automatic analysis, posts go straight to analysis.",
+    "manual": "Scroll your feed: the posts you read land here, and you choose which ones to analyze."
+  },
+  "history": {
+    "none": "No posts in this view.",
+    "detail": "{action} · {relevance}",
+    "detailDone": "{action} · {relevance} · done",
+    "detailDismissed": "{action} · {relevance} · dismissed",
+    "reanalyze": "Analyze again",
+    "openPost": "Open post",
+    "openPostTitle": "Open the post"
+  },
+  "state": {
+    "collected": "Collected",
+    "pending": "Queued",
+    "analyzed": "Analyzed",
+    "filtered": "Filtered",
+    "error": "Error"
+  },
+  "action": {
+    "comment": "Comment",
+    "repost": "Repost",
+    "react": "Reaction",
+    "skip": "Skipped"
+  },
+  "proposals": {
+    "sorted": "Sorted by relevance",
+    "sortedThreshold": "Sorted by relevance · threshold {threshold}",
+    "hideBelow": "Hide below threshold",
+    "showBelow": "+{count} below threshold"
+  },
+  "footer": {
+    "note": "Suggestions only: you do the posting",
+    "noteCustom": "Suggestions only: you do the posting · custom selectors",
+    "export": "Export"
+  },
+  "empty": {
+    "analyzing": {
+      "title": "Analyzing the posts you've read",
+      "body": "Suggestions will show up here as soon as they're ready."
+    },
+    "offFeed": {
+      "title": "No suggestions yet",
+      "body": "Open your LinkedIn feed and scroll: I'll analyze the posts you read.",
+      "open": "Open the feed"
+    },
+    "waiting": {
+      "title": "Scroll your feed",
+      "body": "Every post that stays visible for at least a second gets analyzed."
+    },
+    "done": {
+      "title": "All done here",
+      "body": "You've handled all the suggestions in this section."
+    },
+    "showHidden": {
+      "one": "Show {count} suggestion below the threshold",
+      "other": "Show {count} suggestions below the threshold"
+    }
+  },
+  "status": {
+    "paused": "Paused",
+    "analyzing": "Analyzing",
+    "listeningAuto": "Analyzing as you scroll",
+    "listeningManual": "Collecting as you scroll",
+    "idle": "Open the feed to start",
+    "seen": {
+      "one": "{count} seen",
+      "other": "{count} seen"
+    },
+    "collected": "Collected",
+    "queued": "Queued",
+    "analyzingStep": "Analyzing",
+    "proposals": "Suggestions",
+    "autoAnalysis": "Auto-analysis",
+    "autoAnalysisHint": "When on, every post you read is analyzed right away. When off, posts are only collected and you choose what to analyze.",
+    "autoscroll": "Auto-scroll",
+    "autoscrollHint": "Scrolls the feed for you, with limits on posts and minutes",
+    "autoscrollNeedsFeed": "Open the LinkedIn feed in this window"
+  },
+  "context": {
+    "profile": "Active profile",
+    "defaultModel": "default model",
+    "defaultShort": "default",
+    "toConfigure": "not set up"
+  },
+  "card": {
+    "relevance": "Relevance {value}/100",
+    "showLess": "Show less",
+    "showMore": "Show more",
+    "saveExample": "Save as example",
+    "saved": "Saved",
+    "savedTitle": "Saved to your reply library",
+    "saveExampleTitle": "Save as example: the AI will learn from this reply",
+    "copy": "Copy",
+    "copiedTitle": "Copied",
+    "copyTitle": "Copy text",
+    "done": "Done",
+    "doneTitle": "Mark as done",
+    "moreActions": "More actions",
+    "openPost": "Open post",
+    "searchPost": "Find the post",
+    "regenerate": "Regenerate suggestion",
+    "dismiss": "Dismiss",
+    "leadSignal": "Lead signal:",
+    "commentDraft": "Comment draft",
+    "repostText": "Repost text",
+    "copyOpening": "Copied, opening…",
+    "copyAndOpen": "Copy and open",
+    "reactionTitle": "Reaction to leave along with it",
+    "reactionOpenTitle": "{reaction}: open the post"
+  },
+  "collected": {
+    "select": "Select post by {name}",
+    "collapse": "Collapse",
+    "expand": "Read more",
+    "analyze": "Analyze",
+    "analyzeTitle": "Analyze this post (A)",
+    "discard": "Dismiss",
+    "discardTitle": "Dismiss (D)",
+    "title": {
+      "one": "{count} post collected",
+      "other": "{count} posts collected"
+    },
+    "titleFiltered": {
+      "one": "{count} filtered post collected",
+      "other": "{count} filtered posts collected"
+    },
+    "estimate": {
+      "one": "Analyzing all ≈ {count} request",
+      "other": "Analyzing all ≈ {count} requests"
+    },
+    "none": "None",
+    "all": "All",
+    "analyzeAll": "Analyze all",
+    "analyzeThese": "Analyze these",
+    "emptyCategory": "No collected posts in this category.",
+    "shortcuts": "J/K to move · X select · A analyze · D dismiss",
+    "selected": {
+      "one": "{count} selected",
+      "other": "{count} selected"
+    },
+    "analyzeSelected": "Analyze ({count} req.)"
+  },
+  "setup": {
+    "title": "Get started",
+    "step1": "Connect an AI model",
+    "step2": "Tell us who you are and what you care about",
+    "step3": "Open the feed and scroll",
+    "apiKey": "{provider} API key",
+    "keyPlaceholder": "{provider} key",
+    "save": "Save",
+    "cliBody": "Uses the {claude} login on this computer. First run {cmd} and restart the browser.",
+    "useClaudeCode": "Use Claude Code",
+    "otherProviders": "Other providers (OpenAI, Gemini, OpenRouter, local)",
+    "completeProfile": "Complete your profile",
+    "openLinkedinFeed": "Open the LinkedIn feed",
+    "errAnthropicKey": "Anthropic keys start with sk-ant-",
+    "errKeyShort": "Key too short",
+    "errNativeMessaging": "The \"native messaging\" permission is needed to talk to the CLI."
+  }
+}

@@ -1,5 +1,6 @@
 import { Check, Flame, GalleryVerticalEnd, Heart, Loader2, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { t } from '@/lib/i18n';
 import type { PostRecord } from '@/lib/db';
 import { preferenceItem, rulesFrom } from '@/lib/memory/preference';
 import { listInteractions } from '@/lib/memory/store';
@@ -57,9 +58,9 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
       const added = labels.find((l) => !knownRules.current!.has(l));
       if (added) {
         setFreshRule(added);
-        const t = window.setTimeout(() => setFreshRule(null), 4200);
+        const timer = window.setTimeout(() => setFreshRule(null), 4200);
         knownRules.current = new Set(labels);
-        return () => window.clearTimeout(t);
+        return () => window.clearTimeout(timer);
       }
     }
     knownRules.current = new Set(labels);
@@ -84,9 +85,9 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
     setGen({ kind: 'loading' });
     try {
       const res = (await browser.runtime.sendMessage({ type: 'train:variants', limit: 10 })) as { ok: boolean; count?: number; error?: string } | undefined;
-      if (!res) setGen({ kind: 'error', message: 'Nessuna risposta dal background.' });
+      if (!res) setGen({ kind: 'error', message: t('trainer.gen.noResponse') });
       else if (res.ok) setGen({ kind: 'done', count: res.count ?? 0 });
-      else setGen({ kind: 'error', message: res.error ?? 'Errore sconosciuto.' });
+      else setGen({ kind: 'error', message: res.error ?? t('trainer.gen.unknown') });
     } catch (err) {
       setGen({ kind: 'error', message: err instanceof Error ? err.message : String(err) });
     }
@@ -118,13 +119,13 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
 
   return (
     <div className="flex flex-col gap-3">
-      <section className="flex flex-col gap-2" aria-label="Avanzamento">
+      <section className="flex flex-col gap-2" aria-label={t('trainer.progress')}>
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-[14px] font-semibold">Allena le tue risposte</h2>
+          <h2 className="text-[14px] font-semibold">{t('trainer.title')}</h2>
           {stats.streak > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#b24020] dark:text-[#f5987e]" title="Giorni consecutivi con almeno una valutazione">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#b24020] dark:text-[#f5987e]" title={t('trainer.streak.title')}>
               <Flame size={12} className="fill-current" />
-              {stats.streak === 1 ? '1 giorno' : `${stats.streak} giorni di fila`}
+              {t('trainer.streak.days', { count: stats.streak })}
             </span>
           )}
         </div>
@@ -135,7 +136,7 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
             aria-valuemin={0}
             aria-valuemax={DAILY_GOAL}
             aria-valuenow={Math.min(stats.today, DAILY_GOAL)}
-            aria-label="Valutazioni di oggi"
+            aria-label={t('trainer.today')}
           >
             <div
               className={cx('h-full rounded-full transition-[width] duration-500 ease-out', goal >= 1 ? 'bg-green-600' : 'bg-sky-600 dark:bg-sky-300')}
@@ -143,22 +144,23 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
             />
           </div>
           <span className="text-[11px] text-neutral-600 tabular-nums dark:text-neutral-400">
-            {stats.today}/{DAILY_GOAL} oggi
+            {t('trainer.todayCount', { count: stats.today, goal: DAILY_GOAL })}
           </span>
         </div>
         <p className="text-xs text-neutral-600 dark:text-neutral-400">
           {freshRule ? (
             <span key={freshRule} className="inline-flex items-center gap-1 font-medium text-green-700 dark:text-green-400" style={{ animation: 'ix-rise 260ms cubic-bezier(.2,.8,.2,1) both' }}>
-              <Sparkles size={12} /> Imparato: {freshRule.charAt(0).toLowerCase() + freshRule.slice(1)}
+              <Sparkles size={12} /> {t('trainer.learned', { rule: freshRule.charAt(0).toLowerCase() + freshRule.slice(1) })}
             </span>
           ) : rules.length ? (
             <>
-              Finora ho capito che: <span className="text-neutral-900 dark:text-neutral-100">{rules.slice(0, 2).map((r) => r.label.toLowerCase()).join(' · ')}</span>
+              {t('trainer.understoodPrefix')}{' '}
+              <span className="text-neutral-900 dark:text-neutral-100">{rules.slice(0, 2).map((r) => r.label.toLowerCase()).join(' · ')}</span>
             </>
           ) : samples > 0 ? (
-            `Ancora ${Math.max(1, 8 - samples)} valutazioni e inizio a trovare le tue regole.`
+            t('trainer.remaining', { count: Math.max(1, 8 - samples) })
           ) : (
-            'Scorri a destra le risposte che scriveresti tu, a sinistra le altre.'
+            t('trainer.hint')
           )}
         </p>
       </section>
@@ -187,8 +189,8 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
           <div className="flex items-center justify-center gap-5">
             <button
               type="button"
-              aria-label="Non la scriverei (freccia sinistra)"
-              title="Non la scriverei (←)"
+              aria-label={t('trainer.dislike.aria')}
+              title={t('trainer.dislike.title')}
               onClick={() => topRef.current?.dislike()}
               disabled={phase === 'leaving'}
               className="flex size-13 items-center justify-center rounded-full bg-white text-red-600 shadow-[0_0_0_1px_rgba(140,140,140,.3),0_2px_6px_rgba(0,0,0,.08)] transition-[transform,background-color] hover:bg-red-50 active:scale-90 disabled:opacity-40 dark:bg-neutral-900 dark:text-red-400 dark:hover:bg-red-950"
@@ -200,14 +202,14 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
               onClick={skip}
               disabled={queue.length < 2 || phase !== 'idle'}
               className="rounded-full px-2 py-1 text-[11px] font-semibold text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-0 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-              title="Rimanda in fondo (S)"
+              title={t('trainer.skipTitle')}
             >
-              Salta
+              {t('trainer.skip')}
             </button>
             <button
               type="button"
-              aria-label="La scriverei (freccia destra)"
-              title="La scriverei (→)"
+              aria-label={t('trainer.like.aria')}
+              title={t('trainer.like.title')}
               onClick={() => topRef.current?.like()}
               disabled={phase !== 'idle'}
               className="flex size-13 items-center justify-center rounded-full bg-white text-green-600 shadow-[0_0_0_1px_rgba(140,140,140,.3),0_2px_6px_rgba(0,0,0,.08)] transition-[transform,background-color] hover:bg-green-50 active:scale-90 disabled:opacity-40 dark:bg-neutral-900 dark:text-green-400 dark:hover:bg-green-950"
@@ -216,7 +218,7 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
             </button>
           </div>
           <p className="text-center text-[11px] text-neutral-500">
-            {phase === 'stars' ? 'Tasti 1–5 per le stelle · Esc per saltarle' : `← no · → sì · ${queue.length} da valutare`}
+            {phase === 'stars' ? t('trainer.keys.stars') : t('trainer.keys.swipe', { count: queue.length })}
           </p>
         </>
       ) : (
@@ -226,24 +228,24 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
               <span className="flex size-10 items-center justify-center rounded-full bg-green-50 text-green-600 dark:bg-green-950 dark:text-green-400">
                 <Check size={20} strokeWidth={2.5} />
               </span>
-              <p className="mt-1 text-[14px] font-semibold">Hai valutato tutto</p>
+              <p className="mt-1 text-[14px] font-semibold">{t('trainer.allDone.title')}</p>
               <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                {stats.today} {stats.today === 1 ? 'valutazione' : 'valutazioni'} oggi. Le prossime proposte terranno conto dei tuoi gusti.
+                {t('trainer.allDone.body', { count: stats.today })}
               </p>
             </>
           ) : (
             <>
               <GalleryVerticalEnd size={20} className="text-neutral-400" />
-              <p className="mt-1 text-[13px] font-medium">Ancora niente da allenare</p>
+              <p className="mt-1 text-[13px] font-medium">{t('trainer.empty.title')}</p>
               <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                {hasProposals ? 'Genera qualche variante delle proposte per avere carte da valutare.' : 'Analizza qualche post: le bozze di commento arrivano qui da valutare.'}
+                {hasProposals ? t('trainer.empty.withProposals') : t('trainer.empty.withoutProposals')}
               </p>
             </>
           )}
           {analyzable && (
             <button className={cx(btnPrimary, 'mt-3')} onClick={() => void generate()} disabled={gen.kind === 'loading'}>
               {gen.kind === 'loading' ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
-              {gen.kind === 'loading' ? 'Genero le varianti…' : 'Genera altre varianti'}
+              {gen.kind === 'loading' ? t('trainer.gen.loading') : t('trainer.gen.more')}
             </button>
           )}
         </div>
@@ -253,18 +255,18 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
         <div className="flex justify-center">
           <button className={btn} onClick={() => void generate()} disabled={gen.kind === 'loading'}>
             {gen.kind === 'loading' ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
-            {gen.kind === 'loading' ? 'Genero le varianti…' : 'Genera altre varianti'}
+            {gen.kind === 'loading' ? t('trainer.gen.loading') : t('trainer.gen.more')}
           </button>
         </div>
       )}
       {gen.kind === 'done' && (
         <p className="text-center text-[11px] text-green-700 dark:text-green-400" role="status">
-          {gen.count ? `Pronte le varianti per ${gen.count} post.` : 'Nessun post nuovo da variare.'}
+          {gen.count ? t('trainer.gen.done', { count: gen.count }) : t('trainer.gen.none')}
         </p>
       )}
       {gen.kind === 'error' && (
         <p className="text-center text-[11px] text-red-600 dark:text-red-400" role="alert">
-          Varianti non generate: {gen.message}
+          {t('trainer.gen.error', { message: gen.message })}
         </p>
       )}
     </div>

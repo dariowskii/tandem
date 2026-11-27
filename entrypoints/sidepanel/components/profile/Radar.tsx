@@ -1,12 +1,11 @@
+import { t } from '@/lib/i18n';
 import { TONE_AXES, type ToneAxes } from '@/lib/memory/profile';
 
-export const AXIS_LABELS: Record<keyof ToneAxes, string> = {
-  technical: 'Tecnico',
-  curious: 'Curioso',
-  ironic: 'Ironico',
-  empathetic: 'Empatico',
-  concise: 'Sintetico',
-};
+/** Etichette tradotte (getter: seguono la lingua corrente). */
+export const AXIS_LABELS = Object.defineProperties(
+  {} as Record<keyof ToneAxes, string>,
+  Object.fromEntries(TONE_AXES.map((k) => [k, { enumerable: true, get: () => t(`profile.axis.${k}`) }])),
+);
 
 const SIZE = 220;
 const C = SIZE / 2;
@@ -24,7 +23,7 @@ export function Radar({ axes, estimate }: { axes: ToneAxes; estimate?: boolean }
   const shape = TONE_AXES.map((k, i) => point(i, R * Math.max(0.06, axes[k])).join(',')).join(' ');
   const label = TONE_AXES.map((k) => `${AXIS_LABELS[k]} ${Math.round(axes[k] * 100)}%`).join(', ');
   return (
-    <svg viewBox={`${-PAD} 0 ${SIZE + PAD * 2} ${SIZE - 16}`} className="mx-auto block w-full max-w-[300px]" role="img" aria-label={`Impronta di stile${estimate ? ' (stima)' : ''}: ${label}`}>
+    <svg viewBox={`${-PAD} 0 ${SIZE + PAD * 2} ${SIZE - 16}`} className="mx-auto block w-full max-w-[300px]" role="img" aria-label={t(estimate ? 'profile.radar.ariaEstimate' : 'profile.radar.aria', { axes: label })}>
       <g transform="translate(0,-4)">
         {[1 / 3, 2 / 3, 1].map((f) => (
           <polygon

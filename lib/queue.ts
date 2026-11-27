@@ -7,6 +7,7 @@ import { getPost, getSnapshot, listPosts, updatePosts } from './db';
 import { ConfigError, createProvider, RetryableError } from './providers';
 import { getActiveProfile, getProviderConfig, settingsItem, statusItem, type RuntimeStatus } from './settings';
 import type { RawPost } from './types';
+import { t } from '@/lib/i18n';
 
 /** Batch in volo da più di così si considera perso (worker terminato). */
 export const STALE_INFLIGHT_MS = 2 * 60_000;
@@ -96,7 +97,7 @@ const STUCK_RUN_MS = 7 * 60_000;
  */
 export async function flush(now: () => number = Date.now): Promise<void> {
   if (runningSince && now() - runningSince < STUCK_RUN_MS) return;
-  if (runningSince) await logEvent('recovered', 'Flush bloccato da più di 7 minuti: riavviato');
+  if (runningSince) await logEvent('recovered', t('diagnostics.queue.stuck', { minutes: STUCK_RUN_MS / 60_000 }));
   runningSince = now();
   const running = runningSince;
   try {
@@ -118,7 +119,7 @@ export async function reconcile(): Promise<number> {
   const orphans = records.filter((r) => r.state === 'pending' && !known.has(r.urn)).map((r) => r.urn);
   if (orphans.length) {
     await enqueue(orphans);
-    await logEvent('recovered', `${orphans.length} post in attesa rimessi in coda`);
+    await logEvent('recovered', t('diagnostics.queue.orphans', { count: orphans.length }));
   }
   return orphans.length;
 }
@@ -131,8 +132,8 @@ export async function unblockQueue(): Promise<void> {
   await backoffItem.setValue({ until: 0, attempt: 0 });
   runningSince = 0;
   await reconcile();
-  await syncStatus({ lastError: null });
-  await logEvent('unblock', 'Coda sbloccata manualmente');
+  await syncStatus({ lastError: null, retrying: false });
+  await logEvent('unblock', t('diagnostics.queue.unblocked'));
 }
 
 async function processOne(now: () => number): Promise<boolean> {
@@ -180,19 +181,19 @@ async function processOne(now: () => number): Promise<boolean> {
     const providerId = settings.activeProvider;
     const provider = createProvider(providerId, await getProviderConfig(providerId));
     const t0 = now();
-    await logEvent('batch', `${posts.length} post → ${providerId}`);
+    await logEvent('batch', t('diagnostics.queue.batch', { count: posts.length, provider: providerId }));
     const { suggestions, model } = await provider.analyze(posts, profile);
-    await logEvent('ok', `${suggestions.length}/${posts.length} suggerimenti in ${Math.round((now() - t0) / 1000)} s (${model})`);
+    await logEvent('ok', t('diagnostics.queue.ok', { done: suggestions.length, total: posts.length, seconds: Math.round((now() - t0) / 1000), model }));
     const byUrn = new Map(suggestions.map((s) => [s.postId, s]));
     await updatePosts(batchUrns, (rec) => {
       const suggestion = byUrn.get(rec.urn);
       return suggestion
         ? { state: 'analyzed', suggestion, model, profileId: profile.id, analyzedAt: now(), error: undefined, editedText: undefined }
-        : { state: 'error', error: 'Nessun suggerimento restituito per questo post' };
+        : { state: 'error', error: t('errors.noSuggestion') };
     });
     await backoffItem.setValue({ until: 0, attempt: 0 });
     await inflightItem.setValue(null);
-    await syncStatus({ lastError: null });
+    await syncStatus({ lastError: null, retrying: false });
     return true;
   } catch (err) {
     await inflightItem.setValue(null);
@@ -202,18 +203,18 @@ async function processOne(now: () => number): Promise<boolean> {
       await logEvent('paused', message);
       await backoffItem.setValue({ until: PAUSED, attempt: 0 });
       await enqueue(batchUrns, { front: true });
-      await syncStatus({ lastError: message });
+      await syncStatus({ lastError: message, retrying: false });
     } else if (err instanceof RetryableError) {
       const attempt = backoff.attempt + 1;
       const delay = Math.min(err.retryAfterMs ?? 2 ** attempt * 5_000, MAX_BACKOFF_MS);
-      await logEvent('retry', `${message} (nuovo tentativo tra ${Math.round(delay / 1000)} s)`);
+      await logEvent('retry', t('diagnostics.queue.retryLog', { message, seconds: Math.round(delay / 1000) }));
       await backoffItem.setValue({ until: now() + delay, attempt });
       await enqueue(batchUrns, { front: true });
-      await syncStatus({ lastError: `${message}. Nuovo tentativo tra ${Math.round(delay / 1000)} s` });
+      await syncStatus({ retrying: true, lastError: t('diagnostics.queue.retryStatus', { message, seconds: Math.round(delay / 1000) }) });
     } else {
       await logEvent('error', message);
       await updatePosts(batchUrns, () => ({ state: 'error', error: message }));
-      await syncStatus({ lastError: message });
+      await syncStatus({ lastError: message, retrying: false });
     }
     return false;
   }
@@ -227,7 +228,7 @@ export async function retryAll(): Promise<void> {
     await updatePosts(errored, () => ({ state: 'pending', error: undefined }));
     await enqueue(errored);
   }
-  await syncStatus({ lastError: null });
+  await syncStatus({ lastError: null, retrying: false });
 }
 
 /** Azzera solo il backoff (es. dopo aver cambiato chiave o provider). */

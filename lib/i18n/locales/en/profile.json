@@ -1,0 +1,102 @@
+{
+  "axis": {
+    "technical": "Technical",
+    "curious": "Curious",
+    "ironic": "Ironic",
+    "empathetic": "Empathetic",
+    "concise": "Concise"
+  },
+  "radar": {
+    "aria": "Style fingerprint: {axes}",
+    "ariaEstimate": "Style fingerprint (estimate): {axes}"
+  },
+  "relationPlural": {
+    "lead": "Leads",
+    "colleague": "Colleagues",
+    "competitor": "Competitors",
+    "watch": "Following"
+  },
+  "ago": {
+    "today": "today",
+    "yesterday": "yesterday",
+    "days": {
+      "one": "{count} day ago",
+      "other": "{count} days ago"
+    }
+  },
+  "summary": {
+    "who": {
+      "lead": "leads",
+      "colleague": "colleagues",
+      "competitor": "competitors",
+      "watch": "people you follow"
+    },
+    "interactWithTopics": "You mostly engage with {who} about {topics}.",
+    "interactWith": "You mostly engage with {who}.",
+    "interactTopics": "You mostly engage about {topics}.",
+    "short": "You write short comments.",
+    "shortQ": "You write short comments, often with a question.",
+    "mid": "You write medium-length comments.",
+    "midQ": "You write medium-length comments, often with a question.",
+    "long": "You write well-developed comments.",
+    "longQ": "You write well-developed comments, often with a question.",
+    "fallback": "Your profile grows with every comment, reaction and rating."
+  },
+  "sentiment": {
+    "positive": "You mostly stop on positive posts: milestones, lessons, good news.",
+    "negative": "You're drawn to critical posts and heated discussions.",
+    "neutral": "You engage with posts of every tone, with no clear preference.",
+    "aria": "Average post sentiment",
+    "critical": "Critical",
+    "neutralLabel": "Neutral",
+    "positiveLabel": "Positive"
+  },
+  "accuracy": {
+    "thisWeek": "this week",
+    "thisWeekWas": "this week · was {rate} on {date}",
+    "note": "Drafts used unchanged or rated yes, per week."
+  },
+  "empty": {
+    "title": "Your profile takes shape here",
+    "body": "React to or comment on a few LinkedIn posts, or rate some suggestions: you learn, and so does Tandem.",
+    "cta": "Start training"
+  },
+  "headline": "Your way of showing up on LinkedIn",
+  "metric": {
+    "comments": "Comments",
+    "reactions": "Reactions",
+    "accepted": "Suggestions accepted"
+  },
+  "synth": {
+    "status": "AI summary from {ago} · {updates}",
+    "updates": {
+      "one": "{count} new item since then",
+      "other": "{count} new items since then"
+    },
+    "upToDate": "up to date",
+    "local": "Local estimate · the AI summary uses your provider",
+    "loading": "Analyzing…",
+    "refresh": "Refresh",
+    "run": "AI summary",
+    "error": "Summary failed: {message}",
+    "unknown": "Unknown error.",
+    "needData": "At least a few comments or reactions are needed."
+  },
+  "learned": "What the AI has learned",
+  "topics": {
+    "title": "Your topics",
+    "window": "last 4 weeks",
+    "tooltip": "{recent} in the last 4 weeks, {previous} in the previous 4",
+    "up": "trending up",
+    "down": "trending down"
+  },
+  "reactions": {
+    "title": "How you react",
+    "count": {
+      "one": "{count} reaction",
+      "other": "{count} reactions"
+    }
+  },
+  "with": "Who and what about",
+  "accuracyTitle": "How much your suggestions sound like you"
+}

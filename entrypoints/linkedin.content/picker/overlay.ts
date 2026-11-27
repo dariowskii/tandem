@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { selectorOverridesItem } from '@/lib/settings';
 import { DEFAULT_SELECTORS } from '../selectors';
 import { guessAuthorElement, guessTextElement, inferSelectors, snapToCard, type InferenceResult } from './infer';
@@ -6,7 +7,7 @@ import { PICKER_CSS } from './styles';
 type Step = 'card' | 'text' | 'author' | 'review';
 interface Rect { x: number; y: number; w: number; h: number }
 
-const STEP_LABELS: Record<Exclude<Step, 'review'>, string> = { card: 'Card', text: 'Testo', author: 'Autore' };
+const stepLabel = (s: Exclude<Step, 'review'>): string => t(`content.picker.step${s === 'card' ? 'Card' : s === 'text' ? 'Text' : 'Author'}`);
 const PAD = 6;
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -81,8 +82,8 @@ export class SelectorPicker {
     this.root = this.host.attachShadow({ mode: 'closed' });
     const style = h('style');
     style.textContent = PICKER_CSS;
-    this.markText.append(h('span', '', 'Testo'));
-    this.markAuthor.append(h('span', '', 'Autore'));
+    this.markText.append(h('span', '', t('content.picker.markText')));
+    this.markAuthor.append(h('span', '', t('content.picker.markAuthor')));
     this.layer.append(h('div', 'scrim'), this.catcher, this.spot, this.markText, this.markAuthor, this.ring, this.chip, this.halo, this.dock);
     this.catcher.addEventListener('pointermove', this.onMove);
     this.catcher.addEventListener('click', this.onCatcherClick);
@@ -245,7 +246,7 @@ export class SelectorPicker {
   private async save(): Promise<void> {
     if (!this.result) return;
     await selectorOverridesItem.setValue(this.result.overrides);
-    this.dock.replaceChildren(h('div', 'msg ok', `Fatto: ${this.result.posts.length} post riconosciuti con i nuovi selettori.`));
+    this.dock.replaceChildren(h('div', 'msg ok', t('content.picker.saved', { count: this.result.posts.length })));
     setTimeout(() => this.close(true), reduceMotion() ? 400 : 1200);
   }
 
@@ -281,13 +282,13 @@ export class SelectorPicker {
   private chipLabel(): string {
     switch (this.step) {
       case 'card':
-        return 'Questa è una card';
+        return t('content.picker.chipCard');
       case 'text':
-        return 'Clicca il testo del post';
+        return t('content.picker.chipText');
       case 'author':
-        return 'Clicca il nome dell’autore';
+        return t('content.picker.chipAuthor');
       default:
-        return 'Card scelta';
+        return t('content.picker.chipChosen');
     }
   }
 
@@ -341,7 +342,7 @@ export class SelectorPicker {
       const idx = order.indexOf(this.step as Exclude<Step, 'review'>);
       const state = this.step === 'review' || i < idx ? 'done' : i === idx ? 'active' : '';
       const item = h('div', `step ${state}`);
-      item.append(h('i', '', state === 'done' ? '✓' : String(i + 1)), document.createTextNode(STEP_LABELS[s]));
+      item.append(h('i', '', state === 'done' ? '✓' : String(i + 1)), document.createTextNode(stepLabel(s)));
       steps.append(item);
     });
 
@@ -356,35 +357,35 @@ export class SelectorPicker {
       });
       return b;
     };
-    const cancel = btn('Annulla', () => this.close());
+    const cancel = btn(t('content.picker.cancel'), () => this.close());
 
     if (this.step === 'card') {
-      msg.textContent = 'Clicca su un post del feed';
-      hint.textContent = 'Il riquadro si aggancia da solo alla card. Puoi scorrere la pagina. Esc per uscire.';
+      msg.textContent = t('content.picker.cardMsg');
+      hint.textContent = t('content.picker.cardHint');
       row.append(h('div', 'grow'), cancel);
     } else if (this.step === 'text') {
-      msg.textContent = this.textEl ? 'Il testo in verde è corretto?' : 'Clicca il testo del post';
-      hint.textContent = 'Se non lo è, clicca il testo giusto dentro la card.';
-      row.append(btn('Indietro', () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn('Sì, avanti', () => this.next(), 'primary'));
+      msg.textContent = this.textEl ? t('content.picker.textMsgOk') : t('content.picker.chipText');
+      hint.textContent = t('content.picker.textHint');
+      row.append(btn(t('content.picker.back'), () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn(t('content.picker.next'), () => this.next(), 'primary'));
     } else if (this.step === 'author') {
-      msg.textContent = this.authorEl ? 'Il nome in viola è l’autore?' : 'Clicca il nome dell’autore';
-      hint.textContent = 'Se non lo è, clicca il nome giusto dentro la card.';
-      row.append(btn('Indietro', () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn('Sì, avanti', () => this.next(), 'primary'));
+      msg.textContent = this.authorEl ? t('content.picker.authorMsgOk') : t('content.picker.chipAuthor');
+      hint.textContent = t('content.picker.authorHint');
+      row.append(btn(t('content.picker.back'), () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn(t('content.picker.next'), () => this.next(), 'primary'));
     } else {
       const r = this.result;
       if (!r) {
         msg.className = 'msg err';
-        msg.textContent = 'Non riesco a ricavare selettori affidabili da questa card.';
-        hint.textContent = 'Prova con un altro post, meglio se senza immagini o commenti in anteprima.';
-        row.append(btn('Indietro', () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn('Riprova', () => this.back(), 'primary'));
+        msg.textContent = t('content.picker.failMsg');
+        hint.textContent = t('content.picker.failHint');
+        row.append(btn(t('content.picker.back'), () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn(t('content.picker.retry'), () => this.back(), 'primary'));
       } else {
         const n = r.posts.length;
         msg.className = `msg ${n >= 2 ? 'ok' : 'warn'}`;
-        msg.textContent = `${n} post riconosciuti su questa pagina`;
-        hint.textContent = n >= 2 ? 'Ecco alcuni autori trovati con i nuovi selettori:' : 'Pochi risultati: scorri per caricare altri post e riprova, oppure salva comunque.';
+        msg.textContent = t('content.picker.found', { count: n });
+        hint.textContent = n >= 2 ? t('content.picker.foundHintOk') : t('content.picker.foundHintLow');
         const sample = h('div', 'sample');
-        for (const p of r.posts.slice(0, 6)) sample.append(h('span', '', p.authorName || '(senza nome)'));
-        row.append(btn('Indietro', () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn('Salva selettori', () => void this.save(), 'primary'));
+        for (const p of r.posts.slice(0, 6)) sample.append(h('span', '', p.authorName || t('content.picker.noName')));
+        row.append(btn(t('content.picker.back'), () => this.back(), 'secondary'), h('div', 'grow'), cancel, btn(t('content.picker.save'), () => void this.save(), 'primary'));
         this.dock.replaceChildren(steps, msg, hint, sample, row);
         return;
       }

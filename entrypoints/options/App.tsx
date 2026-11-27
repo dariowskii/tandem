@@ -25,16 +25,16 @@ import {
 import { btn, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
 import { MemorySettings } from './MemorySettings';
-import { LANGUAGES as UI_LANGUAGES, t } from '@/lib/i18n';
+import { getLocale, LANGUAGES as UI_LANGUAGES, t } from '@/lib/i18n';
 
 type Section = 'providers' | 'profiles' | 'memory' | 'autoscroll' | 'filters' | 'privacy';
-const SECTIONS: { id: Section; label: string; icon: typeof Plug }[] = [
-  { id: 'providers', label: 'Provider AI', icon: Plug },
-  { id: 'profiles', label: 'Profili', icon: User },
-  { id: 'memory', label: 'Memoria', icon: Brain },
-  { id: 'autoscroll', label: 'Auto-scroll', icon: ArrowDownToLine },
-  { id: 'filters', label: 'Filtri', icon: Filter },
-  { id: 'privacy', label: 'Privacy e dati', icon: Lock },
+const SECTIONS: { id: Section; icon: typeof Plug }[] = [
+  { id: 'providers', icon: Plug },
+  { id: 'profiles', icon: User },
+  { id: 'memory', icon: Brain },
+  { id: 'autoscroll', icon: ArrowDownToLine },
+  { id: 'filters', icon: Filter },
+  { id: 'privacy', icon: Lock },
 ];
 
 const REQUIRED_ORIGINS = [
@@ -47,6 +47,25 @@ const REQUIRED_ORIGINS = [
 
 const label = 'flex flex-col gap-1 text-[13px]';
 const hint = 'text-neutral-500';
+
+const GOAL_KEYS: Record<string, string> = {
+  'lead e visibilità': 'options.goals.leads',
+  'employer branding': 'options.goals.employerBranding',
+  networking: 'options.goals.networking',
+  'thought leadership': 'options.goals.thoughtLeadership',
+};
+/** I valori salvati restano quelli inviati all'AI; qui si traduce solo come vengono mostrati. */
+const goalLabel = (g: string) => (GOAL_KEYS[g] ? t(GOAL_KEYS[g]) : g);
+
+/** Traduzione con segnaposto sostituiti da elementi JSX ({cmd} → <code>…</code>). */
+function rich(key: string, nodes: Record<string, React.ReactNode>, params?: Parameters<typeof t>[1]) {
+  return t(key, params)
+    .split(/(\{\w+\})/)
+    .map((part, i) => {
+      const name = /^\{(\w+)\}$/.exec(part)?.[1];
+      return name && name in nodes ? <span key={i}>{nodes[name]}</span> : part;
+    });
+}
 
 export default function App() {
   const [settings, setSettings] = useStorageItem(settingsItem);
@@ -83,25 +102,25 @@ export default function App() {
             ))}
           </select>
         </label>
-        {SECTIONS.map(({ id, label: l, icon: Icon }) => (
+        {SECTIONS.map(({ id, icon: Icon }) => (
           <button
             key={id}
             onClick={() => setSection(id)}
             className={`relative flex items-center gap-2 rounded-md px-3 py-2 text-left transition-colors ${section === id ? 'bg-sky-50 font-semibold text-sky-700 before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-sky-600 dark:bg-sky-300/10 dark:text-sky-300' : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'}`}
           >
-            <Icon size={15} /> {l}
+            <Icon size={15} /> {t(`options.sections.${id}`)}
           </button>
         ))}
       </nav>
       <main className="flex min-w-0 flex-1 flex-col gap-4 pl-6">
         {missingPerms && (
           <div className="flex items-center gap-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-[13px] text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-            <span className="flex-1">Tandem deve poter leggere il feed LinkedIn e contattare i provider AI.</span>
+            <span className="flex-1">{t('options.perms.message')}</span>
             <button
               className={btn}
               onClick={() => void browser.permissions.request({ origins: REQUIRED_ORIGINS }).then((ok) => setMissingPerms(!ok))}
             >
-              Concedi permessi
+              {t('options.perms.grant')}
             </button>
           </div>
         )}
@@ -109,7 +128,7 @@ export default function App() {
         {section === 'profiles' && <Profiles profiles={profiles} save={setProfiles} settings={settings} saveSettings={setSettings} />}
         {section === 'memory' && (
           <>
-            <Title sub="Tutto ciò che Tandem impara da te resta in questo browser. Da qui scegli quanto usarlo e come cercarlo.">Memoria</Title>
+            <Title sub={t('options.memory.sub')}>{t('options.memory.title')}</Title>
             <MemorySettings settings={settings} save={setSettings} />
             <Answers profiles={profiles} />
           </>
@@ -162,16 +181,16 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
     setTest({ state: 'running' });
     const t0 = performance.now();
     try {
-      if (!(await ensureNativePermission())) throw new Error('Permesso "native messaging" negato');
+      if (!(await ensureNativePermission())) throw new Error(t('options.providers.nativeDenied'));
       if (selected === 'custom' && config.baseUrl) {
         // Pattern senza porta: copre qualsiasi porta ed è un sottoinsieme degli optional_host_permissions.
         const u = new URL(config.baseUrl);
         const origin = `${u.protocol}//${u.hostname}/*`;
         const granted = await browser.permissions.request({ origins: [origin] });
-        if (!granted) throw new Error(`Permesso negato per ${origin}`);
+        if (!granted) throw new Error(t('options.providers.originDenied', { origin }));
       }
       await createProvider(selected, { ...config, apiKey }).testConnection();
-      setTest({ state: 'ok', msg: `Connesso · ${((performance.now() - t0) / 1000).toFixed(1)} s` });
+      setTest({ state: 'ok', msg: t('options.providers.connected', { seconds: ((performance.now() - t0) / 1000).toFixed(1) }) });
     } catch (err) {
       setTest({ state: 'error', msg: err instanceof Error ? err.message : String(err) });
     }
@@ -179,7 +198,7 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
 
   return (
     <>
-      <Title sub="Le chiavi restano in questo browser e vengono usate solo per chiamare il provider scelto.">Provider AI</Title>
+      <Title sub={t('options.providers.sub')}>{t('options.providers.title')}</Title>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2 text-[13px]">
         {(Object.keys(PROVIDER_LABELS) as ProviderId[]).map((id) => (
           <button
@@ -192,7 +211,7 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
           >
             <div className="font-medium">{PROVIDER_LABELS[id]}</div>
             <div className={`text-xs ${settings.activeProvider === id ? 'text-green-700 dark:text-green-400' : 'text-neutral-500'}`}>
-              {settings.activeProvider === id ? 'Attivo' : configured(id) ? 'Configurato' : 'Non configurato'}
+              {settings.activeProvider === id ? t('options.providers.active') : configured(id) ? t('options.providers.configured') : t('options.providers.notConfigured')}
             </div>
           </button>
         ))}
@@ -200,10 +219,10 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
       <Card>
         {selected === 'custom' && (
           <label className={label}>
-            <span className={hint}>Base URL (compatibile OpenAI)</span>
+            <span className={hint}>{t('options.providers.baseUrl')}</span>
             <input className={input} value={config.baseUrl ?? ''} onChange={(e) => void update({ baseUrl: e.target.value })} placeholder="http://localhost:11434/v1" />
             <span className={`${hint} text-xs`}>
-              Per Ollama avvialo con <code>OLLAMA_ORIGINS=chrome-extension://*,moz-extension://*</code>.
+              {rich('options.providers.ollamaHint', { cmd: <code>OLLAMA_ORIGINS=chrome-extension://*,moz-extension://*</code> })}
             </span>
           </label>
         )}
@@ -211,14 +230,14 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
           <ClaudeCodeSetup />
         ) : (
           <label className={label}>
-            <span className={hint}>API key{selected === 'custom' ? ' (opzionale)' : ''}</span>
+            <span className={hint}>{selected === 'custom' ? t('options.providers.apiKeyOptional') : t('options.providers.apiKey')}</span>
             <input className={input} type="password" autoComplete="off" value={apiKey} onChange={(e) => void setSecrets({ ...secrets, [selected]: e.target.value.trim() })} />
           </label>
         )}
         <div className="flex gap-3">
           <label className={`${label} flex-1`}>
-            <span className={hint}>Modello</span>
-            <input className={input} list={`models-${selected}`} value={config.model} onChange={(e) => void update({ model: e.target.value.trim() })} placeholder={selected === 'claudeCode' ? 'predefinito della CLI' : 'ID del modello'} />
+            <span className={hint}>{t('options.providers.model')}</span>
+            <input className={input} list={`models-${selected}`} value={config.model} onChange={(e) => void update({ model: e.target.value.trim() })} placeholder={selected === 'claudeCode' ? t('options.providers.modelCli') : t('options.providers.modelId')} />
             <datalist id={`models-${selected}`}>
               {PROVIDER_MODELS[selected].map((m) => (
                 <option key={m} value={m} />
@@ -226,7 +245,7 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
             </datalist>
           </label>
           <label className={`${label} w-36`}>
-            <span className={hint}>Post per batch</span>
+            <span className={hint}>{t('options.providers.batchSize')}</span>
             <input
               className={input}
               type="number"
@@ -239,7 +258,7 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button className={btn} onClick={() => void runTest()} disabled={test.state === 'running'}>
-            <Plug size={13} /> {test.state === 'running' ? 'Verifica…' : 'Test connessione'}
+            <Plug size={13} /> {test.state === 'running' ? t('options.providers.verifying') : t('options.providers.test')}
           </button>
           {settings.activeProvider !== selected && (
             <button
@@ -250,7 +269,7 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
                 await resetBackoff();
               }}
             >
-              <Check size={13} /> Usa questo provider
+              <Check size={13} /> {t('options.providers.use')}
             </button>
           )}
           {test.msg && <span className={test.state === 'ok' ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}>{test.msg}</span>}
@@ -261,26 +280,18 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
 }
 
 function ClaudeCodeSetup() {
+  const cli = <code>claude</code>;
   return (
     <div className="flex flex-col gap-2.5 text-[13px]">
       <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-        Usa il tuo login di Claude Code tramite la CLI <code>claude</code> installata su questo computer. Solo per uso personale e a tuo
-        rischio: l’uso headless consuma il credito programmatico dell’abbonamento e non è chiaro se le regole di Anthropic consentano un
-        wrapper come questo. Più lento delle API: ogni batch avvia un processo.
+        {rich('options.claudeCode.warning', { cli })}
       </div>
       <ol className="list-decimal space-y-1.5 pl-5 text-neutral-600 dark:text-neutral-400">
-        <li>
-          Verifica che <code>claude</code> funzioni nel terminale e che tu abbia fatto il login.
-        </li>
-        <li>
-          Dalla cartella del progetto esegui <code className="rounded bg-neutral-100 px-1 dark:bg-neutral-800">npm run install-host</code>.
-          Registra l’host per Chrome, Dia, Arc, Edge, Brave e Firefox.
-        </li>
-        <li>Riavvia il browser, poi premi «Test connessione» e concedi il permesso.</li>
+        <li>{rich('options.claudeCode.step1', { cli })}</li>
+        <li>{rich('options.claudeCode.step2', { cmd: <code className="rounded bg-neutral-100 px-1 dark:bg-neutral-800">npm run install-host</code> })}</li>
+        <li>{t('options.claudeCode.step3')}</li>
       </ol>
-      <p className="text-xs text-neutral-500">
-        La CLI gira senza strumenti (nessun comando, file o web), in una cartella temporanea vuota e ignorando le tue impostazioni e i tuoi hook.
-      </p>
+      <p className="text-xs text-neutral-500">{t('options.claudeCode.note')}</p>
     </div>
   );
 }
@@ -305,10 +316,10 @@ function ChipInput({
   };
   return (
     <div className="flex flex-wrap gap-1.5">
-      {values.map((t) => (
-        <span key={t} className={`inline-flex items-center gap-1 rounded px-2.5 py-0.5 ${tint}`}>
-          {t}
-          <button aria-label={`Rimuovi ${t}`} onClick={() => onChange(values.filter((x) => x !== t))}>
+      {values.map((v) => (
+        <span key={v} className={`inline-flex items-center gap-1 rounded px-2.5 py-0.5 ${tint}`}>
+          {v}
+          <button aria-label={t('options.profiles.remove', { name: v })} onClick={() => onChange(values.filter((x) => x !== v))}>
             <X size={12} />
           </button>
         </span>
@@ -345,29 +356,33 @@ function RelationsEditor({ relations, onChange }: { relations: Relations; onChan
   return (
     <Card>
       <div>
-        <div className="text-[13px] font-medium">Chi è chi</div>
+        <div className="text-[13px] font-medium">{t('options.relations.title')}</div>
         <p className="mt-0.5 text-xs text-neutral-500">
-          Confrontato con nome e headline di chi pubblica, prima dell’analisi. I post vengono etichettati come Collega, Competitor, Lead o Da seguire e
-          l’AI cambia strategia di conseguenza.
+          {t('options.relations.desc', {
+            colleague: RELATIONSHIP_LABELS.colleague,
+            competitor: RELATIONSHIP_LABELS.competitor,
+            lead: RELATIONSHIP_LABELS.lead,
+            watch: RELATIONSHIP_LABELS.watch,
+          })}
         </p>
       </div>
-      {field('myCompany', 'La tua azienda (e varianti del nome)', 'Webion, Webion Srl', green, 'Chi la cita nella headline è un collega.')}
-      {field('colleagues', 'Colleghi per nome', 'Mario Rossi', green)}
-      {field('competitors', 'Competitor', 'Nome azienda', rose)}
+      {field('myCompany', t('options.relations.myCompany'), t('options.relations.myCompanyPh'), green, t('options.relations.myCompanyHelp'))}
+      {field('colleagues', t('options.relations.colleagues'), t('options.relations.colleaguesPh'), green)}
+      {field('competitors', t('options.relations.competitors'), t('options.relations.companyPh'), rose)}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {field('targetRoles', 'Lead: ruoli', 'CTO, Head of IT')}
-        {field('targetIndustries', 'Lead: settori', 'Fintech, Manifattura')}
-        {field('targetCompanies', 'Lead: aziende target', 'Nome azienda')}
+        {field('targetRoles', t('options.relations.leadRoles'), t('options.relations.leadRolesPh'))}
+        {field('targetIndustries', t('options.relations.leadIndustries'), t('options.relations.leadIndustriesPh'))}
+        {field('targetCompanies', t('options.relations.leadCompanies'), t('options.relations.companyPh'))}
       </div>
-      {field('watchlist', 'Persone da seguire', 'Nome e cognome', sky, 'Partner, influencer, prospect caldi: l’AI preferisce commentare.')}
+      {field('watchlist', t('options.relations.watchlist'), t('options.relations.watchlistPh'), sky, t('options.relations.watchlistHelp'))}
       <div className="flex flex-col gap-1.5 text-[13px]">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={relations.amplifyColleagues} onChange={(e) => set({ amplifyColleagues: e.target.checked })} />
-          Sostieni sempre i colleghi (ricondividi o reagisci)
+          {t('options.relations.amplify')}
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={relations.noRepostCompetitors} onChange={(e) => set({ noRepostCompetitors: e.target.checked })} />
-          Non ricondividere mai i competitor
+          {t('options.relations.noRepost')}
         </label>
       </div>
     </Card>
@@ -391,14 +406,14 @@ function Profiles({
   const update = (patch: Partial<Profile>) => save(profiles.map((p) => (p.id === profile.id ? { ...p, ...patch } : p)));
 
   const addTopic = () => {
-    const t = topic.trim();
-    if (t && !profile.topics.includes(t)) void update({ topics: [...profile.topics, t] });
+    const v = topic.trim();
+    if (v && !profile.topics.includes(v)) void update({ topics: [...profile.topics, v] });
     setTopic('');
   };
 
   return (
     <>
-      <Title sub="Il profilo attivo guida la scelta dei post e il tono delle proposte.">Profili</Title>
+      <Title sub={t('options.profiles.sub')}>{t('options.profiles.title')}</Title>
       <div className="flex flex-wrap gap-2">
         {profiles.map((p) => (
           <button
@@ -406,35 +421,35 @@ function Profiles({
             onClick={() => setEditingId(p.id)}
             className={`rounded-md px-3 py-1.5 text-[13px] ${p.id === profile.id ? 'border-2 border-sky-500' : 'border border-neutral-200 dark:border-neutral-800'}`}
           >
-            {p.name} {settings.activeProfileId === p.id && <span className="text-xs text-green-700 dark:text-green-400">· attivo</span>}
+            {p.name} {settings.activeProfileId === p.id && <span className="text-xs text-green-700 dark:text-green-400">{t('options.profiles.activeTag')}</span>}
           </button>
         ))}
         <button
           className={btn}
           onClick={() => {
-            const p = newProfile('Nuovo profilo');
+            const p = newProfile(t('options.profiles.newName'));
             void save([...profiles, p]).then(() => setEditingId(p.id));
           }}
         >
-          <Plus size={13} /> Nuovo
+          <Plus size={13} /> {t('options.profiles.add')}
         </button>
       </div>
       <Card>
         <label className={label}>
-          <span className={hint}>Nome</span>
+          <span className={hint}>{t('options.profiles.name')}</span>
           <input className={input} value={profile.name} onChange={(e) => void update({ name: e.target.value })} />
         </label>
         <label className={label}>
-          <span className={hint}>Chi sei / chi siete</span>
-          <textarea className={`${input} min-h-16`} value={profile.about} onChange={(e) => void update({ about: e.target.value })} placeholder="Software house: sviluppo .NET, app Flutter, integrazioni AI per PMI." />
+          <span className={hint}>{t('options.profiles.about')}</span>
+          <textarea className={`${input} min-h-16`} value={profile.about} onChange={(e) => void update({ about: e.target.value })} placeholder={t('options.profiles.aboutPh')} />
         </label>
         <div className={label}>
-          <span className={hint}>Temi di interesse</span>
+          <span className={hint}>{t('options.profiles.topics')}</span>
           <div className="flex flex-wrap gap-1.5">
-            {profile.topics.map((t) => (
-              <span key={t} className="inline-flex items-center gap-1 rounded bg-violet-100 px-2.5 py-0.5 text-violet-800 dark:bg-violet-900 dark:text-violet-200">
-                {t}
-                <button aria-label={`Rimuovi ${t}`} onClick={() => void update({ topics: profile.topics.filter((x) => x !== t) })}>
+            {profile.topics.map((v) => (
+              <span key={v} className="inline-flex items-center gap-1 rounded bg-violet-100 px-2.5 py-0.5 text-violet-800 dark:bg-violet-900 dark:text-violet-200">
+                {v}
+                <button aria-label={t('options.profiles.remove', { name: v })} onClick={() => void update({ topics: profile.topics.filter((x) => x !== v) })}>
                   <X size={12} />
                 </button>
               </span>
@@ -442,7 +457,7 @@ function Profiles({
             <input
               className="min-w-40 rounded border border-dashed border-neutral-300 bg-transparent px-2 py-0.5 outline-none dark:border-neutral-700"
               value={topic}
-              placeholder="Aggiungi tema e premi Invio"
+              placeholder={t('options.profiles.topicPh')}
               onChange={(e) => setTopic(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && addTopic()}
               onBlur={addTopic}
@@ -451,19 +466,21 @@ function Profiles({
         </div>
         <div className="flex gap-3">
           <label className={`${label} flex-1`}>
-            <span className={hint}>Obiettivo</span>
+            <span className={hint}>{t('options.profiles.goal')}</span>
             <select className={input} value={profile.goal} onChange={(e) => void update({ goal: e.target.value })}>
               {[...new Set([...GOALS, profile.goal])].map((g) => (
-                <option key={g}>{g}</option>
+                <option key={g} value={g}>
+                  {goalLabel(g)}
+                </option>
               ))}
             </select>
           </label>
           <label className={`${label} flex-1`}>
-            <span className={hint}>Tono</span>
+            <span className={hint}>{t('options.profiles.tone')}</span>
             <input className={input} value={profile.tone} onChange={(e) => void update({ tone: e.target.value })} />
           </label>
           <label className={`${label} w-36`}>
-            <span className={hint}>Lingua</span>
+            <span className={hint}>{t('options.profiles.language')}</span>
             <select className={input} value={profile.language} onChange={(e) => void update({ language: e.target.value })}>
               {Object.entries(LANGUAGES).map(([v, l]) => (
                 <option key={v} value={v}>
@@ -474,11 +491,11 @@ function Profiles({
           </label>
         </div>
         <label className={label}>
-          <span className={hint}>Da evitare</span>
-          <input className={input} value={profile.avoid} onChange={(e) => void update({ avoid: e.target.value })} placeholder="Politica, competitor diretti, post di recruiting" />
+          <span className={hint}>{t('options.profiles.avoid')}</span>
+          <input className={input} value={profile.avoid} onChange={(e) => void update({ avoid: e.target.value })} placeholder={t('options.profiles.avoidPh')} />
         </label>
         <label className={label}>
-          <span className={hint}>Esempi di tuoi commenti (uno per riga, opzionale)</span>
+          <span className={hint}>{t('options.profiles.examples')}</span>
           <textarea
             className={`${input} min-h-16`}
             value={profile.examples.join('\n')}
@@ -486,14 +503,14 @@ function Profiles({
           />
         </label>
         <div className="flex items-center gap-3 text-[13px]">
-          <span className={`${hint} w-48`}>Soglia minima relevance</span>
+          <span className={`${hint} w-48`}>{t('options.profiles.minRelevance')}</span>
           <input type="range" min={0} max={100} step={1} className="flex-1" value={profile.minRelevance} onChange={(e) => void update({ minRelevance: Number(e.target.value) })} />
           <span className="w-8 text-right font-medium">{profile.minRelevance}</span>
         </div>
         <div className="flex gap-2">
           {settings.activeProfileId !== profile.id && (
             <button className={btn} onClick={() => void saveSettings({ ...settings, activeProfileId: profile.id })}>
-              <Check size={13} /> Rendi attivo
+              <Check size={13} /> {t('options.profiles.makeActive')}
             </button>
           )}
           {profiles.length > 1 && (
@@ -507,7 +524,7 @@ function Profiles({
                 });
               }}
             >
-              <Trash2 size={13} /> Elimina profilo
+              <Trash2 size={13} /> {t('options.profiles.delete')}
             </button>
           )}
         </div>
@@ -517,12 +534,7 @@ function Profiles({
   );
 }
 
-const ORIGIN_LABEL: Record<Origin, string> = {
-  curated: 'Salvata da te',
-  handwritten: 'Scritta da te',
-  ai_edited: 'Bozza modificata',
-  ai_used: 'Bozza AI',
-};
+const originLabel = (o: Origin) => t(`options.origin.${o}`);
 
 /** Origine da ripristinare quando si toglie la stella a un esempio salvato. */
 function unstarredOrigin(a: Interaction): Origin {
@@ -540,22 +552,22 @@ function Answers({ profiles }: { profiles: Profile[] }) {
   if (!answers) return null;
   const mine = (a: Interaction) => a.origin === 'curated' || a.origin === 'handwritten';
   const list = answers.filter((a) => filter === 'all' || (filter === 'mine' ? mine(a) : !mine(a)));
-  const profileName = (id: string) => profiles.find((p) => p.id === id)?.name ?? 'Profilo eliminato';
+  const profileName = (id: string) => profiles.find((p) => p.id === id)?.name ?? t('options.answers.deletedProfile');
 
   return (
     <>
       <div className="mt-2">
-        <h2 className="text-[14px] font-semibold">Risposte salvate</h2>
+        <h2 className="text-[14px] font-semibold">{t('options.answers.title')}</h2>
         <p className="mt-1 text-[13px] text-neutral-500">
-          Le risposte che copi o pubblichi vengono salvate con il loro contesto. Quelle scritte o scelte da te pesano di più: l’AI le usa come esempi di stile, senza copiarle.
+          {t('options.answers.intro')}
         </p>
       </div>
       <div className="flex gap-1.5 text-xs">
         {(
           [
-            ['all', `Tutte ${answers.length}`],
-            ['mine', `Tue ${answers.filter(mine).length}`],
-            ['ai', `Bozze AI ${answers.filter((a) => !mine(a)).length}`],
+            ['all', t('options.answers.filterAll', { count: answers.length })],
+            ['mine', t('options.answers.filterMine', { count: answers.filter(mine).length })],
+            ['ai', t('options.answers.filterAi', { count: answers.filter((a) => !mine(a)).length })],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -569,7 +581,7 @@ function Answers({ profiles }: { profiles: Profile[] }) {
       </div>
       {list.length === 0 ? (
         <p className="py-6 text-center text-[13px] text-neutral-500">
-          Nessuna risposta ancora. Usa «Copia e apri» nel pannello, pubblica un commento o salva una bozza scritta da te.
+          {t('options.answers.empty')}
         </p>
       ) : (
         <div className="flex flex-col gap-2">
@@ -584,10 +596,10 @@ function Answers({ profiles }: { profiles: Profile[] }) {
                         {RELATIONSHIP_LABELS[a.context.relation]}
                       </span>
                     )}
-                    <span>· {a.type === 'repost' ? 'ricondivisione' : 'commento'}</span>
-                    <span>· {a.origin ? ORIGIN_LABEL[a.origin] : 'Bozza AI'}</span>
-                    {a.usedCount > 1 && <span>· usata {a.usedCount} volte</span>}
-                    <span>· peso {interactionWeight(a).toFixed(1)}</span>
+                    <span>· {a.type === 'repost' ? t('options.answers.repost') : t('options.answers.comment')}</span>
+                    <span>· {originLabel(a.origin ?? 'ai_used')}</span>
+                    {a.usedCount > 1 && <span>· {t('options.answers.usedCount', { count: a.usedCount })}</span>}
+                    <span>· {t('options.answers.weight', { weight: interactionWeight(a).toFixed(1) })}</span>
                     <span>· {profileName(a.profileId)}</span>
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs text-neutral-500">{a.context.excerpt}</p>
@@ -596,12 +608,12 @@ function Answers({ profiles }: { profiles: Profile[] }) {
                 <div className="flex shrink-0 gap-1">
                   <button
                     className={btn}
-                    title={a.origin === 'curated' ? 'Togli dagli esempi' : 'Usa come esempio'}
+                    title={a.origin === 'curated' ? t('options.answers.unstar') : t('options.answers.star')}
                     onClick={() => void putInteraction({ ...a, origin: a.origin === 'curated' ? unstarredOrigin(a) : 'curated', updatedAt: Date.now() })}
                   >
                     <Star size={13} className={a.origin === 'curated' ? 'fill-amber-400 text-amber-500' : ''} />
                   </button>
-                  <button className={btn} title="Elimina" onClick={() => void deleteInteraction(a.id)}>
+                  <button className={btn} title={t('options.answers.delete')} onClick={() => void deleteInteraction(a.id)}>
                     <Trash2 size={13} />
                   </button>
                 </div>
@@ -628,15 +640,13 @@ function AutoscrollSection({ settings, save }: { settings: Settings; save: SaveS
   const set = (patch: Partial<typeof a>) => save({ ...settings, autoscroll: { ...a, ...patch } });
   return (
     <>
-      <Title sub="Lo scroll automatico è opzionale e si ferma da solo ai limiti o quando interagisci con la pagina. LinkedIn vieta l’automazione: usalo con moderazione.">
-        Auto-scroll
-      </Title>
+      <Title sub={t('options.autoscroll.sub')}>{t('options.autoscroll.title')}</Title>
       <Card>
         <div className="grid grid-cols-2 gap-3">
-          <NumberField text="Massimo post per sessione" value={a.maxPosts} min={5} max={200} onChange={(n) => void set({ maxPosts: n })} />
-          <NumberField text="Massimo minuti per sessione" value={a.maxMinutes} min={1} max={60} onChange={(n) => void set({ maxMinutes: n })} />
-          <NumberField text="Pausa minima tra scroll (s)" value={a.minDelaySec} min={1} max={30} onChange={(n) => void set({ minDelaySec: n, maxDelaySec: Math.max(n, a.maxDelaySec) })} />
-          <NumberField text="Pausa massima tra scroll (s)" value={a.maxDelaySec} min={a.minDelaySec} max={60} onChange={(n) => void set({ maxDelaySec: n })} />
+          <NumberField text={t('options.autoscroll.maxPosts')} value={a.maxPosts} min={5} max={200} onChange={(n) => void set({ maxPosts: n })} />
+          <NumberField text={t('options.autoscroll.maxMinutes')} value={a.maxMinutes} min={1} max={60} onChange={(n) => void set({ maxMinutes: n })} />
+          <NumberField text={t('options.autoscroll.minDelay')} value={a.minDelaySec} min={1} max={30} onChange={(n) => void set({ minDelaySec: n, maxDelaySec: Math.max(n, a.maxDelaySec) })} />
+          <NumberField text={t('options.autoscroll.maxDelay')} value={a.maxDelaySec} min={a.minDelaySec} max={60} onChange={(n) => void set({ maxDelaySec: n })} />
         </div>
       </Card>
     </>
@@ -648,14 +658,14 @@ function Filters({ settings, save }: { settings: Settings; save: SaveSettings })
   const set = (patch: Partial<typeof f>) => save({ ...settings, filters: { ...f, ...patch } });
   return (
     <>
-      <Title sub="Questi post vengono scartati prima dell’analisi, senza consumare token.">Filtri</Title>
+      <Title sub={t('options.filters.sub')}>{t('options.filters.title')}</Title>
       <Card>
         <label className="flex items-center gap-2 text-[13px]">
-          <input type="checkbox" checked={f.skipPromoted} onChange={(e) => void set({ skipPromoted: e.target.checked })} /> Salta i post sponsorizzati
+          <input type="checkbox" checked={f.skipPromoted} onChange={(e) => void set({ skipPromoted: e.target.checked })} /> {t('options.filters.skipPromoted')}
         </label>
-        <NumberField text="Lunghezza minima del testo (caratteri)" value={f.minChars} min={0} max={1000} onChange={(n) => void set({ minChars: n })} />
+        <NumberField text={t('options.filters.minChars')} value={f.minChars} min={0} max={1000} onChange={(n) => void set({ minChars: n })} />
         <label className={label}>
-          <span className={hint}>Autori da ignorare (uno per riga)</span>
+          <span className={hint}>{t('options.filters.blockedAuthors')}</span>
           <textarea className={`${input} min-h-20`} value={f.blockedAuthors.join('\n')} onChange={(e) => void set({ blockedAuthors: e.target.value.split('\n') })} />
         </label>
       </Card>
@@ -677,39 +687,39 @@ function Diagnostics() {
   if (!queue || backoff === null || !status || !log) return null;
   const now = Date.now();
   const paused = backoff.until > now;
-  const ago = (t: number) => `${Math.max(0, Math.round((now - t) / 1000))} s fa`;
-  const KIND: Record<string, string> = { batch: 'Invio', ok: 'OK', retry: 'Ritento', paused: 'Pausa', error: 'Errore', recovered: 'Recupero', unblock: 'Sblocco', fallback: 'Ripiego', index: 'Indice' };
+  const ago = (at: number) => t('options.diag.ago', { seconds: Math.max(0, Math.round((now - at) / 1000)) });
+  const KINDS = ['batch', 'ok', 'retry', 'paused', 'error', 'recovered', 'unblock', 'fallback', 'index'];
   return (
     <Card>
       <div className="flex items-center justify-between">
-        <div className="text-[13px] font-medium">Diagnostica della coda</div>
+        <div className="text-[13px] font-medium">{t('options.diag.title')}</div>
         <button className={btn} onClick={() => void sendToBackground({ type: 'queue:unblock' })}>
-          Sblocca e riprova
+          {t('options.diag.unblock')}
         </button>
       </div>
       <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-1 text-xs">
-        <dt className="text-neutral-500">In coda</dt>
+        <dt className="text-neutral-500">{t('options.diag.queued')}</dt>
         <dd>{queue.length}</dd>
-        <dt className="text-neutral-500">In analisi</dt>
-        <dd>{inflight ? `${inflight.urns.length} post, avviato ${ago(inflight.startedAt)}` : 'nessuno'}</dd>
-        <dt className="text-neutral-500">Stato</dt>
+        <dt className="text-neutral-500">{t('options.diag.analyzing')}</dt>
+        <dd>{inflight ? t('options.diag.analyzingDetail', { count: inflight.urns.length, ago: ago(inflight.startedAt) }) : t('options.diag.none')}</dd>
+        <dt className="text-neutral-500">{t('options.diag.status')}</dt>
         <dd className={paused ? 'text-amber-600' : 'text-green-600'}>
-          {paused ? (backoff.until > now + 3_600_000 ? 'In pausa finché non sistemi la configurazione' : `In pausa per ${Math.round((backoff.until - now) / 1000)} s`) : 'Attiva'}
+          {paused ? (backoff.until > now + 3_600_000 ? t('options.diag.pausedUntilFixed') : t('options.diag.pausedFor', { seconds: Math.round((backoff.until - now) / 1000) })) : t('options.diag.running')}
         </dd>
-        <dt className="text-neutral-500">Ultimo errore</dt>
+        <dt className="text-neutral-500">{t('options.diag.lastError')}</dt>
         <dd className="break-words">{status.lastError ?? '—'}</dd>
       </dl>
       <div>
-        <div className="mb-1 text-xs text-neutral-500">Ultimi eventi</div>
+        <div className="mb-1 text-xs text-neutral-500">{t('options.diag.events')}</div>
         {log.length === 0 ? (
-          <p className="text-xs text-neutral-500">Nessun evento.</p>
+          <p className="text-xs text-neutral-500">{t('options.diag.noEvents')}</p>
         ) : (
           <ul className="max-h-56 space-y-0.5 overflow-y-auto font-mono text-[11px]">
             {log.map((e, i) => (
               <li key={i} className="flex gap-2">
-                <span className="w-16 shrink-0 text-neutral-500">{new Date(e.at).toLocaleTimeString('it-IT')}</span>
+                <span className="w-16 shrink-0 text-neutral-500">{new Date(e.at).toLocaleTimeString(getLocale())}</span>
                 <span className={`w-16 shrink-0 ${e.kind === 'error' || e.kind === 'paused' ? 'text-red-600' : e.kind === 'ok' ? 'text-green-600' : 'text-neutral-600 dark:text-neutral-400'}`}>
-                  {KIND[e.kind] ?? e.kind}
+                  {KINDS.includes(e.kind) ? t(`options.diag.kind.${e.kind}`) : e.kind}
                 </span>
                 <span className="break-words">{e.detail}</span>
               </li>
@@ -727,7 +737,7 @@ function Privacy() {
   const [overrides, setOverrides] = useStorageItem(selectorOverridesItem);
   return (
     <>
-      <Title>Privacy e dati</Title>
+      <Title>{t('options.privacy.title')}</Title>
       <Diagnostics />
       {settings && (
         <Card>
@@ -739,49 +749,47 @@ function Privacy() {
               onChange={(e) => void setSettings({ ...settings, pageBadges: e.target.checked })}
             />
             <span>
-              <span className="font-medium">Badge sui post del feed</span>
+              <span className="font-medium">{t('options.privacy.badges')}</span>
               <span className="block text-xs text-neutral-500">
-                Mostra sulle card lo stato di ogni post (raccolto, in analisi, proposta) con un popover per copiare la bozza. Inserisce piccoli elementi
-                nella pagina di LinkedIn: disattivalo se vuoi ridurre al minimo le modifiche alla pagina.
+                {t('options.privacy.badgesHint')}
               </span>
             </span>
           </label>
         </Card>
       )}
       <Card>
-        <div className="text-[13px] font-medium">Riconoscimento dei post</div>
+        <div className="text-[13px] font-medium">{t('options.privacy.detection')}</div>
         {overrides ? (
           <>
             <p className="text-[13px] text-neutral-600 dark:text-neutral-400">
-              Stai usando selettori personalizzati, impostati il {new Date(overrides.savedAt).toLocaleString('it-IT')}.
+              {t('options.privacy.customSelectors', { date: new Date(overrides.savedAt).toLocaleString(getLocale()) })}
             </p>
             <dl className="grid grid-cols-[80px_1fr] gap-x-3 gap-y-1 font-mono text-xs">
               {(['feed', 'card', 'text', 'author'] as const).map((k) => (
                 <div key={k} className="contents">
                   <dt className="text-neutral-500">{k}</dt>
-                  <dd className="break-all">{overrides[k] || '(automatico)'}</dd>
+                  <dd className="break-all">{overrides[k] || t('options.privacy.auto')}</dd>
                 </div>
               ))}
             </dl>
             <div>
               <button className={btn} onClick={() => void setOverrides(null)}>
-                Ripristina i selettori predefiniti
+                {t('options.privacy.reset')}
               </button>
             </div>
           </>
         ) : (
           <p className="text-[13px] text-neutral-600 dark:text-neutral-400">
-            Selettori predefiniti. Se LinkedIn cambia la pagina e i post non vengono più riconosciuti, usa il mirino nel pannello
-            laterale per indicare una card e ricalcolarli.
+            {t('options.privacy.defaultSelectors')}
           </p>
         )}
       </Card>
       <Card>
         <ul className="list-disc space-y-1.5 pl-5 text-[13px] text-neutral-600 dark:text-neutral-400">
-          <li>I post letti e i suggerimenti restano in questo browser (IndexedDB).</li>
-          <li>Il testo dei post viene inviato solo al provider AI che hai scelto, con la tua chiave.</li>
-          <li>Tandem non pubblica, non commenta e non reagisce mai al posto tuo.</li>
-          <li>Le API key sono salvate in locale e non vengono sincronizzate tra dispositivi.</li>
+          <li>{t('options.privacy.point1')}</li>
+          <li>{t('options.privacy.point2')}</li>
+          <li>{t('options.privacy.point3')}</li>
+          <li>{t('options.privacy.point4')}</li>
         </ul>
         <div>
           <button
@@ -793,7 +801,7 @@ function Privacy() {
               setCleared(true);
             }}
           >
-            <Trash2 size={13} /> {cleared ? 'Dati cancellati' : 'Cancella post e suggerimenti'}
+            <Trash2 size={13} /> {cleared ? t('options.privacy.cleared') : t('options.privacy.clear')}
           </button>
         </div>
       </Card>

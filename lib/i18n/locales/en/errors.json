@@ -1,0 +1,53 @@
+{
+  "missingApiKey": "API key missing: set it in Settings",
+  "noModel": "No model configured",
+  "noSuggestion": "No suggestion was returned for this post",
+  "cancelled": "Cancelled",
+  "anthropic": {
+    "refused": "The model refused the request ({category})",
+    "refusedUnknown": "n/a",
+    "truncated": "Response truncated (max_tokens): reduce the batch size",
+    "rateLimit": "Anthropic rate limit",
+    "invalidKey": "Invalid Anthropic API key",
+    "unreachable": "Anthropic is unreachable: {message}"
+  },
+  "gemini": {
+    "empty": "Empty response from Gemini",
+    "rateLimit": "Gemini rate limit",
+    "unreachable": "Gemini is unreachable: {message}",
+    "auth": "Gemini: {message}"
+  },
+  "openai": {
+    "truncated": "Response truncated: reduce the batch size",
+    "empty": "Empty response from the model",
+    "rateLimit": "Provider rate limit",
+    "invalidKey": "Invalid API key",
+    "unreachable": "Provider is unreachable: {message}"
+  },
+  "claudeCode": {
+    "nativeUnavailable": "Native messaging is unavailable: reload Tandem from chrome://extensions",
+    "timeout": "The claude CLI did not respond in time",
+    "hostClosedDefault": "Host closed",
+    "hostNotInstalled": "Claude Code host is not installed: run `{command}` and restart the browser",
+    "hostExited": "The Claude Code host exited right away. Run `{command}` again, restart the browser and, if it keeps happening, check the log at {logPath}",
+    "hostForbidden": "Claude Code host is not authorized for this extension: run `{command}` again",
+    "host": "Claude Code host: {message}",
+    "notAuthenticated": "The claude CLI is not signed in: run `{command}` in a terminal and log in ({message})",
+    "usageLimit": "Claude usage limit reached: {message}",
+    "cli": "claude CLI: {message}",
+    "permission": "Grant the \"native messaging\" permission from Tandem's settings",
+    "unknownError": "unknown error"
+  },
+  "embedders": {
+    "ollamaUnreachable": "Ollama is unreachable at {root}. Is it running?",
+    "ollamaForbidden": "Ollama is rejecting the extension: start it with {env}.",
+    "ollamaModelMissing": "Model {model} not found: run \"{command}\".",
+    "ollamaHttp": "Ollama: HTTP {status}",
+    "ollamaNoEmbedding": "Ollama: response without embeddings",
+    "local": "Local embedding: {error}",
+    "noResponse": "no response"
+  },
+  "vector": {
+    "timeout": "{label}: no response within {seconds} s"
+  }
+}

@@ -13,5 +13,9 @@
     "love": "Amore",
     "insightful": "Interessante",
     "funny": "Divertente"
+  },
+  "provider": {
+    "custom": "Locale / compatibile",
+    "claudeCode": "Claude Code (locale)"
   }
 }

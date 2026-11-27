@@ -153,13 +153,28 @@ Restano comunque due punti sensibili, che usi a tuo rischio:
 - lo script MAIN-world, che legge le risposte del feed
 - l'auto-scroll, che è opzionale e limitato
 
+## Lingue
+
+L'interfaccia è in italiano e in inglese. La lingua si sceglie in *Impostazioni → Lingua dell'interfaccia*; con *Come il browser* segue la lingua del browser e, se non è disponibile, usa l'inglese.
+
+I testi stanno in `lib/i18n/locales/<lingua>/<area>.json`: `panel`, `trainer`, `profile`, `options`, `memory`, `content`, `errors`, `diagnostics`, `rules`, `common`. Per aggiungere una lingua:
+
+1. Copia `lib/i18n/locales/en` in `lib/i18n/locales/<codice>`, ad esempio `de`.
+2. Traduci i valori. Lascia invariati le chiavi e i segnaposto come `{count}` o `{name}`.
+3. I plurali sono oggetti come `{ "one": "…", "other": "…" }`, con le categorie di `Intl.PluralRules` della lingua (`zero`, `one`, `two`, `few`, `many`, `other`).
+4. In `meta.json` scrivi il nome della lingua nella lingua stessa.
+5. Per descrizione e titolo nel manifest, aggiungi `public/_locales/<codice>/messages.json`.
+6. Lancia `npm test`. Il test `tests/i18n.test.ts` controlla che chiavi e segnaposto coincidano con l'inglese e che ogni chiave usata nel codice esista.
+
+Se manca una chiave si usa l'inglese, poi l'italiano.
+
 ## Anteprima dell'interfaccia
 
 ```bash
 npm run preview:panel   # side panel con API simulate e dati finti, su http://localhost:5181
 ```
 
-Scenari: `?scenario=main`, `setup`, `analyzing`, `error`, `broken`, `allena` (carte e serie), `tu` (profilo con sintesi AI), `tu-locale` (solo statistiche locali). Aggiungi `&tab=https://www.google.com/` per simulare una tab fuori dal feed, `&page=options#memory` per la pagina delle impostazioni.
+Scenari: `?scenario=main`, `setup`, `analyzing`, `error`, `broken`, `allena` (carte e serie), `tu` (profilo con sintesi AI), `tu-locale` (solo statistiche locali). Aggiungi `&tab=https://www.google.com/` per simulare una tab fuori dal feed, `&page=options#memory` per la pagina delle impostazioni, `&lang=en` o `&lang=it` per la lingua.
 
 Il linguaggio visivo è descritto in [`DESIGN.md`](DESIGN.md), il prodotto in [`PRODUCT.md`](PRODUCT.md).
 

@@ -1,6 +1,7 @@
 import { ConfigError } from '../providers/types';
 import { embedderStatusItem, getProviderConfig, type MemorySettings } from '../settings';
 import type { Embedder } from './vector';
+import { t } from '@/lib/i18n';
 
 /** Richiesta al documento offscreen (Chromium). Il campo target la distingue dagli altri messaggi. */
 export interface EmbedderRequest {
@@ -23,16 +24,16 @@ export function ollamaEmbedder(baseUrl: string, model: string, fetchImpl: typeof
         res = await fetchImpl(`${root}/api/embed`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ model, input: texts.map((t) => prefix(kind) + t.slice(0, 2000)) }),
+          body: JSON.stringify({ model, input: texts.map((text) => prefix(kind) + text.slice(0, 2000)) }),
         });
       } catch {
-        throw new ConfigError(`Ollama non raggiungibile su ${root}. È avviato?`);
+        throw new ConfigError(t('errors.embedders.ollamaUnreachable', { root }));
       }
-      if (res.status === 403) throw new ConfigError('Ollama rifiuta l’estensione: avvialo con OLLAMA_ORIGINS="chrome-extension://*,moz-extension://*".');
-      if (res.status === 404) throw new ConfigError(`Modello ${model} non trovato: esegui "ollama pull ${model}".`);
-      if (!res.ok) throw new Error(`Ollama: HTTP ${res.status}`);
+      if (res.status === 403) throw new ConfigError(t('errors.embedders.ollamaForbidden', { env: 'OLLAMA_ORIGINS="chrome-extension://*,moz-extension://*"' }));
+      if (res.status === 404) throw new ConfigError(t('errors.embedders.ollamaModelMissing', { model, command: `ollama pull ${model}` }));
+      if (!res.ok) throw new Error(t('errors.embedders.ollamaHttp', { status: res.status }));
       const data = (await res.json()) as { embeddings?: number[][] };
-      if (!data.embeddings?.length) throw new Error('Ollama: risposta senza embedding');
+      if (!data.embeddings?.length) throw new Error(t('errors.embedders.ollamaNoEmbedding'));
       return data.embeddings.map((v) => Float32Array.from(v));
     },
   };
@@ -75,7 +76,7 @@ function transformersEmbedder(model: string): Embedder {
       await ensureOffscreen();
       const req: EmbedderRequest = { target: 'embedder', type: 'embed', model, texts, kind };
       const res = (await browser.runtime.sendMessage(req)) as { ok: boolean; vectors?: number[][]; error?: string } | undefined;
-      if (!res?.ok || !res.vectors) throw new Error(`Embedding locale: ${res?.error ?? 'nessuna risposta'}`);
+      if (!res?.ok || !res.vectors) throw new Error(t('errors.embedders.local', { error: res?.error ?? t('errors.embedders.noResponse') }));
       return res.vectors.map((v) => Float32Array.from(v));
     },
   };

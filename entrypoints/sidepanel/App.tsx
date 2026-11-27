@@ -2,6 +2,7 @@ import { AlertTriangle, Crosshair, Download, GalleryVerticalEnd, History, Inbox,
 import logoUrl from '@/assets/logo.svg';
 import { useEffect, useMemo, useState } from 'react';
 import { listPosts, type PostRecord } from '@/lib/db';
+import { t } from '@/lib/i18n';
 import { exportRecords } from '@/lib/export';
 import { sendToBackground, type ContentMessage } from '@/lib/messaging';
 import {
@@ -33,28 +34,21 @@ type Tab = 'me' | 'collected' | 'proposals' | 'train' | 'history';
 type ActionFilter = 'all' | 'comment' | 'repost' | 'react';
 type HistoryFilter = 'all' | 'collected' | 'analyzed' | 'pending' | 'filtered' | 'error';
 
-const TABS: { id: Tab; label: string; icon: typeof Inbox }[] = [
-  { id: 'me', label: 'Tu', icon: UserRound },
-  { id: 'collected', label: 'Raccolti', icon: Inbox },
-  { id: 'proposals', label: 'Proposte', icon: Lightbulb },
-  { id: 'train', label: 'Allena', icon: GalleryVerticalEnd },
-  { id: 'history', label: 'Storico', icon: History },
+const TABS: { id: Tab; icon: typeof Inbox }[] = [
+  { id: 'me', icon: UserRound },
+  { id: 'collected', icon: Inbox },
+  { id: 'proposals', icon: Lightbulb },
+  { id: 'train', icon: GalleryVerticalEnd },
+  { id: 'history', icon: History },
 ];
 // Icona + numero: quattro segmenti stanno anche in 320px.
-const ACTION_FILTERS: { id: ActionFilter; label: string; icon?: typeof Inbox }[] = [
-  { id: 'all', label: 'Tutte' },
-  { id: 'comment', label: 'Commenti', icon: MessageSquare },
-  { id: 'repost', label: 'Condivisioni', icon: Repeat2 },
-  { id: 'react', label: 'Reazioni', icon: ThumbsUp },
+const ACTION_FILTERS: { id: ActionFilter; icon?: typeof Inbox }[] = [
+  { id: 'all' },
+  { id: 'comment', icon: MessageSquare },
+  { id: 'repost', icon: Repeat2 },
+  { id: 'react', icon: ThumbsUp },
 ];
-const HISTORY_FILTERS: { id: HistoryFilter; label: string }[] = [
-  { id: 'all', label: 'Tutti' },
-  { id: 'collected', label: 'Raccolti' },
-  { id: 'analyzed', label: 'Analizzati' },
-  { id: 'pending', label: 'In coda' },
-  { id: 'filtered', label: 'Filtrati' },
-  { id: 'error', label: 'Errori' },
-];
+const HISTORY_FILTERS: HistoryFilter[] = ['all', 'collected', 'analyzed', 'pending', 'filtered', 'error'];
 const RISK_ACK_KEY = 'tandem:autoscroll-risk-ack';
 
 async function sendToTab(tabId: number | undefined, msg: ContentMessage): Promise<boolean> {
@@ -182,14 +176,14 @@ export default function App() {
           <div className="flex items-center">
             <button
               className={cx(btnGhost, !tab.onFeed && 'opacity-40')}
-              aria-label="Ricalibra il riconoscimento dei post"
-              title={tab.onFeed ? 'Ricalibra il riconoscimento dei post' : 'Apri il feed LinkedIn per ricalibrare'}
+              aria-label={t('panel.header.recalibrate')}
+              title={tab.onFeed ? t('panel.header.recalibrate') : t('panel.header.recalibrateOffFeed')}
               onClick={() => void sendToTab(tab.id, { type: 'picker:start' })}
               disabled={!tab.onFeed}
             >
               <Crosshair size={16} />
             </button>
-            <button className={btnGhost} aria-label="Impostazioni" title="Impostazioni" onClick={() => openOptions()}>
+            <button className={btnGhost} aria-label={t('panel.header.settings')} title={t('panel.header.settings')} onClick={() => openOptions()}>
               <Settings size={16} />
             </button>
           </div>
@@ -219,11 +213,8 @@ export default function App() {
         <div className="flex flex-col gap-2.5 p-3 empty:hidden">
           {confirmRisk && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-              <p className="font-medium">Prima di attivare l’auto-scroll</p>
-              <p className="mt-1">
-                LinkedIn vieta le estensioni che automatizzano l’attività e può limitare l’account. Lo scroll si ferma da solo dopo{' '}
-                {settings.autoscroll.maxPosts} post o {settings.autoscroll.maxMinutes} minuti, o appena tocchi la pagina.
-              </p>
+              <p className="font-medium">{t('panel.risk.title')}</p>
+              <p className="mt-1">{t('panel.risk.body', { posts: settings.autoscroll.maxPosts, minutes: settings.autoscroll.maxMinutes })}</p>
               <div className="mt-2 flex gap-2">
                 <button
                   className={btn}
@@ -237,10 +228,10 @@ export default function App() {
                     void toggleAutoscroll(true);
                   }}
                 >
-                  Ho capito, avvia
+                  {t('panel.risk.confirm')}
                 </button>
                 <button className={btn} onClick={() => setConfirmRisk(false)}>
-                  Annulla
+                  {t('panel.risk.cancel')}
                 </button>
               </div>
             </div>
@@ -250,13 +241,10 @@ export default function App() {
             <div className="flex items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-100">
               <Crosshair size={14} className="mt-px shrink-0" />
               <div className="flex-1">
-                <p className="font-medium">Non riconosco più i post del feed</p>
-                <p className="mt-0.5 opacity-80">
-                  {health.candidates ? `Trovo ${health.candidates} card ma non riesco a leggerle.` : 'LinkedIn potrebbe aver cambiato la pagina.'}{' '}
-                  Indicami un post e ricalcolo i selettori.
-                </p>
+                <p className="font-medium">{t('panel.health.title')}</p>
+                <p className="mt-0.5 opacity-80">{health.candidates ? t('panel.health.candidates', { count: health.candidates }) : t('panel.health.changed')}</p>
                 <button className={`${btn} mt-2`} onClick={() => void sendToTab(tab.id, { type: 'picker:start' })} disabled={!tab.onFeed}>
-                  <Crosshair size={12} /> Seleziona una card
+                  <Crosshair size={12} /> {t('panel.health.pick')}
                 </button>
               </div>
             </div>
@@ -266,21 +254,21 @@ export default function App() {
             <div
               className={cx(
                 'flex items-start gap-2 rounded-lg border p-3 text-xs',
-                /Nuovo tentativo/.test(status.lastError)
+                status.retrying
                   ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200'
                   : 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200',
               )}
             >
               <AlertTriangle size={14} className="mt-px shrink-0" />
               <div className="min-w-0 flex-1">
-                <p className="font-medium">{/Nuovo tentativo/.test(status.lastError) ? 'Pausa temporanea, riprovo da solo' : 'L’analisi si è fermata'}</p>
+                <p className="font-medium">{status.retrying ? t('panel.error.pausedTitle') : t('panel.error.stoppedTitle')}</p>
                 <p className="mt-0.5 break-words opacity-90">{status.lastError}</p>
                 <div className="mt-2 flex gap-2">
                   <button className={btn} onClick={() => void sendToBackground({ type: 'queue:unblock' })}>
-                    Riprova
+                    {t('panel.error.retry')}
                   </button>
                   <button className={btn} onClick={() => openOptions('providers')}>
-                    {PROVIDER_LABELS[provider]}: impostazioni
+                    {t('panel.error.providerSettings', { provider: PROVIDER_LABELS[provider] })}
                   </button>
                 </div>
               </div>
@@ -292,7 +280,7 @@ export default function App() {
 
         {(!showSetup || records.length > 0) && (<>
         <nav className="sticky top-0 z-10 grid grid-cols-5 border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900" role="tablist">
-          {TABS.map(({ id, label, icon: Icon }) => {
+          {TABS.map(({ id, icon: Icon }) => {
             const count = id === 'collected' ? lists.collected.length : id === 'proposals' ? proposals : 0;
             const active = activeView === id;
             return (
@@ -314,7 +302,7 @@ export default function App() {
                     </span>
                   )}
                 </span>
-                {label}
+                {t(`panel.tabs.${id}`)}
                 {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-sky-600" />}
               </button>
             );
@@ -328,12 +316,8 @@ export default function App() {
             ) : (
               <div className="flex flex-col items-center gap-1.5 px-6 py-10 text-center">
                 <Inbox size={20} className="text-neutral-400" />
-                <p className="mt-1 text-[13px] font-medium">Niente da rivedere</p>
-                <p className="text-xs text-neutral-500">
-                  {settings.analysisMode === 'auto'
-                    ? 'Con l’analisi automatica i post vanno direttamente in analisi.'
-                    : 'Scorri il feed: i post che leggi finiscono qui, e scegli tu quali analizzare.'}
-                </p>
+                <p className="mt-1 text-[13px] font-medium">{t('panel.collectedEmpty.title')}</p>
+                <p className="text-xs text-neutral-500">{settings.analysisMode === 'auto' ? t('panel.collectedEmpty.auto') : t('panel.collectedEmpty.manual')}</p>
               </div>
             )
           ) : activeView === 'me' ? (
@@ -345,16 +329,16 @@ export default function App() {
               <div className="flex flex-wrap gap-1">
                 {HISTORY_FILTERS.map((f) => (
                   <button
-                    key={f.id}
-                    onClick={() => setHistoryFilter(f.id)}
+                    key={f}
+                    onClick={() => setHistoryFilter(f)}
                     className={cx(
                       'rounded-full border px-2.5 py-0.5 text-[11px]',
-                      historyFilter === f.id
+                      historyFilter === f
                         ? 'border-green-600 bg-green-600 text-white'
                         : 'border-neutral-200 text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-400',
                     )}
                   >
-                    {f.label}
+                    {t(`panel.historyFilters.${f}`)}
                   </button>
                 ))}
               </div>
@@ -365,13 +349,13 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <p className="py-8 text-center text-xs text-neutral-500">Nessun post in questa vista.</p>
+                <p className="py-8 text-center text-xs text-neutral-500">{t('panel.history.none')}</p>
               )}
             </>
           ) : (
             <>
               {lists.actionCounts.all > 0 && (
-                <div className="flex rounded-full bg-white p-0.5 shadow-[0_0_0_1px_rgba(140,140,140,.25)] dark:bg-neutral-900 dark:shadow-[0_0_0_1px_var(--color-neutral-800)]" role="tablist" aria-label="Tipo di azione">
+                <div className="flex rounded-full bg-white p-0.5 shadow-[0_0_0_1px_rgba(140,140,140,.25)] dark:bg-neutral-900 dark:shadow-[0_0_0_1px_var(--color-neutral-800)]" role="tablist" aria-label={t('panel.actionFilters.groupLabel')}>
                   {ACTION_FILTERS.map((f) => {
                     const n = lists.actionCounts[f.id];
                     const active = actionFilter === f.id;
@@ -381,15 +365,15 @@ export default function App() {
                         role="tab"
                         aria-selected={active}
                         disabled={!n && !active}
-                        aria-label={`${f.label}: ${n}`}
-                        title={f.label}
+                        aria-label={t('panel.actionFilters.aria', { label: t(`panel.actionFilters.${f.id}`), count: n })}
+                        title={t(`panel.actionFilters.${f.id}`)}
                         onClick={() => setActionFilter(f.id)}
                         className={cx(
                           'flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-full px-1.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-40',
                           active ? 'bg-green-600 text-white' : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800',
                         )}
                       >
-                        {f.icon ? <f.icon size={13} aria-hidden /> : <span className="truncate">{f.label}</span>}
+                        {f.icon ? <f.icon size={13} aria-hidden /> : <span className="truncate">{t(`panel.actionFilters.${f.id}`)}</span>}
                         <span className={cx('tabular-nums', active ? 'opacity-90' : 'opacity-60')}>{n}</span>
                       </button>
                     );
@@ -400,11 +384,11 @@ export default function App() {
               {(currentList.length > 0 || lists.hidden > 0) && (
                 <div className="flex items-center justify-between text-[11px] text-neutral-500">
                   <span>
-                    Ordinati per rilevanza{!showBelow && ` · soglia ${minRelevance}`}
+                    {showBelow ? t('panel.proposals.sorted') : t('panel.proposals.sortedThreshold', { threshold: minRelevance })}
                   </span>
                   {(lists.hidden > 0 || showBelow) && (
                     <button className="text-sky-700 hover:underline dark:text-sky-400" onClick={() => setShowBelow(!showBelow)}>
-                      {showBelow ? 'Nascondi sotto soglia' : `+${lists.hidden} sotto soglia`}
+                      {showBelow ? t('panel.proposals.hideBelow') : t('panel.proposals.showBelow', { count: lists.hidden })}
                     </button>
                   )}
                 </div>
@@ -429,10 +413,10 @@ export default function App() {
 
       <footer className="relative flex items-center justify-between gap-2 border-t border-neutral-200 bg-white px-3 py-1.5 text-[11px] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">
         <span className="truncate">
-          Solo suggerimenti: pubblichi tu{overrides ? ' · selettori personalizzati' : ''}
+          {overrides ? t('panel.footer.noteCustom') : t('panel.footer.note')}
         </span>
         <button className={cx(btnGhost, 'gap-1 text-[11px]')} onClick={() => setExportOpen(!exportOpen)} disabled={!records.length}>
-          <Download size={12} /> Esporta
+          <Download size={12} /> {t('panel.footer.export')}
         </button>
         {exportOpen && (
           <div

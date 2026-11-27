@@ -1,4 +1,5 @@
 import { Bot, ChevronDown, UserRound } from 'lucide-react';
+import { t } from '@/lib/i18n';
 import type { Profile } from '@/lib/profiles';
 import { PROVIDER_LABELS, PROVIDER_MODELS, type ProviderId, type Settings } from '@/lib/settings';
 import { cx } from '@/lib/ui';
@@ -45,7 +46,7 @@ function ChipSelect({
 function shortModel(model: string): string {
   const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?$/.exec(model);
   if (m) return `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ''}`;
-  return model ? model.charAt(0).toUpperCase() + model.slice(1) : 'predefinito';
+  return model ? model.charAt(0).toUpperCase() + model.slice(1) : t('panel.context.defaultShort');
 }
 
 export function ContextBar({
@@ -65,7 +66,7 @@ export function ContextBar({
 
   return (
     <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-1.5">
-      <ChipSelect icon={<UserRound size={13} />} label="Profilo attivo" value={settings.activeProfileId} onChange={onProfile}>
+      <ChipSelect icon={<UserRound size={13} />} label={t('panel.context.profile')} value={settings.activeProfileId} onChange={onProfile}>
         {profiles.map((p) => (
           <option key={p.id} value={p.id}>
             {p.name}
@@ -74,7 +75,7 @@ export function ContextBar({
       </ChipSelect>
       <ChipSelect
         icon={<Bot size={13} />}
-        label={`${PROVIDER_LABELS[active]} · ${activeModel || 'modello predefinito'}`}
+        label={`${PROVIDER_LABELS[active]} · ${activeModel || t('panel.context.defaultModel')}`}
         value={`${active}|${activeModel}`}
         onChange={(v) => {
           const [provider, ...rest] = v.split('|');
@@ -88,7 +89,7 @@ export function ContextBar({
             <optgroup key={id} label={PROVIDER_LABELS[id]}>
               {(models.length ? models : ['']).map((m) => (
                 <option key={m} value={`${id}|${m}`}>
-                  {PROVIDER_LABELS[id].replace(' (locale)', '')} · {m ? shortModel(m) : 'da configurare'}
+                  {id === 'claudeCode' ? 'Claude Code' : PROVIDER_LABELS[id]} · {m ? shortModel(m) : t('panel.context.toConfigure')}
                 </option>
               ))}
             </optgroup>

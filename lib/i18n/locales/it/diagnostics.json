@@ -1,0 +1,53 @@
+{
+  "queue": {
+    "stuck": "Flush bloccato da più di {minutes} minuti: riavviato",
+    "orphans": {
+      "one": "{count} post in attesa rimesso in coda",
+      "other": "{count} post in attesa rimessi in coda"
+    },
+    "unblocked": "Coda sbloccata manualmente",
+    "batch": "{count} post → {provider}",
+    "ok": "{done}/{total} suggerimenti in {seconds} s ({model})",
+    "retryLog": "{message} (nuovo tentativo tra {seconds} s)",
+    "retryStatus": "{message}. Nuovo tentativo tra {seconds} s"
+  },
+  "rag": {
+    "indexFailed": "Indicizzazione non riuscita: {message}",
+    "indexPartial": "Indice semantico al {percent}%: per ora esempi lessicali",
+    "searchFailedWith": "Ricerca semantica non disponibile ({message}): esempi lessicali",
+    "searchFailed": "Ricerca semantica non disponibile: {message}"
+  },
+  "training": {
+    "variantsBatch": "{count} post → varianti per l'allenamento",
+    "variantsDone": "Varianti generate per {count} post"
+  },
+  "background": {
+    "synthesisFailed": "Sintesi del profilo: {message}"
+  },
+  "filters": {
+    "promoted": "Post promosso",
+    "tooShort": "Testo troppo corto",
+    "blockedAuthor": "Autore in blocklist"
+  },
+  "export": {
+    "date": "data",
+    "author": "autore",
+    "link": "link",
+    "action": "azione",
+    "reaction": "reazione",
+    "relevance": "relevance",
+    "proposal": "proposta",
+    "reason": "motivazione",
+    "state": "stato",
+    "text": "testo",
+    "resharedBy": "ricondiviso_da",
+    "originalText": "testo_originale"
+  },
+  "synthesis": {
+    "start": {
+      "one": "Sintesi del profilo su {count} interazione",
+      "other": "Sintesi del profilo su {count} interazioni"
+    },
+    "done": "Profilo aggiornato"
+  }
+}

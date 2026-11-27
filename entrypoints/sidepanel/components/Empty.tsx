@@ -1,27 +1,28 @@
 import { CheckCheck, ExternalLink, Inbox, Loader2 } from 'lucide-react';
+import { t } from '@/lib/i18n';
 import { btn } from '@/lib/ui';
 
 export function Empty({ kind, hidden, onShowHidden }: { kind: 'analyzing' | 'offFeed' | 'done' | 'waiting'; hidden: number; onShowHidden: () => void }) {
   const content = {
     analyzing: {
       icon: <Loader2 size={20} className="animate-spin text-sky-500" />,
-      title: 'Sto analizzando i post che hai letto',
-      body: 'Le proposte compaiono qui appena pronte.',
+      title: t('panel.empty.analyzing.title'),
+      body: t('panel.empty.analyzing.body'),
     },
     offFeed: {
       icon: <Inbox size={20} className="text-neutral-400" />,
-      title: 'Nessuna proposta per ora',
-      body: 'Apri il feed LinkedIn e scorri: analizzo i post che leggi.',
+      title: t('panel.empty.offFeed.title'),
+      body: t('panel.empty.offFeed.body'),
     },
     waiting: {
       icon: <Inbox size={20} className="text-neutral-400" />,
-      title: 'Scorri il feed',
-      body: 'Ogni post che resta visibile almeno un secondo viene analizzato.',
+      title: t('panel.empty.waiting.title'),
+      body: t('panel.empty.waiting.body'),
     },
     done: {
       icon: <CheckCheck size={20} className="text-green-500" />,
-      title: 'Tutto fatto qui',
-      body: 'Hai gestito tutte le proposte di questa sezione.',
+      title: t('panel.empty.done.title'),
+      body: t('panel.empty.done.body'),
     },
   }[kind];
 
@@ -32,12 +33,12 @@ export function Empty({ kind, hidden, onShowHidden }: { kind: 'analyzing' | 'off
       <p className="text-xs text-neutral-500">{content.body}</p>
       {kind === 'offFeed' && (
         <button className={`${btn} mt-2`} onClick={() => void browser.tabs.update({ url: 'https://www.linkedin.com/feed/' })}>
-          <ExternalLink size={12} /> Apri il feed
+          <ExternalLink size={12} /> {t('panel.empty.offFeed.open')}
         </button>
       )}
       {hidden > 0 && (
         <button className="mt-2 text-xs text-sky-700 underline-offset-2 hover:underline dark:text-sky-400" onClick={onShowHidden}>
-          Mostra {hidden} {hidden === 1 ? 'proposta' : 'proposte'} sotto la soglia
+          {t('panel.empty.showHidden', { count: hidden })}
         </button>
       )}
     </div>

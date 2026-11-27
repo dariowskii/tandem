@@ -1,0 +1,91 @@
+{
+  "stars": {
+    "group": "Quanto ti somiglia",
+    "prompt": "Quanto ti somiglia?",
+    "option": {
+      "one": "{count} stella: {label}",
+      "other": "{count} stelle: {label}"
+    },
+    "label": {
+      "1": "Per niente",
+      "2": "Poco",
+      "3": "Così così",
+      "4": "Molto",
+      "5": "È proprio me"
+    }
+  },
+  "style": {
+    "question": "Domanda",
+    "insight": "Spunto tecnico",
+    "praise": "Complimento",
+    "story": "Aneddoto",
+    "humor": "Ironia",
+    "support": "Sostegno"
+  },
+  "card": {
+    "yes": "SÌ",
+    "no": "NO",
+    "you": "Tu",
+    "skipStars": "Salta le stelle",
+    "repost": "Ricondivisione",
+    "comment": "Commento",
+    "primary": "Proposta",
+    "variant": "Variante"
+  },
+  "progress": "Avanzamento",
+  "title": "Allena le tue risposte",
+  "streak": {
+    "title": "Giorni consecutivi con almeno una valutazione",
+    "days": {
+      "one": "{count} giorno",
+      "other": "{count} giorni di fila"
+    }
+  },
+  "today": "Valutazioni di oggi",
+  "todayCount": "{count}/{goal} oggi",
+  "learned": "Imparato: {rule}",
+  "remaining": {
+    "one": "Ancora {count} valutazione e inizio a trovare le tue regole.",
+    "other": "Ancora {count} valutazioni e inizio a trovare le tue regole."
+  },
+  "hint": "Scorri a destra le risposte che scriveresti tu, a sinistra le altre.",
+  "dislike": {
+    "aria": "Non la scriverei (freccia sinistra)",
+    "title": "Non la scriverei (←)"
+  },
+  "like": {
+    "aria": "La scriverei (freccia destra)",
+    "title": "La scriverei (→)"
+  },
+  "skip": "Salta",
+  "skipTitle": "Rimanda in fondo (S)",
+  "keys": {
+    "stars": "Tasti 1–5 per le stelle · Esc per saltarle",
+    "swipe": "← no · → sì · {count} da valutare"
+  },
+  "allDone": {
+    "title": "Hai valutato tutto",
+    "body": {
+      "one": "{count} valutazione oggi. Le prossime proposte terranno conto dei tuoi gusti.",
+      "other": "{count} valutazioni oggi. Le prossime proposte terranno conto dei tuoi gusti."
+    }
+  },
+  "empty": {
+    "title": "Ancora niente da allenare",
+    "withProposals": "Genera qualche variante delle proposte per avere carte da valutare.",
+    "withoutProposals": "Analizza qualche post: le bozze di commento arrivano qui da valutare."
+  },
+  "gen": {
+    "loading": "Genero le varianti…",
+    "more": "Genera altre varianti",
+    "done": {
+      "one": "Pronte le varianti per {count} post.",
+      "other": "Pronte le varianti per {count} post."
+    },
+    "none": "Nessun post nuovo da variare.",
+    "error": "Varianti non generate: {message}",
+    "noResponse": "Nessuna risposta dal background.",
+    "unknown": "Errore sconosciuto."
+  },
+  "understoodPrefix": "Finora ho capito che:"
+}

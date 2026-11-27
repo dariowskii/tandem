@@ -1,6 +1,7 @@
 import { Check, Sparkles, X } from 'lucide-react';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { PostRecord } from '@/lib/db';
+import { t } from '@/lib/i18n';
 import { sendToBackground } from '@/lib/messaging';
 import { avatarTint, btn, btnGhost, btnPrimary, cx, initials } from '@/lib/ui';
 import { countRelations, filterByRelation, RelationBadge, RelationFilterBar, RelationsContext, useRelation, type RelationFilter } from './relations';
@@ -40,7 +41,7 @@ function Row({
       <button
         role="checkbox"
         aria-checked={selected}
-        aria-label={`Seleziona il post di ${rec.post.authorName}`}
+        aria-label={t('panel.collected.select', { name: rec.post.authorName })}
         onClick={(e) => {
           e.stopPropagation();
           onToggle();
@@ -70,7 +71,7 @@ function Row({
               e.stopPropagation();
               setExpanded(!expanded);
             }}
-            title={expanded ? 'Riduci' : 'Leggi tutto'}
+            title={expanded ? t('panel.collected.collapse') : t('panel.collected.expand')}
           >
             {rec.post.text}
           </p>
@@ -85,8 +86,8 @@ function Row({
       <div className="flex shrink-0 flex-col gap-0.5 opacity-70 group-hover:opacity-100">
         <button
           className={btnGhost}
-          aria-label="Analizza"
-          title="Analizza questo post (A)"
+          aria-label={t('panel.collected.analyze')}
+          title={t('panel.collected.analyzeTitle')}
           onClick={(e) => {
             e.stopPropagation();
             void sendToBackground({ type: 'posts:analyze', urns: [rec.urn] });
@@ -96,8 +97,8 @@ function Row({
         </button>
         <button
           className={btnGhost}
-          aria-label="Scarta"
-          title="Scarta (D)"
+          aria-label={t('panel.collected.discard')}
+          title={t('panel.collected.discardTitle')}
           onClick={(e) => {
             e.stopPropagation();
             void sendToBackground({ type: 'posts:discard', urns: [rec.urn] });
@@ -151,8 +152,8 @@ export function CollectedList({ records: all, batchSize }: { records: PostRecord
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement;
+      if (target.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
       const current = urns[focus];
       const key = e.key.toLowerCase();
       if (key === 'j' || e.key === 'ArrowDown') setFocus((f) => Math.min(f + 1, urns.length - 1));
@@ -169,46 +170,41 @@ export function CollectedList({ records: all, batchSize }: { records: PostRecord
 
   if (!all.length) return null;
   const sel = [...selected];
-  const filterLabel = filter === 'all' ? '' : ' filtrati';
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-medium">
-            {records.length} post{filterLabel} raccolti
-          </p>
-          <p className="text-[11px] text-neutral-500">
-            Analizzarli tutti ≈ {requests(records.length, batchSize)} {requests(records.length, batchSize) === 1 ? 'richiesta' : 'richieste'}
-          </p>
+          <p className="text-xs font-medium">{t(filter === 'all' ? 'panel.collected.title' : 'panel.collected.titleFiltered', { count: records.length })}</p>
+          <p className="text-[11px] text-neutral-500">{t('panel.collected.estimate', { count: requests(records.length, batchSize) })}</p>
         </div>
         <div className="flex shrink-0 gap-1.5">
           <button className={btn} onClick={() => setSelected(sel.length === records.length ? new Set() : new Set(urns))}>
-            {sel.length === records.length ? 'Nessuno' : 'Tutti'}
+            {sel.length === records.length ? t('panel.collected.none') : t('panel.collected.all')}
           </button>
           <button className={btnPrimary} onClick={() => analyze(urns)}>
-            <Sparkles size={12} /> Analizza {filter === 'all' ? 'tutti' : 'questi'}
+            <Sparkles size={12} /> {filter === 'all' ? t('panel.collected.analyzeAll') : t('panel.collected.analyzeThese')}
           </button>
         </div>
       </div>
       <RelationFilterBar value={filter} onChange={setFilter} counts={counts} />
 
-      {records.length === 0 && <p className="py-6 text-center text-xs text-neutral-500">Nessun post raccolto in questa categoria.</p>}
+      {records.length === 0 && <p className="py-6 text-center text-xs text-neutral-500">{t('panel.collected.emptyCategory')}</p>}
       {records.map((r, i) => (
         <Row key={r.urn} rec={r} selected={selected.has(r.urn)} focused={i === focus} onToggle={() => toggle(r.urn)} onFocus={() => setFocus(i)} />
       ))}
 
-      <p className="pt-1 text-center text-[10px] text-neutral-400">J/K per muoverti · X seleziona · A analizza · D scarta</p>
+      <p className="pt-1 text-center text-[10px] text-neutral-400">{t('panel.collected.shortcuts')}</p>
 
       {sel.length > 0 && (
         <div className="sticky bottom-0 z-10 -mx-3 mt-1 flex items-center gap-2 border-t border-neutral-200 bg-white/95 px-3 py-2 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
-          <span className="text-xs font-medium">{sel.length} selezionati</span>
+          <span className="text-xs font-medium">{t('panel.collected.selected', { count: sel.length })}</span>
           <span className="flex-1" />
           <button className={btn} onClick={() => discard(sel)}>
-            <X size={12} /> Scarta
+            <X size={12} /> {t('panel.collected.discard')}
           </button>
           <button className={btnPrimary} onClick={() => analyze(sel)}>
-            <Sparkles size={12} /> Analizza ({requests(sel.length, batchSize)} rich.)
+            <Sparkles size={12} /> {t('panel.collected.analyzeSelected', { count: requests(sel.length, batchSize) })}
           </button>
         </div>
       )}

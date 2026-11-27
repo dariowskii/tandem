@@ -9,6 +9,7 @@ import { generateVariants, rateReply } from '@/lib/memory/training';
 import { synthesizeProfile } from '@/lib/memory/synthesis';
 import { indexAll } from '@/lib/memory/rag';
 import { reportProgress } from '@/lib/memory/embedders';
+import { t } from '@/lib/i18n';
 
 const FLUSH_ALARM = 'tandem-flush';
 
@@ -141,7 +142,7 @@ async function onReaction(urn: string, reaction: import('@/lib/schema').Reaction
 async function afterInteraction(): Promise<void> {
   await indexAll();
   const settings = await settingsItem.getValue();
-  if (settings.memory?.autoSynthesis) await synthesizeProfile().catch((err: unknown) => logEvent('error', `Sintesi del profilo: ${err instanceof Error ? err.message : String(err)}`));
+  if (settings.memory?.autoSynthesis) await synthesizeProfile().catch((err: unknown) => logEvent('error', t('diagnostics.background.synthesisFailed', { message: err instanceof Error ? err.message : String(err) })));
 }
 
 async function saveAnswer(urn: string, text: string, curated: boolean, via: 'panel' | 'linkedin'): Promise<void> {

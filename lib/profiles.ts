@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { t } from './i18n';
 
 export const GOALS = ['lead e visibilità', 'employer branding', 'networking', 'thought leadership'] as const;
 
@@ -52,8 +53,11 @@ export function newProfile(name: string): Profile {
   return ProfileSchema.parse({ id: crypto.randomUUID(), name });
 }
 
+/** Lingua delle proposte dell'AI. I nomi delle lingue restano nella lingua stessa; «auto» segue la lingua corrente (getter). */
 export const LANGUAGES: Record<string, string> = {
   it: 'Italiano',
   en: 'English',
-  auto: 'Come il post',
+  get auto() {
+    return t('options.outputLanguage.auto');
+  },
 };

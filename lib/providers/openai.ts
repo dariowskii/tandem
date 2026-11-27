@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 import { analyzeViaJson } from './analyze';
 import { ConfigError, RetryableError, type AiProvider, type JsonRequest, type ProviderFactory } from './types';
+import { t } from '@/lib/i18n';
 
 /**
  * OpenAI, OpenRouter e qualsiasi endpoint compatibile (Ollama, LM Studio).
@@ -61,13 +62,13 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
       analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
 
       async generateJson(req, signal) {
-        if (!model) throw new ConfigError('Nessun modello configurato');
+        if (!model) throw new ConfigError(t('errors.noModel'));
         try {
           const res = await complete(req, signal);
           const choice = res.choices[0];
-          if (choice?.finish_reason === 'length') throw new Error('Risposta troncata: riduci la dimensione del batch');
+          if (choice?.finish_reason === 'length') throw new Error(t('errors.openai.truncated'));
           const content = choice?.message.content;
-          if (!content) throw new Error('Risposta vuota dal modello');
+          if (!content) throw new Error(t('errors.openai.empty'));
           return { data: content, model: res.model || model };
         } catch (err) {
           throw mapError(err);
@@ -75,7 +76,7 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
       },
 
       async testConnection() {
-        if (!model) throw new ConfigError('Nessun modello configurato');
+        if (!model) throw new ConfigError(t('errors.noModel'));
         try {
           await client.models.list();
         } catch (err) {
@@ -90,11 +91,11 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
 function mapError(err: unknown): unknown {
   if (err instanceof OpenAI.RateLimitError) {
     const retryAfter = Number(err.headers?.get('retry-after'));
-    return new RetryableError('Rate limit del provider', Number.isFinite(retryAfter) ? retryAfter * 1000 : undefined);
+    return new RetryableError(t('errors.openai.rateLimit'), Number.isFinite(retryAfter) ? retryAfter * 1000 : undefined);
   }
-  if (err instanceof OpenAI.AuthenticationError) return new ConfigError('API key non valida');
+  if (err instanceof OpenAI.AuthenticationError) return new ConfigError(t('errors.openai.invalidKey'));
   if (err instanceof OpenAI.InternalServerError || err instanceof OpenAI.APIConnectionError) {
-    return new RetryableError(`Provider non raggiungibile: ${err.message}`);
+    return new RetryableError(t('errors.openai.unreachable', { message: err.message }));
   }
   return err;
 }

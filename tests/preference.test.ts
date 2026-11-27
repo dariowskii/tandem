@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { clearAll, clearMemory, insertNewPosts, updatePosts } from '@/lib/db';
+import { setLanguage } from '@/lib/i18n';
 import { emptyModel, getModel, predict, rulesFrom, update } from '@/lib/memory/preference';
 import { listInteractions } from '@/lib/memory/store';
 import { styleFeatures } from '@/lib/memory/style';
@@ -32,6 +33,7 @@ describe('modello di preferenze', () => {
     }
     expect(predict(m, styleFeatures('Come gestite i retry?', { style: 'question' }))).toBeGreaterThan(0.7);
     expect(predict(m, styleFeatures('Bravissimi, complimenti!', { style: 'praise' }))).toBeLessThan(0.3);
+    setLanguage('it');
     const rules = rulesFrom(m).map((r) => r.label);
     expect(rules).toContain('Ami chiudere con una domanda');
     expect(rules).toContain('Scarti i complimenti generici');

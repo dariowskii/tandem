@@ -1,4 +1,5 @@
 import { storage } from 'wxt/utils/storage';
+import { t } from '../i18n';
 import type { Features } from './style';
 
 /** Regressione logistica online: pochi numeri, aggiornata a ogni swipe. */
@@ -41,20 +42,21 @@ export function ratingSampleWeight(liked: boolean, stars?: number): number {
   return stars ? 0.6 + stars * 0.3 : 1;
 }
 
-const RULES: Record<string, [positive: string, negative: string, promptPositive: string, promptNegative: string]> = {
-  len_short: ['Preferisci risposte brevi', 'Non ti bastano le risposte troppo brevi', 'Keep replies short (under ~120 characters).', 'Avoid replies that are too short.'],
-  len_long: ['Ti piacciono risposte articolate', 'Eviti le risposte lunghe', 'Longer, well-argued replies are welcome.', 'Avoid long replies (over ~280 characters).'],
-  question: ['Ami chiudere con una domanda', 'Preferisci non fare domande', 'End with a genuine question when it fits.', 'Avoid ending with questions.'],
-  emoji: ['Usi volentieri le emoji', 'Niente emoji', 'An emoji is fine when the tone allows it.', 'Never use emojis.'],
-  exclamation: ['Ti piace un tono entusiasta', 'Eviti i punti esclamativi', 'An enthusiastic tone is fine.', 'Avoid exclamation marks.'],
-  first_person: ['Racconti la tua esperienza', 'Eviti di parlare di te', 'Bring in first-hand experience ("we did…").', 'Do not talk about yourself or your company.'],
-  style_praise: ['Apprezzi i complimenti sinceri', 'Scarti i complimenti generici', 'Sincere praise is welcome.', 'Never write generic praise or compliments.'],
-  style_insight: ['Ti piace aggiungere un punto di vista tecnico', 'Eviti le risposte troppo tecniche', 'Add a concrete expert insight.', 'Keep it light, not too technical.'],
-  style_humor: ['Ti piace una battuta leggera', 'Eviti l’ironia', 'A light touch of humor is welcome.', 'Avoid humor and irony.'],
-  style_story: ['Ti piacciono gli aneddoti', 'Eviti gli aneddoti', 'Short anecdotes are welcome.', 'Avoid anecdotes.'],
-  'lead:question': ['Con i lead preferisci una domanda tecnica', 'Con i lead eviti le domande', 'With leads, prefer a specific technical question.', 'With leads, avoid questions.'],
-  'colleague:praise': ['Con i colleghi va bene un complimento caloroso', 'Anche con i colleghi eviti i complimenti', 'With colleagues, warm praise is welcome.', 'Even with colleagues, avoid plain praise.'],
-  'competitor:insight': ['Con i competitor intervieni solo con contenuti tecnici', 'Con i competitor eviti di entrare nel merito', 'With competitors, only add technical substance.', 'With competitors, stay out of the discussion.'],
+/** Istruzioni per il prompt (in inglese); le etichette per l’utente stanno in locales/<lingua>/rules.json. */
+const RULES: Record<string, [promptPositive: string, promptNegative: string]> = {
+  len_short: ['Keep replies short (under ~120 characters).', 'Avoid replies that are too short.'],
+  len_long: ['Longer, well-argued replies are welcome.', 'Avoid long replies (over ~280 characters).'],
+  question: ['End with a genuine question when it fits.', 'Avoid ending with questions.'],
+  emoji: ['An emoji is fine when the tone allows it.', 'Never use emojis.'],
+  exclamation: ['An enthusiastic tone is fine.', 'Avoid exclamation marks.'],
+  first_person: ['Bring in first-hand experience ("we did…").', 'Do not talk about yourself or your company.'],
+  style_praise: ['Sincere praise is welcome.', 'Never write generic praise or compliments.'],
+  style_insight: ['Add a concrete expert insight.', 'Keep it light, not too technical.'],
+  style_humor: ['A light touch of humor is welcome.', 'Avoid humor and irony.'],
+  style_story: ['Short anecdotes are welcome.', 'Avoid anecdotes.'],
+  'lead:question': ['With leads, prefer a specific technical question.', 'With leads, avoid questions.'],
+  'colleague:praise': ['With colleagues, warm praise is welcome.', 'Even with colleagues, avoid plain praise.'],
+  'competitor:insight': ['With competitors, only add technical substance.', 'With competitors, stay out of the discussion.'],
 };
 
 export interface StyleRule {
@@ -73,8 +75,8 @@ export function rulesFrom(model: PreferenceModel, max = 5, minSamples = 8, thres
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
     .slice(0, max)
     .map(([k, w]) => {
-      const [pos, neg, pPos, pNeg] = RULES[k]!;
-      return { feature: k, weight: w, positive: w > 0, label: w > 0 ? pos : neg, prompt: w > 0 ? pPos : pNeg };
+      const [pPos, pNeg] = RULES[k]!;
+      return { feature: k, weight: w, positive: w > 0, label: t(`rules.${k}.${w > 0 ? 'positive' : 'negative'}`), prompt: w > 0 ? pPos : pNeg };
     });
 }
 

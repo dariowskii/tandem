@@ -1,0 +1,53 @@
+{
+  "missingApiKey": "API key mancante: configurala nelle impostazioni",
+  "noModel": "Nessun modello configurato",
+  "noSuggestion": "Nessun suggerimento restituito per questo post",
+  "cancelled": "Annullato",
+  "anthropic": {
+    "refused": "Il modello ha rifiutato la richiesta ({category})",
+    "refusedUnknown": "n/d",
+    "truncated": "Risposta troncata (max_tokens): riduci la dimensione del batch",
+    "rateLimit": "Rate limit Anthropic",
+    "invalidKey": "API key Anthropic non valida",
+    "unreachable": "Anthropic non raggiungibile: {message}"
+  },
+  "gemini": {
+    "empty": "Risposta vuota da Gemini",
+    "rateLimit": "Rate limit Gemini",
+    "unreachable": "Gemini non raggiungibile: {message}",
+    "auth": "Gemini: {message}"
+  },
+  "openai": {
+    "truncated": "Risposta troncata: riduci la dimensione del batch",
+    "empty": "Risposta vuota dal modello",
+    "rateLimit": "Rate limit del provider",
+    "invalidKey": "API key non valida",
+    "unreachable": "Provider non raggiungibile: {message}"
+  },
+  "claudeCode": {
+    "nativeUnavailable": "Native messaging non disponibile: ricarica Tandem da chrome://extensions",
+    "timeout": "La CLI claude non ha risposto in tempo",
+    "hostClosedDefault": "Host chiuso",
+    "hostNotInstalled": "Host di Claude Code non installato: esegui `{command}` e riavvia il browser",
+    "hostExited": "L’host di Claude Code si è chiuso subito. Riesegui `{command}`, riavvia il browser e, se continua, guarda il log in {logPath}",
+    "hostForbidden": "Host di Claude Code non autorizzato per questa estensione: riesegui `{command}`",
+    "host": "Host di Claude Code: {message}",
+    "notAuthenticated": "La CLI claude non è autenticata: esegui `{command}` nel terminale e fai il login ({message})",
+    "usageLimit": "Limite d'uso di Claude raggiunto: {message}",
+    "cli": "CLI claude: {message}",
+    "permission": "Concedi il permesso \"native messaging\" dalle impostazioni di Tandem",
+    "unknownError": "errore sconosciuto"
+  },
+  "embedders": {
+    "ollamaUnreachable": "Ollama non raggiungibile su {root}. È avviato?",
+    "ollamaForbidden": "Ollama rifiuta l’estensione: avvialo con {env}.",
+    "ollamaModelMissing": "Modello {model} non trovato: esegui \"{command}\".",
+    "ollamaHttp": "Ollama: HTTP {status}",
+    "ollamaNoEmbedding": "Ollama: risposta senza embedding",
+    "local": "Embedding locale: {error}",
+    "noResponse": "nessuna risposta"
+  },
+  "vector": {
+    "timeout": "{label}: nessuna risposta in {seconds} s"
+  }
+}

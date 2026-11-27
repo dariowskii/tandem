@@ -1,4 +1,5 @@
 import { storage } from 'wxt/utils/storage';
+import { t } from './i18n';
 import { newProfile, normalizeProfile, type Profile } from './profiles';
 import type { SelectorOverrides } from '@/entrypoints/linkedin.content/selectors';
 
@@ -58,8 +59,12 @@ export const PROVIDER_LABELS: Record<ProviderId, string> = {
   openai: 'OpenAI',
   gemini: 'Gemini',
   openrouter: 'OpenRouter',
-  custom: 'Locale / compatibile',
-  claudeCode: 'Claude Code (locale)',
+  get custom() {
+    return t('common.provider.custom');
+  },
+  get claudeCode() {
+    return t('common.provider.claudeCode');
+  },
 };
 
 /** Provider che non usano una API key. */
@@ -153,6 +158,8 @@ export interface RuntimeStatus {
   queued: number;
   analyzing: number;
   lastError: string | null;
+  /** L'errore è temporaneo e la coda riprova da sola (banner ambra invece che rosso). */
+  retrying?: boolean;
 }
 
 export const statusItem = storage.defineItem<RuntimeStatus>('local:status', {

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { PostBadgeStatus } from '@/lib/messaging';
 import { sendToBackground } from '@/lib/messaging';
 import { normalizeProfile, type Relations } from '@/lib/profiles';
@@ -9,13 +10,13 @@ import { cardToken } from '../extract';
 import { FloatingLayer } from './floating';
 import { BADGE_CSS, MARK_SVG } from './styles';
 
-const REACTION_EMOJI: Record<string, [string, string]> = {
-  like: ['👍', 'Consiglia'],
-  celebrate: ['👏', 'Celebra'],
-  support: ['🤝', 'Supporto'],
-  love: ['❤️', 'Amore'],
-  insightful: ['💡', 'Interessante'],
-  funny: ['😄', 'Divertente'],
+const REACTION_EMOJI: Record<string, string> = {
+  like: '👍',
+  celebrate: '👏',
+  support: '🤝',
+  love: '❤️',
+  insightful: '💡',
+  funny: '😄',
 };
 const RELATION_COLOR: Record<Exclude<Relationship, 'other'>, string> = {
   lead: '#a78bfa',
@@ -292,9 +293,9 @@ export class BadgeManager {
     ico.className = 'ico';
     ico.textContent = saved ? '✓' : '★';
     const label = document.createElement('span');
-    label.textContent = saved ? 'Salvato come esempio' : 'Salva come esempio';
+    label.textContent = saved ? t('content.composer.saved') : t('content.composer.save');
     b.append(ico, label);
-    b.title = saved ? 'L’AI prenderà spunto da questo commento' : 'Usa questo commento come esempio di stile per le prossime proposte';
+    b.title = saved ? t('content.composer.savedTitle') : t('content.composer.saveTitle');
   }
 
   /** Il box visibile è spesso un contenitore attorno all'editor: si risale finché ha un bordo arrotondato. */
@@ -336,7 +337,7 @@ export class BadgeManager {
     entry.composer = null;
     const toast = document.createElement('div');
     toast.className = 'toast';
-    toast.textContent = 'Commento salvato tra le risposte usate';
+    toast.textContent = t('content.composer.toast');
     // Il box commento può sparire dopo l'invio: la conferma si ancora alla card, nella stessa posizione.
     const card = entry.card.getBoundingClientRect();
     const r = button.getBoundingClientRect();
@@ -519,39 +520,39 @@ export class BadgeManager {
     let label: string;
     switch (state) {
       case 'collected':
-        label = 'Raccolto';
+        label = t('content.pill.collected');
         break;
       case 'pending':
-        label = 'Analisi…';
+        label = t('content.pill.pending');
         break;
       case 'paused':
-        label = '⏸ In pausa';
+        label = t('content.pill.paused');
         break;
       case 'comment':
-        label = '💬 Commenta';
+        label = t('content.pill.comment');
         break;
       case 'repost':
-        label = '🔁 Condividi';
+        label = t('content.pill.repost');
         break;
       case 'react': {
-        const [emoji, text] = REACTION_EMOJI[s?.reaction ?? 'like'] ?? REACTION_EMOJI.like!;
-        label = `${emoji} ${text}`;
+        const rk = s?.reaction && REACTION_EMOJI[s.reaction] ? s.reaction : 'like';
+        label = `${REACTION_EMOJI[rk]} ${t(`common.reaction.${rk}`)}`;
         break;
       }
       case 'skip':
-        label = 'Ignorato';
+        label = t('content.pill.skip');
         break;
       case 'filtered':
-        label = 'Filtrato';
+        label = t('content.pill.filtered');
         break;
       case 'error':
-        label = '⚠ Errore';
+        label = t('content.pill.error');
         break;
       case 'done':
-        label = '✓ Fatto';
+        label = t('content.pill.done');
         break;
       default:
-        label = 'Scartato';
+        label = t('content.pill.dismissed');
     }
 
     const pill = entry.pill;
@@ -579,8 +580,9 @@ export class BadgeManager {
       score.textContent = String(s.relevance);
       pill.append(score);
     }
-    pill.setAttribute('aria-label', `Tandem: ${label}`);
-    pill.title = `Tandem · ${label}${relation !== 'other' ? ` · ${RELATIONSHIP_LABELS[relation]}` : ''}`;
+    pill.setAttribute('aria-label', t('content.pill.aria', { label }));
+    pill.title =
+      relation !== 'other' ? t('content.pill.titleRelation', { label, relation: RELATIONSHIP_LABELS[relation] }) : t('content.pill.title', { label });
 
     if (changed) {
       pill.classList.remove('bump');
@@ -605,8 +607,8 @@ export class BadgeManager {
     if (!analyzed) return;
     const minis: [string, string][] = [];
     if (relation !== 'other') minis.push([relation, RELATIONSHIP_LABELS[relation]]);
-    if (entry.status?.leadSignal) minis.push(['signal', '🎯 Segnale']);
-    if (entry.post.reshare) minis.push(['repost', '🔁 Ricondiviso']);
+    if (entry.status?.leadSignal) minis.push(['signal', t('content.mini.signal')]);
+    if (entry.post.reshare) minis.push(['repost', t('content.mini.reshared')]);
     minis.forEach(([cls, text], i) => {
       const m = document.createElement('span');
       m.className = `mini ${cls}`;
@@ -673,37 +675,51 @@ export class BadgeManager {
       if (text) n.textContent = text;
       return n;
     };
-    const [rEmoji, rLabel] = REACTION_EMOJI[s?.reaction ?? 'like'] ?? REACTION_EMOJI.like!;
+    const rk = s?.reaction && REACTION_EMOJI[s.reaction] ? s.reaction : 'like';
+    const rEmoji = REACTION_EMOJI[rk]!;
+    const rLabel = t(`common.reaction.${rk}`);
+    const likeLabel = t('common.reaction.like');
     const content: Record<CoachKind, { emoji: string; title: string; steps: string[] }> = {
       react: {
         emoji: rEmoji,
-        title: `Lascia «${rLabel}»`,
-        steps: s?.reaction && s.reaction !== 'like' ? ['Passa il mouse su Consiglia', `Scegli ${rEmoji} ${rLabel}`] : ['Clicca su Consiglia'],
+        title: t('content.coach.reactTitle', { reaction: rLabel }),
+        steps:
+          rk !== 'like'
+            ? [t('content.coach.reactHover', { like: likeLabel }), t('content.coach.reactPick', { emoji: rEmoji, reaction: rLabel })]
+            : [t('content.coach.reactClick', { like: likeLabel })],
       },
-      comment: { emoji: '💬', title: 'Lascia un commento', steps: ['Copia la bozza', 'Clicca Commenta e incolla', 'Rileggi e pubblica'] },
-      repost: { emoji: '🔁', title: 'Ricondividi con un pensiero', steps: ['Copia il testo', 'Clicca Diffondi → «con i tuoi pensieri»', 'Incolla e pubblica'] },
+      comment: {
+        emoji: '💬',
+        title: t('content.coach.commentTitle'),
+        steps: [t('content.coach.commentStep1'), t('content.coach.commentStep2'), t('content.coach.commentStep3')],
+      },
+      repost: {
+        emoji: '🔁',
+        title: t('content.coach.repostTitle'),
+        steps: [t('content.coach.repostStep1'), t('content.coach.repostStep2'), t('content.coach.repostStep3')],
+      },
     };
     const c = content[kind];
 
     const coach = el('div', 'coach');
     const head = el('div', 'head');
     const close = el('button', 'x', '✕');
-    close.setAttribute('aria-label', 'Chiudi');
+    close.setAttribute('aria-label', t('content.coach.close'));
     close.addEventListener('click', () => this.hideCoach(entry));
     head.append(el('span', 'emoji', c.emoji), el('span', 'title', c.title), close);
     const ol = el('ol');
     for (const step of c.steps) ol.append(el('li', '', step));
     const actions = el('div', 'actions');
     if (kind !== 'react' && s?.draft) {
-      const copy = el('button', 'cbtn primary', kind === 'comment' ? 'Copia bozza' : 'Copia testo');
+      const copy = el('button', 'cbtn primary', kind === 'comment' ? t('content.coach.copyDraft') : t('content.coach.copyText'));
       copy.addEventListener('click', async () => {
         await navigator.clipboard.writeText(s.draft ?? '');
         void sendToBackground({ type: 'answer:used', urn: entry.urn, text: s.draft ?? '' });
-        copy.textContent = 'Copiato ✓';
+        copy.textContent = t('content.coach.copied');
       });
       actions.append(copy);
     }
-    const ok = el('button', 'cbtn', kind === 'react' ? 'Fatto' : 'Ho capito');
+    const ok = el('button', 'cbtn', kind === 'react' ? t('content.coach.doneReact') : t('content.coach.doneOther'));
     ok.addEventListener('click', () => {
       if (kind === 'react') void sendToBackground({ type: 'posts:done', urns: [entry.urn] });
       this.hideCoach(entry);
@@ -825,7 +841,7 @@ export class BadgeManager {
     pop.append(title);
 
     const row = el('div', 'row');
-    const close = el('button', 'btn', 'Chiudi');
+    const close = el('button', 'btn', t('content.pop.close'));
     close.addEventListener('click', () => this.closePop());
 
     if (!s || s.state === 'collected' || s.state === 'filtered' || s.state === 'error' || (s.state === 'analyzed' && s.action === 'skip')) {
@@ -834,13 +850,13 @@ export class BadgeManager {
           'p',
           '',
           !s || s.state === 'collected'
-            ? 'Post raccolto. Analizzalo per avere una proposta di commento, ricondivisione o reazione.'
+            ? t('content.pop.collected')
             : s.state === 'error'
-              ? `Errore: ${s.reason ?? 'sconosciuto'}`
-              : (s.reason ?? 'Il modello consiglia di saltarlo.'),
+              ? t('content.pop.error', { reason: s.reason ?? t('content.pop.errorUnknown') })
+              : (s.reason ?? t('content.pop.skipDefault')),
         ),
       );
-      const analyze = el('button', 'btn primary', s?.state === 'analyzed' ? 'Rianalizza' : 'Analizza');
+      const analyze = el('button', 'btn primary', s?.state === 'analyzed' ? t('content.pop.reanalyze') : t('content.pop.analyze'));
       analyze.addEventListener('click', () => {
         void sendToBackground({ type: 'posts:analyze', urns: [entry.urn] });
         entry.status = { ...(s ?? { urn: entry.urn, userState: 'open' }), state: 'pending' } as PostBadgeStatus;
@@ -849,8 +865,8 @@ export class BadgeManager {
       });
       row.append(close, analyze);
     } else if (s.state === 'pending' && s.paused) {
-      pop.append(el('p', '', `L'analisi è in pausa: ${s.pauseReason ?? 'controlla il provider nelle impostazioni.'}`));
-      const retry = el('button', 'btn primary', 'Riprova');
+      pop.append(el('p', '', t('content.pop.paused', { reason: s.pauseReason ?? t('content.pop.pausedDefault') })));
+      const retry = el('button', 'btn primary', t('content.pop.retry'));
       retry.addEventListener('click', () => {
         void sendToBackground({ type: 'queue:unblock' });
         entry.status = { ...s, paused: false };
@@ -859,24 +875,24 @@ export class BadgeManager {
       });
       row.append(close, retry);
     } else if (s.state === 'pending') {
-      pop.append(el('p', '', 'Analisi in corso: la proposta compare qui e nel pannello.'));
+      pop.append(el('p', '', t('content.pop.pending')));
       row.append(close);
     } else {
       if (s.reason) pop.append(el('p', '', s.reason));
-      if (s.leadSignal) pop.append(el('div', 'lead', `Segnale lead: ${s.leadSignal}`));
+      if (s.leadSignal) pop.append(el('div', 'lead', t('content.pop.leadSignal', { signal: s.leadSignal })));
       if (s.draft) pop.append(el('div', 'draft', s.draft));
-      const how = el('button', 'btn secondary', 'Come fare');
+      const how = el('button', 'btn secondary', t('content.pop.how'));
       how.addEventListener('click', () => {
         this.closePop();
         this.showCoach(entry);
       });
       if (s.draft) {
-        const copy = el('button', 'btn primary', 'Copia');
+        const copy = el('button', 'btn primary', t('content.pop.copy'));
         copy.addEventListener('click', async () => {
           await navigator.clipboard.writeText(s.draft ?? '');
           void sendToBackground({ type: 'answer:used', urn: entry.urn, text: s.draft ?? '' });
-          copy.textContent = 'Copiato';
-          setTimeout(() => (copy.textContent = 'Copia'), 1400);
+          copy.textContent = t('content.pop.copied');
+          setTimeout(() => (copy.textContent = t('content.pop.copy')), 1400);
         });
         row.append(close, how, copy);
       } else {

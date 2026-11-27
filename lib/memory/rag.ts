@@ -7,6 +7,7 @@ import { interactionWeight } from './score';
 import { listInteractions } from './store';
 import type { Interaction } from './types';
 import { ensureIndexed, hybridSimilarity, type Embedder } from './vector';
+import { t } from '@/lib/i18n';
 
 /** Le interazioni che possono diventare esempi (le stesse della ricerca lessicale). */
 export function exampleCandidates(list: Interaction[], now = Date.now()): Interaction[] {
@@ -41,7 +42,7 @@ export function indexAll(): Promise<void> {
       const message = err instanceof Error ? err.message : String(err);
       const s = await embedderStatusItem.getValue();
       await status({ ...s, state: 'error', error: message, at: Date.now() });
-      await logEvent('fallback', `Indicizzazione non riuscita: ${message}`);
+      await logEvent('fallback', t('diagnostics.rag.indexFailed', { message }));
     }
   })().finally(() => {
     indexing = null;
@@ -68,7 +69,7 @@ export async function ragSimilarity(candidates: Interaction[]): Promise<Similari
     const index = await loadIndex(candidates, embedder);
     if (index.size < candidates.length) void indexAll();
     if (index.size < candidates.length / 2) {
-      await logEvent('fallback', `Indice semantico al ${Math.round((index.size / candidates.length) * 100)}%: per ora esempi lessicali`);
+      await logEvent('fallback', t('diagnostics.rag.indexPartial', { percent: Math.round((index.size / candidates.length) * 100) }));
       return undefined;
     }
     const hybrid = hybridSimilarity(embedder, index, candidates);
@@ -81,12 +82,12 @@ export async function ragSimilarity(candidates: Interaction[]): Promise<Similari
         return await hybrid(post, items);
       } catch (err) {
         failed = true;
-        await logEvent('fallback', `Ricerca semantica non disponibile (${err instanceof Error ? err.message : String(err)}): esempi lessicali`);
+        await logEvent('fallback', t('diagnostics.rag.searchFailedWith', { message: err instanceof Error ? err.message : String(err) }));
         return lexical(post, items);
       }
     };
   } catch (err) {
-    await logEvent('fallback', `Ricerca semantica non disponibile: ${err instanceof Error ? err.message : String(err)}`);
+    await logEvent('fallback', t('diagnostics.rag.searchFailed', { message: err instanceof Error ? err.message : String(err) }));
     return undefined;
   }
 }

@@ -1,3 +1,4 @@
+import { getLanguage, t } from '../i18n';
 import { getSnapshot, putSnapshot, type ProfileSnapshot } from '../db';
 import { createProvider } from '../providers';
 import { logEvent } from '../queue';
@@ -11,8 +12,12 @@ const DAY = 86_400_000;
 /** Interazioni nuove necessarie per un aggiornamento automatico. */
 const MIN_NEW = 10;
 
-const SYSTEM = `You build a concise portrait of how a professional engages on LinkedIn, from their own past replies and reactions.
-Write in Italian, second person singular ("tu"), warm and precise, no flattery.
+/** Nome inglese della lingua dell'interfaccia, per chiedere al modello di scrivere in quella lingua. */
+const LANGUAGE_NAMES: Record<string, string> = { it: 'Italian', en: 'English' };
+const outputLanguage = () => LANGUAGE_NAMES[getLanguage()] ?? 'English';
+
+const buildSystem = () => `You build a concise portrait of how a professional engages on LinkedIn, from their own past replies and reactions.
+Write in ${outputLanguage()}, second person singular ("tu"), warm and precise, no flattery.
 - headline: max 8 words that capture their engagement style.
 - summary: 2 sentences on what they engage with and how they sound.
 - toneAxes: 0-1 for technical, curious (asks questions), ironic, empathetic, concise.
@@ -49,7 +54,7 @@ async function runSynthesis(opts: { force?: boolean }): Promise<ProfileSnapshot 
   if (!opts.force && !shouldAutoSynthesize(previous, all.length, Date.now(), attempts[profile.id])) return null;
   if (!opts.force) await attemptsItem.setValue({ ...attempts, [profile.id]: Date.now() });
   const { texts, reactions } = synthesisSample(all);
-  if (!texts.length && !reactions) throw new Error('Servono almeno qualche commento o reazione.');
+  if (!texts.length && !reactions) throw new Error(t('profile.synth.needData'));
   const settings = await settingsItem.getValue();
   const provider = createProvider(settings.activeProvider, await getProviderConfig(settings.activeProvider));
   const lines = texts.map((i) => {
@@ -61,10 +66,10 @@ async function runSynthesis(opts: { force?: boolean }): Promise<ProfileSnapshot 
 Reactions left on LinkedIn: ${reactions || 'none yet'}.
 Replies (most representative first):
 ${lines.join('\n') || '(none yet)'}`;
-  await logEvent('batch', `Sintesi del profilo su ${all.length} interazioni`);
-  const { data } = await provider.generateJson({ system: SYSTEM, user, schema: PROFILE_SYNTHESIS_JSON_SCHEMA as unknown as Record<string, unknown>, name: 'profile' });
+  await logEvent('batch', t('diagnostics.synthesis.start', { count: all.length }));
+  const { data } = await provider.generateJson({ system: buildSystem(), user, schema: PROFILE_SYNTHESIS_JSON_SCHEMA as unknown as Record<string, unknown>, name: 'profile' });
   const snapshot: ProfileSnapshot = { profileId: profile.id, at: Date.now(), basedOn: all.length, data: parseProfileSynthesis(data) };
   await putSnapshot(snapshot);
-  await logEvent('ok', 'Profilo aggiornato');
+  await logEvent('ok', t('diagnostics.synthesis.done'));
   return snapshot;
 }

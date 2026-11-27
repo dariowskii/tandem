@@ -1,0 +1,54 @@
+{
+  "len_short": {
+    "positive": "Preferisci risposte brevi",
+    "negative": "Non ti bastano le risposte troppo brevi"
+  },
+  "len_long": {
+    "positive": "Ti piacciono risposte articolate",
+    "negative": "Eviti le risposte lunghe"
+  },
+  "question": {
+    "positive": "Ami chiudere con una domanda",
+    "negative": "Preferisci non fare domande"
+  },
+  "emoji": {
+    "positive": "Usi volentieri le emoji",
+    "negative": "Niente emoji"
+  },
+  "exclamation": {
+    "positive": "Ti piace un tono entusiasta",
+    "negative": "Eviti i punti esclamativi"
+  },
+  "first_person": {
+    "positive": "Racconti la tua esperienza",
+    "negative": "Eviti di parlare di te"
+  },
+  "style_praise": {
+    "positive": "Apprezzi i complimenti sinceri",
+    "negative": "Scarti i complimenti generici"
+  },
+  "style_insight": {
+    "positive": "Ti piace aggiungere un punto di vista tecnico",
+    "negative": "Eviti le risposte troppo tecniche"
+  },
+  "style_humor": {
+    "positive": "Ti piace una battuta leggera",
+    "negative": "Eviti l’ironia"
+  },
+  "style_story": {
+    "positive": "Ti piacciono gli aneddoti",
+    "negative": "Eviti gli aneddoti"
+  },
+  "lead:question": {
+    "positive": "Con i lead preferisci una domanda tecnica",
+    "negative": "Con i lead eviti le domande"
+  },
+  "colleague:praise": {
+    "positive": "Con i colleghi va bene un complimento caloroso",
+    "negative": "Anche con i colleghi eviti i complimenti"
+  },
+  "competitor:insight": {
+    "positive": "Con i competitor intervieni solo con contenuti tecnici",
+    "negative": "Con i competitor eviti di entrare nel merito"
+  }
+}

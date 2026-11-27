@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { PostRecord } from '@/lib/db';
+import { t } from '@/lib/i18n';
 import { RelationsSchema, type Relations } from '@/lib/profiles';
 import { classifyAuthor, RELATIONSHIP_LABELS, type Relationship } from '@/lib/relationships';
 import { cx } from '@/lib/ui';
@@ -38,7 +39,7 @@ export function RelationBadge({ relation, className }: { relation: ResolvedRelat
   return (
     <span
       className={cx('inline-flex shrink-0 items-center rounded px-1.5 py-px text-[10px] font-medium', STYLE[relation.kind], className)}
-      title={relation.match ? `Regola del profilo: "${relation.match}"` : 'Dedotto dal modello'}
+      title={relation.match ? t('panel.relation.ruleTitle', { rule: relation.match }) : t('panel.relation.inferredTitle')}
     >
       {RELATIONSHIP_LABELS[relation.kind]}
       {!relation.match && <span className="ml-0.5 opacity-60">?</span>}
@@ -48,13 +49,13 @@ export function RelationBadge({ relation, className }: { relation: ResolvedRelat
 
 export type RelationFilter = 'all' | Exclude<Relationship, 'other'> | 'other';
 
-export const RELATION_FILTERS: { id: RelationFilter; label: string }[] = [
-  { id: 'all', label: 'Tutti' },
-  { id: 'lead', label: 'Lead' },
-  { id: 'colleague', label: 'Colleghi' },
-  { id: 'competitor', label: 'Competitor' },
-  { id: 'watch', label: 'Da seguire' },
-  { id: 'other', label: 'Altri' },
+export const RELATION_FILTERS: { id: RelationFilter; labelKey: string }[] = [
+  { id: 'all', labelKey: 'panel.relationFilters.all' },
+  { id: 'lead', labelKey: 'common.relation.lead' },
+  { id: 'colleague', labelKey: 'panel.relationFilters.colleague' },
+  { id: 'competitor', labelKey: 'common.relation.competitor' },
+  { id: 'watch', labelKey: 'common.relation.watch' },
+  { id: 'other', labelKey: 'panel.relationFilters.other' },
 ];
 
 /** Chip di filtro con conteggi; nasconde le categorie vuote. */
@@ -82,7 +83,7 @@ export function RelationFilterBar({
               : 'border-neutral-200 text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-400',
           )}
         >
-          {f.label} <span className="opacity-70">{counts[f.id]}</span>
+          {t(f.labelKey)} <span className="opacity-70">{counts[f.id]}</span>
         </button>
       ))}
     </div>

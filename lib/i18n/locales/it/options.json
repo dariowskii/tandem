@@ -2,5 +2,187 @@
   "language": {
     "label": "Lingua dell’interfaccia",
     "auto": "Come il browser"
+  },
+  "sections": {
+    "providers": "Provider AI",
+    "profiles": "Profili",
+    "memory": "Memoria",
+    "autoscroll": "Auto-scroll",
+    "filters": "Filtri",
+    "privacy": "Privacy e dati"
+  },
+  "perms": {
+    "message": "Tandem deve poter leggere il feed LinkedIn e contattare i provider AI.",
+    "grant": "Concedi permessi"
+  },
+  "memory": {
+    "title": "Memoria",
+    "sub": "Tutto ciò che Tandem impara da te resta in questo browser. Da qui scegli quanto usarlo e come cercarlo."
+  },
+  "outputLanguage": {
+    "auto": "Come il post"
+  },
+  "goals": {
+    "leads": "lead e visibilità",
+    "employerBranding": "employer branding",
+    "networking": "networking",
+    "thoughtLeadership": "thought leadership"
+  },
+  "providers": {
+    "title": "Provider AI",
+    "sub": "Le chiavi restano in questo browser e vengono usate solo per chiamare il provider scelto.",
+    "active": "Attivo",
+    "configured": "Configurato",
+    "notConfigured": "Non configurato",
+    "baseUrl": "Base URL (compatibile OpenAI)",
+    "ollamaHint": "Per Ollama avvialo con {cmd}.",
+    "apiKey": "API key",
+    "apiKeyOptional": "API key (opzionale)",
+    "model": "Modello",
+    "modelCli": "predefinito della CLI",
+    "modelId": "ID del modello",
+    "batchSize": "Post per batch",
+    "verifying": "Verifica…",
+    "test": "Test connessione",
+    "use": "Usa questo provider",
+    "connected": "Connesso · {seconds} s",
+    "nativeDenied": "Permesso \"native messaging\" negato",
+    "originDenied": "Permesso negato per {origin}"
+  },
+  "claudeCode": {
+    "warning": "Usa il tuo login di Claude Code tramite la CLI {cli} installata su questo computer. Solo per uso personale e a tuo rischio: l’uso headless consuma il credito programmatico dell’abbonamento e non è chiaro se le regole di Anthropic consentano un wrapper come questo. Più lento delle API: ogni batch avvia un processo.",
+    "step1": "Verifica che {cli} funzioni nel terminale e che tu abbia fatto il login.",
+    "step2": "Dalla cartella del progetto esegui {cmd}. Registra l’host per Chrome, Dia, Arc, Edge, Brave e Firefox.",
+    "step3": "Riavvia il browser, poi premi «Test connessione» e concedi il permesso.",
+    "note": "La CLI gira senza strumenti (nessun comando, file o web), in una cartella temporanea vuota e ignorando le tue impostazioni e i tuoi hook."
+  },
+  "relations": {
+    "title": "Chi è chi",
+    "desc": "Confrontato con nome e headline di chi pubblica, prima dell’analisi. I post vengono etichettati come {colleague}, {competitor}, {lead} o {watch} e l’AI cambia strategia di conseguenza.",
+    "myCompany": "La tua azienda (e varianti del nome)",
+    "myCompanyPh": "Webion, Webion Srl",
+    "myCompanyHelp": "Chi la cita nella headline è un collega.",
+    "colleagues": "Colleghi per nome",
+    "colleaguesPh": "Mario Rossi",
+    "competitors": "Competitor",
+    "companyPh": "Nome azienda",
+    "leadRoles": "Lead: ruoli",
+    "leadRolesPh": "CTO, Head of IT",
+    "leadIndustries": "Lead: settori",
+    "leadIndustriesPh": "Fintech, Manifattura",
+    "leadCompanies": "Lead: aziende target",
+    "watchlist": "Persone da seguire",
+    "watchlistPh": "Nome e cognome",
+    "watchlistHelp": "Partner, influencer, prospect caldi: l’AI preferisce commentare.",
+    "amplify": "Sostieni sempre i colleghi (ricondividi o reagisci)",
+    "noRepost": "Non ricondividere mai i competitor"
+  },
+  "profiles": {
+    "title": "Profili",
+    "sub": "Il profilo attivo guida la scelta dei post e il tono delle proposte.",
+    "activeTag": "· attivo",
+    "add": "Nuovo",
+    "newName": "Nuovo profilo",
+    "name": "Nome",
+    "about": "Chi sei / chi siete",
+    "aboutPh": "Software house: sviluppo .NET, app Flutter, integrazioni AI per PMI.",
+    "topics": "Temi di interesse",
+    "topicPh": "Aggiungi tema e premi Invio",
+    "remove": "Rimuovi {name}",
+    "goal": "Obiettivo",
+    "tone": "Tono",
+    "language": "Lingua",
+    "avoid": "Da evitare",
+    "avoidPh": "Politica, competitor diretti, post di recruiting",
+    "examples": "Esempi di tuoi commenti (uno per riga, opzionale)",
+    "minRelevance": "Soglia minima relevance",
+    "makeActive": "Rendi attivo",
+    "delete": "Elimina profilo"
+  },
+  "answers": {
+    "title": "Risposte salvate",
+    "intro": "Le risposte che copi o pubblichi vengono salvate con il loro contesto. Quelle scritte o scelte da te pesano di più: l’AI le usa come esempi di stile, senza copiarle.",
+    "filterAll": "Tutte {count}",
+    "filterMine": "Tue {count}",
+    "filterAi": "Bozze AI {count}",
+    "empty": "Nessuna risposta ancora. Usa «Copia e apri» nel pannello, pubblica un commento o salva una bozza scritta da te.",
+    "deletedProfile": "Profilo eliminato",
+    "repost": "ricondivisione",
+    "comment": "commento",
+    "usedCount": {
+      "one": "usata {count} volta",
+      "other": "usata {count} volte"
+    },
+    "weight": "peso {weight}",
+    "unstar": "Togli dagli esempi",
+    "star": "Usa come esempio",
+    "delete": "Elimina"
+  },
+  "origin": {
+    "curated": "Salvata da te",
+    "handwritten": "Scritta da te",
+    "ai_edited": "Bozza modificata",
+    "ai_used": "Bozza AI"
+  },
+  "autoscroll": {
+    "title": "Auto-scroll",
+    "sub": "Lo scroll automatico è opzionale e si ferma da solo ai limiti o quando interagisci con la pagina. LinkedIn vieta l’automazione: usalo con moderazione.",
+    "maxPosts": "Massimo post per sessione",
+    "maxMinutes": "Massimo minuti per sessione",
+    "minDelay": "Pausa minima tra scroll (s)",
+    "maxDelay": "Pausa massima tra scroll (s)"
+  },
+  "filters": {
+    "title": "Filtri",
+    "sub": "Questi post vengono scartati prima dell’analisi, senza consumare token.",
+    "skipPromoted": "Salta i post sponsorizzati",
+    "minChars": "Lunghezza minima del testo (caratteri)",
+    "blockedAuthors": "Autori da ignorare (uno per riga)"
+  },
+  "diag": {
+    "title": "Diagnostica della coda",
+    "unblock": "Sblocca e riprova",
+    "queued": "In coda",
+    "analyzing": "In analisi",
+    "analyzingDetail": {
+      "one": "{count} post, avviato {ago}",
+      "other": "{count} post, avviato {ago}"
+    },
+    "none": "nessuno",
+    "ago": "{seconds} s fa",
+    "status": "Stato",
+    "pausedUntilFixed": "In pausa finché non sistemi la configurazione",
+    "pausedFor": "In pausa per {seconds} s",
+    "running": "Attiva",
+    "lastError": "Ultimo errore",
+    "events": "Ultimi eventi",
+    "noEvents": "Nessun evento.",
+    "kind": {
+      "batch": "Invio",
+      "ok": "OK",
+      "retry": "Ritento",
+      "paused": "Pausa",
+      "error": "Errore",
+      "recovered": "Recupero",
+      "unblock": "Sblocco",
+      "fallback": "Ripiego",
+      "index": "Indice"
+    }
+  },
+  "privacy": {
+    "title": "Privacy e dati",
+    "badges": "Badge sui post del feed",
+    "badgesHint": "Mostra sulle card lo stato di ogni post (raccolto, in analisi, proposta) con un popover per copiare la bozza. Inserisce piccoli elementi nella pagina di LinkedIn: disattivalo se vuoi ridurre al minimo le modifiche alla pagina.",
+    "detection": "Riconoscimento dei post",
+    "customSelectors": "Stai usando selettori personalizzati, impostati il {date}.",
+    "auto": "(automatico)",
+    "reset": "Ripristina i selettori predefiniti",
+    "defaultSelectors": "Selettori predefiniti. Se LinkedIn cambia la pagina e i post non vengono più riconosciuti, usa il mirino nel pannello laterale per indicare una card e ricalcolarli.",
+    "point1": "I post letti e i suggerimenti restano in questo browser (IndexedDB).",
+    "point2": "Il testo dei post viene inviato solo al provider AI che hai scelto, con la tua chiave.",
+    "point3": "Tandem non pubblica, non commenta e non reagisce mai al posto tuo.",
+    "point4": "Le API key sono salvate in locale e non vengono sincronizzate tra dispositivi.",
+    "cleared": "Dati cancellati",
+    "clear": "Cancella post e suggerimenti"
   }
 }

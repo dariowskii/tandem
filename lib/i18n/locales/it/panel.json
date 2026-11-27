@@ -1,0 +1,222 @@
+{
+  "tabs": {
+    "me": "Tu",
+    "collected": "Raccolti",
+    "proposals": "Proposte",
+    "train": "Allena",
+    "history": "Storico"
+  },
+  "actionFilters": {
+    "all": "Tutte",
+    "comment": "Commenti",
+    "repost": "Condivisioni",
+    "react": "Reazioni",
+    "aria": "{label}: {count}",
+    "groupLabel": "Tipo di azione"
+  },
+  "historyFilters": {
+    "all": "Tutti",
+    "collected": "Raccolti",
+    "analyzed": "Analizzati",
+    "pending": "In coda",
+    "filtered": "Filtrati",
+    "error": "Errori"
+  },
+  "relationFilters": {
+    "all": "Tutti",
+    "colleague": "Colleghi",
+    "other": "Altri"
+  },
+  "relation": {
+    "ruleTitle": "Regola del profilo: \"{rule}\"",
+    "inferredTitle": "Dedotto dal modello"
+  },
+  "header": {
+    "recalibrate": "Ricalibra il riconoscimento dei post",
+    "recalibrateOffFeed": "Apri il feed LinkedIn per ricalibrare",
+    "settings": "Impostazioni"
+  },
+  "risk": {
+    "title": "Prima di attivare l’auto-scroll",
+    "body": "LinkedIn vieta le estensioni che automatizzano l’attività e può limitare l’account. Lo scroll si ferma da solo dopo {posts} post o {minutes} minuti, o appena tocchi la pagina.",
+    "confirm": "Ho capito, avvia",
+    "cancel": "Annulla"
+  },
+  "health": {
+    "title": "Non riconosco più i post del feed",
+    "candidates": {
+      "one": "Trovo {count} card ma non riesco a leggerla. Indicami un post e ricalcolo i selettori.",
+      "other": "Trovo {count} card ma non riesco a leggerle. Indicami un post e ricalcolo i selettori."
+    },
+    "changed": "LinkedIn potrebbe aver cambiato la pagina. Indicami un post e ricalcolo i selettori.",
+    "pick": "Seleziona una card"
+  },
+  "error": {
+    "pausedTitle": "Pausa temporanea, riprovo da solo",
+    "stoppedTitle": "L’analisi si è fermata",
+    "retry": "Riprova",
+    "providerSettings": "{provider}: impostazioni"
+  },
+  "collectedEmpty": {
+    "title": "Niente da rivedere",
+    "auto": "Con l’analisi automatica i post vanno direttamente in analisi.",
+    "manual": "Scorri il feed: i post che leggi finiscono qui, e scegli tu quali analizzare."
+  },
+  "history": {
+    "none": "Nessun post in questa vista.",
+    "detail": "{action} · {relevance}",
+    "detailDone": "{action} · {relevance} · fatto",
+    "detailDismissed": "{action} · {relevance} · scartato",
+    "reanalyze": "Analizza di nuovo",
+    "openPost": "Apri post",
+    "openPostTitle": "Apri il post"
+  },
+  "state": {
+    "collected": "Raccolto",
+    "pending": "In coda",
+    "analyzed": "Analizzato",
+    "filtered": "Filtrato",
+    "error": "Errore"
+  },
+  "action": {
+    "comment": "Commento",
+    "repost": "Ricondivisione",
+    "react": "Reazione",
+    "skip": "Ignorato"
+  },
+  "proposals": {
+    "sorted": "Ordinati per rilevanza",
+    "sortedThreshold": "Ordinati per rilevanza · soglia {threshold}",
+    "hideBelow": "Nascondi sotto soglia",
+    "showBelow": "+{count} sotto soglia"
+  },
+  "footer": {
+    "note": "Solo suggerimenti: pubblichi tu",
+    "noteCustom": "Solo suggerimenti: pubblichi tu · selettori personalizzati",
+    "export": "Esporta"
+  },
+  "empty": {
+    "analyzing": {
+      "title": "Sto analizzando i post che hai letto",
+      "body": "Le proposte compaiono qui appena pronte."
+    },
+    "offFeed": {
+      "title": "Nessuna proposta per ora",
+      "body": "Apri il feed LinkedIn e scorri: analizzo i post che leggi.",
+      "open": "Apri il feed"
+    },
+    "waiting": {
+      "title": "Scorri il feed",
+      "body": "Ogni post che resta visibile almeno un secondo viene analizzato."
+    },
+    "done": {
+      "title": "Tutto fatto qui",
+      "body": "Hai gestito tutte le proposte di questa sezione."
+    },
+    "showHidden": {
+      "one": "Mostra {count} proposta sotto la soglia",
+      "other": "Mostra {count} proposte sotto la soglia"
+    }
+  },
+  "status": {
+    "paused": "In pausa",
+    "analyzing": "Analisi in corso",
+    "listeningAuto": "Analizzo mentre scorri",
+    "listeningManual": "Raccolgo mentre scorri",
+    "idle": "Apri il feed per iniziare",
+    "seen": {
+      "one": "{count} letto",
+      "other": "{count} letti"
+    },
+    "collected": "Raccolti",
+    "queued": "In coda",
+    "analyzingStep": "In analisi",
+    "proposals": "Proposte",
+    "autoAnalysis": "Analisi automatica",
+    "autoAnalysisHint": "Se attiva, ogni post letto viene analizzato subito. Se spenta, i post vengono solo raccolti e scegli tu cosa analizzare.",
+    "autoscroll": "Auto-scroll",
+    "autoscrollHint": "Scorre il feed da solo, con limiti di post e minuti",
+    "autoscrollNeedsFeed": "Apri il feed LinkedIn in questa finestra"
+  },
+  "context": {
+    "profile": "Profilo attivo",
+    "defaultModel": "modello predefinito",
+    "defaultShort": "predefinito",
+    "toConfigure": "da configurare"
+  },
+  "card": {
+    "relevance": "Rilevanza {value}/100",
+    "showLess": "Mostra meno",
+    "showMore": "Mostra tutto",
+    "saveExample": "Salva come esempio",
+    "saved": "Salvata",
+    "savedTitle": "Salvata nella libreria delle risposte",
+    "saveExampleTitle": "Salva come esempio: l’AI prenderà spunto da questa risposta",
+    "copy": "Copia",
+    "copiedTitle": "Copiato",
+    "copyTitle": "Copia il testo",
+    "done": "Fatto",
+    "doneTitle": "Segna come fatto",
+    "moreActions": "Altre azioni",
+    "openPost": "Apri il post",
+    "searchPost": "Cerca il post",
+    "regenerate": "Rigenera proposta",
+    "dismiss": "Scarta",
+    "leadSignal": "Segnale lead:",
+    "commentDraft": "Bozza di commento",
+    "repostText": "Testo della ricondivisione",
+    "copyOpening": "Copiato, apro…",
+    "copyAndOpen": "Copia e apri",
+    "reactionTitle": "Reazione da lasciare insieme",
+    "reactionOpenTitle": "{reaction}: apri il post"
+  },
+  "collected": {
+    "select": "Seleziona il post di {name}",
+    "collapse": "Riduci",
+    "expand": "Leggi tutto",
+    "analyze": "Analizza",
+    "analyzeTitle": "Analizza questo post (A)",
+    "discard": "Scarta",
+    "discardTitle": "Scarta (D)",
+    "title": {
+      "one": "{count} post raccolto",
+      "other": "{count} post raccolti"
+    },
+    "titleFiltered": {
+      "one": "{count} post filtrato raccolto",
+      "other": "{count} post filtrati raccolti"
+    },
+    "estimate": {
+      "one": "Analizzarli tutti ≈ {count} richiesta",
+      "other": "Analizzarli tutti ≈ {count} richieste"
+    },
+    "none": "Nessuno",
+    "all": "Tutti",
+    "analyzeAll": "Analizza tutti",
+    "analyzeThese": "Analizza questi",
+    "emptyCategory": "Nessun post raccolto in questa categoria.",
+    "shortcuts": "J/K per muoverti · X seleziona · A analizza · D scarta",
+    "selected": {
+      "one": "{count} selezionato",
+      "other": "{count} selezionati"
+    },
+    "analyzeSelected": "Analizza ({count} rich.)"
+  },
+  "setup": {
+    "title": "Per iniziare",
+    "step1": "Collega un modello AI",
+    "step2": "Racconta chi sei e cosa ti interessa",
+    "step3": "Apri il feed e scorri",
+    "apiKey": "API key {provider}",
+    "keyPlaceholder": "Chiave {provider}",
+    "save": "Salva",
+    "cliBody": "Usa il login di {claude} su questo computer. Prima esegui {cmd} e riavvia il browser.",
+    "useClaudeCode": "Usa Claude Code",
+    "otherProviders": "Altri provider (OpenAI, Gemini, OpenRouter, locale)",
+    "completeProfile": "Completa il profilo",
+    "openLinkedinFeed": "Apri il feed LinkedIn",
+    "errAnthropicKey": "La chiave Anthropic inizia con sk-ant-",
+    "errKeyShort": "Chiave troppo corta",
+    "errNativeMessaging": "Serve il permesso \"native messaging\" per parlare con la CLI."
+  }
+}
