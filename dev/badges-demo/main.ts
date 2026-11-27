@@ -12,7 +12,8 @@ const statuses = new Map<string, PostBadgeStatus>();
       if (m.type === 'posts:status') return (m.urns ?? []).flatMap((u) => (statuses.has(u) ? [statuses.get(u)!] : []));
       if (m.type === 'posts:analyze') for (const u of m.urns ?? []) statuses.set(u, { urn: u, state: 'pending', userState: 'open' });
       if (m.type === 'ideas:generate') {
-        await new Promise((r) => setTimeout(r, 1500));
+        // Abbastanza lungo per vedere l'animazione della mano che scrive.
+        await new Promise((r) => setTimeout(r, 7000));
         return {
           ok: true,
           ideas: [

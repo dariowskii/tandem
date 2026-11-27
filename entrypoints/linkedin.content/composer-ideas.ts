@@ -2,11 +2,14 @@ import { t } from '@/lib/i18n';
 import { sendToBackground } from '@/lib/messaging';
 import { imageSearchUrl, postIdeasItem, type PostIdea } from '@/lib/post-ideas-store';
 import { linkedInIsDark, themed } from './theme';
+import { WRITING_CSS, WRITING_SVG } from '@/lib/writing-animation';
 
 /** Pulsante di pubblicazione del box «Crea post» (IT/EN): serve a riconoscerlo, non è un testo nostro. */
 const PUBLISH_RE = /^(pubblica|post|publish)$/i;
 
-const CSS = themed(`
+const CSS = themed(
+  WRITING_CSS +
+    `
 :host { all: initial; }
 * { box-sizing: border-box; }
 .root { position: fixed; inset: 0; pointer-events: none; font: 400 14px/1.43 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: rgba(0,0,0,.9); }
@@ -103,7 +106,11 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-`);
+.write { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 4px 6px; }
+.write .step { font-size: 13px; color: rgba(0,0,0,.6); min-height: 1.4em; text-align: center; animation: rise .3s ease both; }
+@media (prefers-color-scheme: dark) { .write .step { color: rgba(255,255,255,.6); } }
+`,
+);
 
 const SPARK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 1.5c.5 2.9 1.7 4.1 4.6 4.6-2.9.5-4.1 1.7-4.6 4.6-.5-2.9-1.7-4.1-4.6-4.6 2.9-.5 4.1-1.7 4.6-4.6zM12.8 10.2c.2 1.2.8 1.8 2 2-1.2.2-1.8.8-2 2-.2-1.2-.8-1.8-2-2 1.2-.2 1.8-.8 2-2z"/></svg>';
 const CHEVRON = (d: string) => `<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -310,13 +317,20 @@ export class ComposerIdeas {
     this.busy = true;
     go.disabled = true;
     const steps = [t('content.ideas.step1'), t('content.ideas.step2'), t('content.ideas.step3')];
-    const load = h('div', 'load');
+    // Una mano che scrive righe stilizzate su un foglio, mentre l'AI prepara le idee.
+    const load = h('div', 'write');
     load.setAttribute('role', 'status');
-    const label = h('span', '', steps[0]);
-    load.append(h('span', 'spin'), label);
+    load.insertAdjacentHTML('afterbegin', WRITING_SVG); // costante nostra
+    const label = h('p', 'step', steps[0]);
+    load.append(label);
     body.replaceChildren(load);
     let i = 0;
-    const tick = window.setInterval(() => (label.textContent = steps[Math.min(++i, steps.length - 1)]!), 1800);
+    const tick = window.setInterval(() => {
+      label.textContent = steps[Math.min(++i, steps.length - 1)]!;
+      label.style.animation = 'none';
+      void label.offsetWidth;
+      label.style.animation = '';
+    }, 1900);
     try {
       const res = (await sendToBackground({ type: 'ideas:generate', hint })) as { ok: boolean; ideas?: PostIdea[]; error?: string } | undefined;
       if (!res?.ok || !res.ideas) throw new Error(res?.error ?? t('content.ideas.noResponse'));

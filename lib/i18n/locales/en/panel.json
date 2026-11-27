@@ -262,6 +262,7 @@
     "copied": "Copied",
     "slide": "Idea {n} of {total}",
     "prev": "Previous idea",
-    "next": "Next idea"
+    "next": "Next idea",
+    "writing": "Writing your ideas…"
   }
 }

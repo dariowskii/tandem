@@ -4,6 +4,7 @@ import { t } from '@/lib/i18n';
 import { imageSearchUrl, postIdeasItem, type PostIdea } from '@/lib/post-ideas-store';
 import { btn, btnPrimary, cx, input, useStorageItem } from '@/lib/ui';
 import { Carousel } from '../Carousel';
+import { WRITING_CSS, WRITING_SVG } from '@/lib/writing-animation';
 
 /** Apre il box «Crea post» di LinkedIn. */
 const COMPOSER_URL = 'https://www.linkedin.com/feed/?shareActive=true';
@@ -90,8 +91,15 @@ export function PostIdeas() {
           {t('panel.ideas.failed', { error: state.error })}
         </p>
       )}
-      {last?.ideas.length ? (
-        <div className={cx('mt-3 transition-opacity', state.busy && 'opacity-50')}>
+      {state.busy && (
+        <div className="mt-3 flex flex-col items-center gap-2" role="status">
+          <style>{WRITING_CSS}</style>
+          <div className="w-full" dangerouslySetInnerHTML={{ __html: WRITING_SVG }} />
+          <p className="text-[11px] text-neutral-600 dark:text-neutral-400">{t('panel.ideas.writing')}</p>
+        </div>
+      )}
+      {!state.busy && last?.ideas.length ? (
+        <div className="mt-3">
           <Carousel key={last.at} label={t('panel.ideas.title')} slideLabel={(n, total) => t('panel.ideas.slide', { n, total })}>
             {last.ideas.map((idea, i) => (
               <IdeaCard key={`${last.at}-${i}`} idea={idea} />
