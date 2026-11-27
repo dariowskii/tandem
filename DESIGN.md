@@ -53,6 +53,11 @@ typography:
     fontSize: "11px"
     fontWeight: 500
     lineHeight: 1.3
+  micro:
+    fontFamily: "-apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
+    fontSize: "10px"
+    fontWeight: 600
+    lineHeight: 1.2
 rounded:
   sm: "4px"
   md: "8px"
@@ -122,7 +127,8 @@ Il logo resta indigo con la scintilla ambra, perché il prodotto non deve sembra
 - **Scala compatta**, pensata per un pannello di 320–400px:
   - titoli di card 14–16px semibold;
   - corpo 13px;
-  - etichette e meta 11px, con grigio secondario o muted.
+  - etichette e meta 11px, con grigio secondario o muted;
+  - micro 10px semibold solo per badge di relazione e contatori sulle icone.
 - **Numeri delle metriche**: 20px semibold, con `tabular-nums`.
 
 ## Layout

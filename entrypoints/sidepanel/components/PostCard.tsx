@@ -122,7 +122,7 @@ function SaveExample({ rec, text, visible }: { rec: PostRecord; text: string; vi
       title={saved ? 'Salvata nella libreria delle risposte' : 'Salva come esempio: l’AI prenderà spunto da questa risposta'}
       className={cx(
         'absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-1 overflow-hidden rounded-full px-2 py-1 text-[10px] font-semibold shadow-sm',
-        'animate-[ix-pop_.45s_cubic-bezier(.34,1.56,.64,1)] transition-[background-color,color,transform] duration-300 active:scale-95',
+        'animate-[ix-pop_.45s_cubic-bezier(.16,1,.3,1)] transition-[background-color,color,transform] duration-300 active:scale-95',
         saved
           ? 'bg-emerald-600 text-white'
           : 'bg-amber-400 text-amber-950 hover:bg-amber-300 dark:bg-amber-500 dark:text-amber-950',

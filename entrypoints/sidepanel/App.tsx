@@ -309,7 +309,7 @@ export default function App() {
                 <span className="relative">
                   <Icon size={16} />
                   {count > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-sky-600 px-1 text-[9px] leading-4 font-semibold text-white">
+                    <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-sky-600 px-1 text-[10px] leading-4 font-semibold text-white">
                       {count}
                     </span>
                   )}

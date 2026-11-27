@@ -54,7 +54,7 @@ function Row({
       </button>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold', avatarTint(rec.post.authorName))}>
+          <span className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold', avatarTint(rec.post.authorName))}>
             {initials(rec.post.authorName)}
           </span>
           <span className="truncate text-xs font-medium">{rec.post.authorName}</span>
