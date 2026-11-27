@@ -69,13 +69,16 @@ composer.innerHTML = '<div contenteditable="true" role="textbox" aria-label="Tes
 firstCard.append(composer);
 
 // Box «Crea post» finto (finestra di dialogo con editor e «Pubblica»), per le idee di post.
-const dialog = document.createElement('div');
-dialog.setAttribute('role', 'dialog');
-dialog.style.cssText = 'position:fixed;left:50%;top:40px;transform:translateX(-50%);width:min(640px,90vw);background:#fff;border-radius:12px;box-shadow:0 8px 30px #0004;padding:20px;display:none;flex-direction:column;gap:12px;z-index:50';
-dialog.innerHTML = '<div contenteditable="true" role="textbox" aria-label="Testo del post" style="min-height:160px;outline:none;font-size:18px">Condividi la tua opinione…</div><div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #ddd;padding-top:12px"><button aria-label="Programma">🕒</button><button style="background:#0a66c2;color:#fff;border-radius:999px;padding:6px 16px">Pubblica</button></div>';
+// Come su LinkedIn: <dialog> nativo aperto con showModal() (top layer, resto della pagina inerte).
+const dialog = document.createElement('dialog');
+dialog.style.cssText = 'width:min(640px,90vw);background:#fff;border:0;border-radius:12px;box-shadow:0 8px 30px #0004;padding:20px;flex-direction:column;gap:12px';
+dialog.innerHTML = '<div contenteditable="true" role="textbox" aria-label="Testo del post" data-placeholder="Condividi la tua opinione…" style="min-height:160px;outline:none;font-size:18px"></div><div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #ddd;padding-top:12px"><button aria-label="Programma">🕒</button><button style="background:#0a66c2;color:#fff;border-radius:999px;padding:6px 16px">Pubblica</button></div>';
 document.body.append(dialog);
-(window as unknown as { openComposer: () => void }).openComposer = () => (dialog.style.display = 'flex');
-if (location.hash === '#composer') dialog.style.display = 'flex';
+(window as unknown as { openComposer: () => void }).openComposer = () => {
+  dialog.style.display = 'flex';
+  dialog.showModal();
+};
+if (location.hash === '#composer') (window as unknown as { openComposer: () => void }).openComposer();
 const [{ ComposerIdeas }] = await Promise.all([import('@/entrypoints/linkedin.content/composer-ideas')]);
 new ComposerIdeas().start();
 

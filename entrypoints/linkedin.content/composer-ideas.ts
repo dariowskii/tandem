@@ -114,7 +114,8 @@ export class ComposerIdeas {
         this.check();
       }, 400);
     });
-    this.mo.observe(document.body, { childList: true, subtree: true });
+    // Il box è un <dialog> che si apre cambiando l'attributo open: servono anche gli attributi.
+    this.mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
     this.check();
   }
 
@@ -124,9 +125,9 @@ export class ComposerIdeas {
     this.detach();
   }
 
-  /** Il box «Crea post»: una finestra di dialogo con un editor e il pulsante «Pubblica». */
+  /** Il box «Crea post»: una finestra di dialogo (oggi un <dialog> nativo) con un editor e il pulsante «Pubblica». */
   private findComposer(): HTMLElement | null {
-    for (const d of document.querySelectorAll<HTMLElement>('[role="dialog"]')) {
+    for (const d of document.querySelectorAll<HTMLElement>('dialog[open], [role="dialog"], [aria-modal="true"]')) {
       if (this.host?.contains(d)) continue;
       if (!d.querySelector('[contenteditable="true"], [role="textbox"]')) continue;
       if (this.publishButton(d)) return d;
@@ -149,7 +150,8 @@ export class ComposerIdeas {
     this.dialog = dialog;
     const host = document.createElement('div');
     // Sopra la finestra di LinkedIn, senza cambiarne gli stili.
-    host.style.cssText = 'position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483000!important;margin:0!important;padding:0!important;border:0!important;';
+    host.style.cssText =
+      'position:fixed!important;inset:0!important;width:auto!important;height:auto!important;pointer-events:none!important;z-index:2147483000!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;color:inherit!important;';
     const shadow = host.attachShadow({ mode: 'closed' });
     const style = h('style');
     style.textContent = CSS;
@@ -168,7 +170,17 @@ export class ComposerIdeas {
     for (const type of ['click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown', 'keyup', 'keypress', 'input', 'focusin']) {
       host.addEventListener(type, (e) => e.stopPropagation());
     }
-    document.documentElement.append(host);
+    // Un <dialog> modale sta nel top layer e rende inerte il resto della pagina: il nostro host va dentro.
+    (dialog.tagName === 'DIALOG' ? dialog : document.documentElement).append(host);
+    // Come popover sale nel top layer: non viene tagliato dal box né spostato dalle sue trasformazioni.
+    if (typeof host.showPopover === 'function') {
+      host.setAttribute('popover', 'manual');
+      try {
+        host.showPopover();
+      } catch {
+        /* popover non disponibile: resta un normale elemento fisso */
+      }
+    }
     this.host = host;
     this.root = root;
     this.trigger = trigger;
@@ -226,7 +238,10 @@ export class ComposerIdeas {
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', t('content.ideas.title'));
     panel.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this.closePanel();
+      if (e.key !== 'Escape') return;
+      // Esc chiude solo il nostro pannello, non il box di LinkedIn.
+      e.preventDefault();
+      this.closePanel();
     });
     const head = h('div', 'head');
     const close = h('button', 'x', '✕');
