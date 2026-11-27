@@ -2,7 +2,7 @@ import { MessageSquare, Repeat2 } from 'lucide-react';
 import { useEffect, useImperativeHandle, useRef, useState, type PointerEvent as ReactPointerEvent, type Ref } from 'react';
 import type { TrainingItem } from '@/lib/memory/trainer-queue';
 import { cx } from '@/lib/ui';
-import { Avatar, Meta } from '../PostCard';
+import { Avatar, Meta, PostBody } from '../PostCard';
 import { Stars } from './Stars';
 
 export type StarValue = 1 | 2 | 3 | 4 | 5;
@@ -139,7 +139,6 @@ export function SwipeCard({
   const yes = phase === 'idle' ? Math.max(0, Math.min(1, dx / THRESHOLD)) : 0;
   const no = Math.max(0, Math.min(1, -dx / THRESHOLD));
   const ActionIcon = item.action === 'repost' ? Repeat2 : MessageSquare;
-  const excerpt = item.rec.post.reshare && !item.rec.post.text ? item.rec.post.reshare.text : item.rec.post.text;
 
   return (
     <div
@@ -180,7 +179,8 @@ export function SwipeCard({
           <Avatar name={item.rec.post.authorName} />
           <Meta rec={item.rec} />
         </div>
-        <p className="line-clamp-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">{excerpt}</p>
+        {/* «Mostra tutto» espande il post (e l'eventuale post ricondiviso): il click sul pulsante non avvia lo swipe. */}
+        <PostBody post={item.rec.post} />
 
         <div className="flex items-start gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
           <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[10px] font-semibold text-white dark:bg-sky-300 dark:text-neutral-950">
