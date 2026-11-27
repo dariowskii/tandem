@@ -337,7 +337,7 @@ export default function App() {
               </div>
             )
           ) : activeView === 'me' ? (
-            profile ? <ProfileView profileId={profile.id} autoSynthesis={settings.analysisMode === 'auto'} onTrain={() => setView('train')} /> : null
+            profile ? <ProfileView profileId={profile.id} autoSynthesis={!!settings.memory?.autoSynthesis} onTrain={() => setView('train')} /> : null
           ) : activeView === 'train' ? (
             profile ? <Trainer records={records} profileId={profile.id} /> : null
           ) : activeView === 'history' ? (

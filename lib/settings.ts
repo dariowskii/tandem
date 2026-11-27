@@ -39,6 +39,8 @@ export interface MemorySettings {
   transformersModel: string;
   /** Modello di embedding Ollama (usa il base URL del provider locale). */
   ollamaModel: string;
+  /** Sintesi AI del profilo aggiornata da sola (al massimo una volta al giorno, con 10 novità). */
+  autoSynthesis: boolean;
 }
 
 export const DEFAULT_MEMORY: MemorySettings = {
@@ -46,6 +48,7 @@ export const DEFAULT_MEMORY: MemorySettings = {
   backend: 'transformers',
   transformersModel: 'Xenova/multilingual-e5-small',
   ollamaModel: 'nomic-embed-text',
+  autoSynthesis: false,
 };
 
 export const PROVIDER_LABELS: Record<ProviderId, string> = {

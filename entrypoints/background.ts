@@ -1,7 +1,7 @@
 import { getPost, insertNewPosts, updatePosts } from '@/lib/db';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
-import { backoffItem, enqueue, flush, isPaused, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
+import { backoffItem, enqueue, flush, isPaused, logEvent, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
 import { migrateLegacyAnswers, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 import { generateVariants, rateReply } from '@/lib/memory/training';
@@ -71,13 +71,13 @@ export default defineBackground(() => {
         break;
       case 'answer:used':
       case 'answer:save':
-        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel').then(() => indexAll());
+        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel').then(afterInteraction);
         break;
       case 'interaction:reaction':
-        void onReaction(msg.urn, msg.reaction);
+        void onReaction(msg.urn, msg.reaction).then(afterInteraction);
         break;
       case 'train:rate':
-        void rateReply(msg).then(() => indexAll());
+        void rateReply(msg).then(afterInteraction);
         break;
       case 'memory:reindex':
         void indexAll();
@@ -127,6 +127,16 @@ async function onReaction(urn: string, reaction: import('@/lib/schema').Reaction
   await recordReaction(rec, reaction, await getActiveProfile());
   // Se l'AI aveva proposto proprio una reazione, il post è fatto.
   if (rec.suggestion?.action === 'react' && rec.userState === 'open') await updatePosts([urn], () => ({ userState: 'done' }));
+}
+
+/**
+ * Dopo ogni interazione: completa l'indice semantico (se attivo) e, se l'utente
+ * l'ha scelto, aggiorna la sintesi del profilo (al massimo una volta al giorno).
+ */
+async function afterInteraction(): Promise<void> {
+  await indexAll();
+  const settings = await settingsItem.getValue();
+  if (settings.memory?.autoSynthesis) await synthesizeProfile().catch((err: unknown) => logEvent('error', `Sintesi del profilo: ${err instanceof Error ? err.message : String(err)}`));
 }
 
 async function saveAnswer(urn: string, text: string, curated: boolean, via: 'panel' | 'linkedin'): Promise<void> {

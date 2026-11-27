@@ -1,4 +1,4 @@
-import { ArrowDownToLine, BookMarked, Check, Filter, Lock, Plug, Plus, Star, Trash2, User, X } from 'lucide-react';
+import { ArrowDownToLine, Brain, Check, Filter, Lock, Plug, Plus, Star, Trash2, User, X } from 'lucide-react';
 import { deleteInteraction, listInteractions, putInteraction } from '@/lib/memory/store';
 import { interactionWeight } from '@/lib/memory/score';
 import type { Interaction, Origin } from '@/lib/memory/types';
@@ -24,12 +24,13 @@ import {
 } from '@/lib/settings';
 import { btn, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
+import { MemorySettings } from './MemorySettings';
 
-type Section = 'providers' | 'profiles' | 'answers' | 'autoscroll' | 'filters' | 'privacy';
+type Section = 'providers' | 'profiles' | 'memory' | 'autoscroll' | 'filters' | 'privacy';
 const SECTIONS: { id: Section; label: string; icon: typeof Plug }[] = [
   { id: 'providers', label: 'Provider AI', icon: Plug },
   { id: 'profiles', label: 'Profili', icon: User },
-  { id: 'answers', label: 'Risposte salvate', icon: BookMarked },
+  { id: 'memory', label: 'Memoria', icon: Brain },
   { id: 'autoscroll', label: 'Auto-scroll', icon: ArrowDownToLine },
   { id: 'filters', label: 'Filtri', icon: Filter },
   { id: 'privacy', label: 'Privacy e dati', icon: Lock },
@@ -49,7 +50,8 @@ const hint = 'text-neutral-500';
 export default function App() {
   const [settings, setSettings] = useStorageItem(settingsItem);
   const [profiles, setProfiles] = useStorageItem(profilesItem);
-  const initial = location.hash.slice(1) as Section;
+  // #answers era la vecchia sezione «Risposte salvate», ora dentro Memoria.
+  const initial = (location.hash.slice(1) === 'answers' ? 'memory' : location.hash.slice(1)) as Section;
   const [section, setSection] = useState<Section>(SECTIONS.some((x) => x.id === initial) ? initial : 'providers');
   const [missingPerms, setMissingPerms] = useState(false);
 
@@ -89,7 +91,13 @@ export default function App() {
         )}
         {section === 'providers' && <Providers settings={settings} save={setSettings} />}
         {section === 'profiles' && <Profiles profiles={profiles} save={setProfiles} settings={settings} saveSettings={setSettings} />}
-        {section === 'answers' && <Answers profiles={profiles} />}
+        {section === 'memory' && (
+          <>
+            <Title sub="Tutto ciò che Interactor impara da te resta in questo browser. Da qui scegli quanto usarlo e come cercarlo.">Memoria</Title>
+            <MemorySettings settings={settings} save={setSettings} />
+            <Answers profiles={profiles} />
+          </>
+        )}
         {section === 'autoscroll' && <AutoscrollSection settings={settings} save={setSettings} />}
         {section === 'filters' && <Filters settings={settings} save={setSettings} />}
         {section === 'privacy' && <Privacy />}
@@ -520,9 +528,12 @@ function Answers({ profiles }: { profiles: Profile[] }) {
 
   return (
     <>
-      <Title sub="Le risposte che copi o pubblichi vengono salvate con il loro contesto. Quelle scritte o scelte da te pesano di più: l’AI le usa come esempi di stile, senza copiarle.">
-        Risposte salvate
-      </Title>
+      <div className="mt-2">
+        <h2 className="text-[14px] font-semibold">Risposte salvate</h2>
+        <p className="mt-1 text-[13px] text-neutral-500">
+          Le risposte che copi o pubblichi vengono salvate con il loro contesto. Quelle scritte o scelte da te pesano di più: l’AI le usa come esempi di stile, senza copiarle.
+        </p>
+      </div>
       <div className="flex gap-1.5 text-xs">
         {(
           [
@@ -651,7 +662,7 @@ function Diagnostics() {
   const now = Date.now();
   const paused = backoff.until > now;
   const ago = (t: number) => `${Math.max(0, Math.round((now - t) / 1000))} s fa`;
-  const KIND: Record<string, string> = { batch: 'Invio', ok: 'OK', retry: 'Ritento', paused: 'Pausa', error: 'Errore', recovered: 'Recupero', unblock: 'Sblocco' };
+  const KIND: Record<string, string> = { batch: 'Invio', ok: 'OK', retry: 'Ritento', paused: 'Pausa', error: 'Errore', recovered: 'Recupero', unblock: 'Sblocco', fallback: 'Ripiego', index: 'Indice' };
   return (
     <Card>
       <div className="flex items-center justify-between">
