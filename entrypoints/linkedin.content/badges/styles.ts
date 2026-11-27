@@ -65,6 +65,48 @@ export const BADGE_CSS = `
   animation: swap .35s ease both, shimmer 1.6s linear infinite;
 }
 .s-pending .mark { animation: breathe 1.5s ease-in-out infinite; }
+/* In coda: niente cometa, solo tre puntini che aspettano il loro turno. */
+.s-queued { --c: #004182; --c-rgb: 0,65,130; }
+.s-queued .label { opacity: .9; }
+/* Fasi dell'analisi: la cometa cambia colore per far capire che il lavoro procede. */
+.ph-semantic::before {
+  background:
+    conic-gradient(from 0deg, transparent 0 42%, rgba(113,94,134,.9) 60%, #9a83b8 76%, #c4b0dc 86%, #fff 90%, transparent 91%),
+    conic-gradient(from 180deg, rgba(113,94,134,.35), rgba(196,176,220,.35), rgba(113,94,134,.35));
+}
+.ph-semantic::after { background: linear-gradient(135deg, #4b3d5c, #715e86); }
+.ph-images::before {
+  background:
+    conic-gradient(from 0deg, transparent 0 42%, rgba(26,112,126,.9) 60%, #2b97a8 76%, #7fd0dc 86%, #fff 90%, transparent 91%),
+    conic-gradient(from 180deg, rgba(26,112,126,.35), rgba(127,208,220,.35), rgba(26,112,126,.35));
+}
+.ph-images::after { background: linear-gradient(135deg, #10505b, #1a707e); }
+.ph-saving { animation: enter .55s cubic-bezier(.16,1,.3,1) both; }
+.ph-saving::before { animation: none; background: #01754f; }
+.ph-saving::after { background: linear-gradient(135deg, #015c3e, #01754f); }
+.ph-saving .label { background: none; color: #fff; animation: swap .35s ease both; }
+
+/* Glifi animati nel cerchio del badge */
+.g { position: relative; display: block; width: 12px; height: 12px; }
+.g b, .g s { position: absolute; display: block; text-decoration: none; }
+.g-dots b { top: 4.5px; width: 3px; height: 3px; border-radius: 50%; background: #0a66c2; animation: dotwait 1.2s ease-in-out infinite; }
+.g-dots b:nth-child(1) { left: 0; }
+.g-dots b:nth-child(2) { left: 4.5px; animation-delay: .15s; }
+.g-dots b:nth-child(3) { left: 9px; animation-delay: .3s; }
+.g-cards b { left: 2.5px; top: 1.5px; width: 7px; height: 9px; border-radius: 1.5px; background: #fff; box-shadow: inset 0 0 0 1.4px var(--k); transform-origin: 50% 100%; }
+.g-cards b:nth-child(1) { --k: #70b5f9; animation: fan1 1.4s cubic-bezier(.16,1,.3,1) infinite; }
+.g-cards b:nth-child(2) { --k: #378fe9; animation: fan2 1.4s cubic-bezier(.16,1,.3,1) infinite; }
+.g-cards b:nth-child(3) { --k: #0a66c2; animation: pick 1.4s cubic-bezier(.16,1,.3,1) infinite; }
+.g-orbit s { left: 4.5px; top: 4.5px; width: 3px; height: 3px; border-radius: 50%; background: #715e86; }
+.g-orbit b { left: 5px; top: 5px; width: 2px; height: 2px; border-radius: 50%; background: var(--k); animation: orbit var(--d) linear infinite; }
+.g-orbit b:nth-child(1) { --k: #715e86; --d: 1.1s; --r: 5px; }
+.g-orbit b:nth-child(2) { --k: #9a83b8; --d: 1.7s; --r: 3.5px; animation-direction: reverse; }
+.g-orbit b:nth-child(3) { --k: #0a66c2; --d: 2.3s; --r: 6px; }
+.g-image b { left: 0; top: 1.5px; width: 12px; height: 9px; border-radius: 2px; box-shadow: inset 0 0 0 1.4px #1a707e; overflow: hidden;
+  background: linear-gradient(135deg, transparent 55%, #1a707e 55% 70%, transparent 70%) 0 2px / 12px 9px no-repeat, radial-gradient(circle at 3.5px 3.5px, #e7a33e 1.3px, transparent 1.6px); }
+.g-image s { left: 0; width: 12px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, transparent, #2b97a8, transparent); animation: scan 1.1s ease-in-out infinite; }
+.g-check { width: 12px; height: 12px; }
+.g-check path { stroke-dasharray: 14; stroke-dashoffset: 14; animation: draw .45s cubic-bezier(.16,1,.3,1) .1s forwards; }
 .s-comment { --c: #0a66c2; --c-rgb: 10,102,194; }
 .s-repost { --c: #01754f; --c-rgb: 1,117,79; }
 /* Reazioni: i colori delle icone ufficiali di LinkedIn */
@@ -290,6 +332,13 @@ export const BADGE_CSS = `
 @keyframes nudge { 0%, 100% { transform: translateY(0) rotate(45deg); } 50% { transform: translateY(3px) rotate(45deg); } }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-12deg) scale(1.1); } 30% { transform: rotate(10deg); } 45% { transform: rotate(0); } }
 @keyframes pop { from { opacity: 0; transform: scale(.85) translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes dotwait { 0%, 70%, 100% { transform: none; opacity: .45; } 35% { transform: translateY(-2.5px); opacity: 1; } }
+@keyframes fan1 { 0%, 100% { transform: rotate(-14deg) translateX(-1px); } 50% { transform: rotate(-22deg) translateX(-2px); } }
+@keyframes fan2 { 0%, 100% { transform: rotate(10deg) translateX(1px); } 50% { transform: rotate(18deg) translateX(2px); } }
+@keyframes pick { 0%, 20% { transform: none; } 45% { transform: translateY(-3px) scale(1.06); } 70%, 100% { transform: none; } }
+@keyframes orbit { from { transform: rotate(0) translateX(var(--r)); } to { transform: rotate(360deg) translateX(var(--r)); } }
+@keyframes scan { 0% { top: 1px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 9.5px; opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 `;
 

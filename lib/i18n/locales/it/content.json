@@ -12,7 +12,23 @@
     "dismissed": "Scartato",
     "aria": "Tandem: {label}",
     "title": "Tandem · {label}",
-    "titleRelation": "Tandem · {label} · {relation}"
+    "titleRelation": "Tandem · {label} · {relation}",
+    "phase": {
+      "queued": "In coda",
+      "memory": "Cerco nella memoria",
+      "semantic": "Ricerca semantica",
+      "images": "Guardo le immagini",
+      "model": "Analisi…",
+      "saving": "Quasi pronto"
+    },
+    "phaseHint": {
+      "queued": "Tandem: in coda, parte con il prossimo gruppo di post",
+      "memory": "Tandem: cerca tra le tue risposte passate quelle più simili, da usare come esempi",
+      "semantic": "Tandem: cerca per significato (RAG locale) le tue risposte più vicine a questo post",
+      "images": "Tandem: scarica e riduce le immagini del post da mostrare al modello",
+      "model": "Tandem: il modello legge il post e prepara la proposta",
+      "saving": "Tandem: salva la proposta"
+    }
   },
   "mini": {
     "signal": "🎯 Segnale",

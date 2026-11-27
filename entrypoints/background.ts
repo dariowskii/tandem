@@ -3,7 +3,7 @@ import { initI18n } from '@/lib/i18n/setup';
 import { languageName, translateDraft } from '@/lib/translate';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
-import { backoffItem, enqueue, flush, isPaused, logEvent, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
+import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
 import { migrateLegacyAnswers, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 import { generateVariants, rateReply } from '@/lib/memory/training';
@@ -160,10 +160,11 @@ async function saveAnswer(urn: string, text: string, curated: boolean, via: 'pan
 }
 
 async function badgeStatuses(urns: string[]): Promise<PostBadgeStatus[]> {
-  const [records, backoff, status] = await Promise.all([
+  const [records, backoff, status, pipeline] = await Promise.all([
     Promise.all(urns.slice(0, 200).map((u) => getPost(u))),
     backoffItem.getValue(),
     statusItem.getValue(),
+    pipelineItem.getValue(),
   ]);
   const paused = isPaused(backoff);
   return records.flatMap((r) => {
@@ -179,6 +180,7 @@ async function badgeStatuses(urns: string[]): Promise<PostBadgeStatus[]> {
         relevance: s?.relevance,
         reason: s?.reason ?? r.error,
         draft: r.editedText ?? s?.commentDraft ?? s?.repostText ?? null,
+        phase: r.state === 'pending' && pipeline?.urns.includes(r.urn) ? pipeline.phase : null,
         translatedTo: r.translation && r.editedText === r.translation.text ? languageName(r.translation.lang) : null,
         audience: s?.audience,
         leadSignal: s?.leadSignal,

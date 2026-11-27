@@ -44,6 +44,8 @@ export interface PostBadgeStatus {
   pauseReason?: string | null;
   /** La bozza mostrata è una traduzione nella lingua del post (nome della lingua, nella lingua dell'interfaccia). */
   translatedTo?: string | null;
+  /** In analisi adesso: fase del batch (memoria, semantica, immagini, modello, salvataggio). */
+  phase?: 'memory' | 'semantic' | 'images' | 'model' | 'saving' | null;
 }
 
 /** Messaggi verso il content script della tab LinkedIn. */

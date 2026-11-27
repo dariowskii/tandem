@@ -4,6 +4,7 @@ import { sendToBackground } from '@/lib/messaging';
 import { normalizeProfile, type Relations } from '@/lib/profiles';
 import { classifyAuthor, RELATIONSHIP_LABELS, type Relationship } from '@/lib/relationships';
 import { dbVersionItem, profilesItem, settingsItem } from '@/lib/settings';
+import { pipelineItem } from '@/lib/pipeline';
 import type { RawPost } from '@/lib/types';
 import type { Reaction } from '@/lib/schema';
 import { cardToken } from '../extract';
@@ -74,7 +75,26 @@ interface Entry {
   /** Chiave dell'ultimo stato disegnato: evita animazioni ripetute senza cambi reali. */
   drawn: string;
   celebrated: boolean;
+  /** Fase mostrata ora e quelle in attesa: ognuna resta visibile almeno PHASE_MIN_MS. */
+  phase: Phase | null;
+  phaseSince: number;
+  phaseQueue: Phase[];
+  phaseTimer: number | undefined;
 }
+
+type Phase = NonNullable<PostBadgeStatus['phase']>;
+/** Durata minima di ogni fase nel badge: le fasi rapide (memoria, immagini) si vedono comunque. */
+const PHASE_MIN_MS = 750;
+
+/** Glifo animato nel cerchio del badge, per fase (markup nostro, nessun dato esterno). */
+export const PHASE_GLYPH: Record<Phase | 'queued', string> = {
+  queued: '<i class="g g-dots"><b></b><b></b><b></b></i>',
+  memory: '<i class="g g-cards"><b></b><b></b><b></b></i>',
+  semantic: '<i class="g g-orbit"><b></b><b></b><b></b><s></s></i>',
+  images: '<i class="g g-image"><b></b><s></s></i>',
+  model: '',
+  saving: '<svg class="g g-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#01754f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
 
 /**
  * Badge sulle card del feed, collegati all'id del post. Ogni badge è un host
@@ -113,6 +133,16 @@ export class BadgeManager {
     await loadRelations();
     this.unwatch.push(settingsItem.watch(() => void loadRelations()), profilesItem.watch(() => void loadRelations()));
     this.unwatch.push(dbVersionItem.watch(() => this.scheduleRefresh()));
+    // Fasi del batch in corso (memoria, ricerca semantica, immagini, modello, salvataggio).
+    this.unwatch.push(
+      pipelineItem.watch((p) => {
+        if (!p) return;
+        for (const urn of p.urns) {
+          const entry = this.entries.get(urn);
+          if (entry) this.pushPhase(entry, p.phase);
+        }
+      }),
+    );
     // Il layout della card cambia con la larghezza della finestra: si riallinea.
     let resizeTimer: number | undefined;
     const onResize = () => {
@@ -514,7 +544,7 @@ export class BadgeManager {
     }
     pill.addEventListener('click', () => this.togglePop(entry));
 
-    const entry: Entry = { composer: null, wrap, companions, ring: null, coach: null, coachTimer: undefined, coachShown: false, urn: post.urn, token: cardToken(card), post, card, host, pill, pop, status: null, drawn: '', celebrated: false };
+    const entry: Entry = { composer: null, wrap, companions, ring: null, coach: null, coachTimer: undefined, coachShown: false, urn: post.urn, token: cardToken(card), post, card, host, pill, pop, status: null, drawn: '', celebrated: false, phase: null, phaseSince: 0, phaseQueue: [], phaseTimer: undefined };
     this.entries.set(post.urn, entry);
     if (entry.token) this.byToken.set(entry.token, post.urn);
     this.mount(entry, card);
@@ -615,8 +645,54 @@ export class BadgeManager {
     return a === 'lead' || a === 'colleague' || a === 'competitor' ? a : 'other';
   }
 
+  /** Accoda una fase (se diversa dall'ultima) e fa avanzare la sequenza. */
+  private pushPhase(entry: Entry, phase: Phase): void {
+    const last = entry.phaseQueue.at(-1) ?? entry.phase;
+    if (last === phase) return;
+    entry.phaseQueue.push(phase);
+    this.pumpPhase(entry);
+  }
+
+  /**
+   * Avanza le fasi rispettando la durata minima. Quando l'analisi è finita e non
+   * restano fasi, si mostra il risultato.
+   */
+  private pumpPhase(entry: Entry): void {
+    clearTimeout(entry.phaseTimer);
+    const now = performance.now();
+    const elapsed = now - entry.phaseSince;
+    const pending = entry.status?.state === 'pending';
+    if (entry.phase && elapsed < PHASE_MIN_MS && (entry.phaseQueue.length || !pending)) {
+      entry.phaseTimer = window.setTimeout(() => this.pumpPhase(entry), PHASE_MIN_MS - elapsed);
+      return;
+    }
+    if (entry.phaseQueue.length) {
+      entry.phase = entry.phaseQueue.shift()!;
+      entry.phaseSince = now;
+    } else if (!pending) {
+      entry.phase = null;
+    }
+    this.draw(entry);
+    if (entry.phaseQueue.length || (entry.phase && !pending)) entry.phaseTimer = window.setTimeout(() => this.pumpPhase(entry), PHASE_MIN_MS);
+  }
+
   private draw(entry: Entry): void {
     const s = entry.status;
+    // Prima apertura durante un'analisi: la fase arriva con lo stato.
+    if (s?.state === 'pending' && s.phase && !entry.phase && !entry.phaseQueue.length) {
+      entry.phase = s.phase;
+      entry.phaseSince = performance.now();
+    }
+    // Analisi finita ma fasi ancora da mostrare: il risultato aspetta il suo turno.
+    if (s && s.state !== 'pending' && entry.phase) {
+      this.drawPhase(entry, entry.phase);
+      this.pumpPhase(entry);
+      return;
+    }
+    if (s?.state === 'pending' && !s.paused) {
+      this.drawPhase(entry, entry.phase ?? 'queued');
+      return;
+    }
     const state = !s
       ? 'collected'
       : s.userState === 'done'
@@ -717,6 +793,43 @@ export class BadgeManager {
     if (analyzed && !entry.coachShown && (previousState === 'pending' || previousState === 'collected')) {
       window.setTimeout(() => this.showCoach(entry), 700);
     }
+    if (this.openPop === entry) this.fillPop(entry);
+  }
+
+  /** Badge durante l'analisi: in coda, poi una fase alla volta con il suo glifo animato. */
+  private drawPhase(entry: Entry, phase: Phase | 'queued'): void {
+    const relation = this.relation(entry);
+    const key = `phase:${phase}|${relation}`;
+    if (key === entry.drawn) return;
+    const changed = entry.drawn !== '';
+    entry.drawn = key;
+    const label = t(`content.pill.phase.${phase}`);
+    const pill = entry.pill;
+    pill.className = `pill ${phase === 'queued' ? 's-queued' : `s-pending ph-${phase}`}`;
+    pill.replaceChildren();
+    const mark = document.createElement('span');
+    mark.className = 'mark';
+    mark.innerHTML = PHASE_GLYPH[phase] || MARK_SVG; // costanti nostre
+    pill.append(mark);
+    if (relation !== 'other') {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = RELATION_COLOR[relation];
+      dot.title = RELATIONSHIP_LABELS[relation];
+      pill.append(dot);
+    }
+    const text = document.createElement('span');
+    text.className = 'label';
+    text.textContent = label;
+    pill.append(text);
+    pill.setAttribute('aria-label', t('content.pill.aria', { label }));
+    pill.title = t(`content.pill.phaseHint.${phase}`);
+    if (changed) {
+      pill.classList.remove('bump');
+      void pill.offsetWidth;
+      pill.classList.add('bump');
+    }
+    this.drawCompanions(entry, false, relation);
     if (this.openPop === entry) this.fillPop(entry);
   }
 

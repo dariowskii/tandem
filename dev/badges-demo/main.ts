@@ -76,13 +76,21 @@ for (const [card, post] of posts) {
 await wait(5000);
 for (const [, post] of posts) statuses.set(post.urn, { urn: post.urn, state: 'pending', userState: 'open' });
 await bump();
-await wait(6000);
+// Fasi del batch, come le pubblica la coda: in coda → semantica → immagini → modello → salvataggio.
+const { pipelineItem } = await import('@/lib/pipeline');
+const urns = posts.map(([, p]) => p.urn);
+await wait(1500);
+for (const [phase, ms] of [['semantic', 300], ['images', 200], ['model', 3500], ['saving', 100]] as const) {
+  await pipelineItem.setValue({ urns, phase, at: Date.now() });
+  await wait(ms);
+}
 const results: Partial<PostBadgeStatus>[] = [
   { action: 'repost', relevance: 84, reaction: 'like', reason: 'Dato utile per il vostro pubblico.', draft: 'Dati che confermano quello che vediamo ogni giorno con i clienti.', audience: 'peer' },
   { action: 'comment', relevance: 92, reaction: 'insightful', reason: 'Tema core e autore nel target.', draft: 'Bel risultato! Come avete gestito l’idempotenza dei consumer?', audience: 'lead', leadSignal: 'Ha appena migrato il backend: possibile bisogno di supporto.' },
   { action: 'skip', relevance: 12, reason: 'Competitor: meglio non amplificare.', audience: 'competitor' },
   { action: 'react', relevance: 64, reaction: 'celebrate', reason: 'Novità di un contatto.' },
 ];
+await pipelineItem.setValue(null);
 posts.forEach(([, post], i) =>
   statuses.set(
     post.urn,

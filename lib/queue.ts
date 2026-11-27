@@ -4,6 +4,8 @@ import { listInteractions } from './memory/store';
 import { styleRulesFor } from './memory/training';
 import { exampleCandidates, ragSimilarity } from './memory/rag';
 import { attachmentsFor } from './images';
+import { pipelineItem, type PipelinePhase } from './pipeline';
+export { pipelineItem };
 import { getPost, getSnapshot, listPosts, updatePosts } from './db';
 import { ConfigError, createProvider, RetryableError } from './providers';
 import { getActiveProfile, getProviderConfig, settingsItem, statusItem, type RuntimeStatus } from './settings';
@@ -23,6 +25,8 @@ interface Inflight {
 
 export const queueItem = storage.defineItem<string[]>('local:queue', { fallback: [] });
 export const inflightItem = storage.defineItem<Inflight | null>('local:inflight', { fallback: null });
+
+const setPhase = (urns: string[], phase: PipelinePhase | null) => pipelineItem.setValue(phase ? { urns, phase, at: Date.now() } : null);
 export const backoffItem = storage.defineItem<{ until: number; attempt: number }>('local:backoff', {
   fallback: { until: 0, attempt: 0 },
 });
@@ -172,8 +176,11 @@ async function processOne(now: () => number): Promise<boolean> {
     // Le risposte usate o salvate dall'utente diventano esempi di stile per il modello.
     // Esempi per post dalla memoria personale (le risposte passate più simili, pesate per origine).
     // Con la RAG attiva la similarità è ibrida (semantica + lessicale), con ripiego automatico.
+    await setPhase(batchUrns, settings.memory?.rag ? 'semantic' : 'memory');
     const interactions = await listInteractions(base.id);
     const similarity = await ragSimilarity(exampleCandidates(interactions));
+    // Ricerca semantica non disponibile (indice incompleto, errore): si torna agli esempi per parole.
+    if (settings.memory?.rag && !similarity) await setPhase(batchUrns, 'memory');
     const examples = await retrieveExamples(posts, base, interactions, { k: settings.examplesPerPost ?? 3, similarity });
     // Regole di stile apprese dall'allenamento (nel prompt di sistema).
     const snapshot = await getSnapshot(base.id);
@@ -181,13 +188,17 @@ async function processOne(now: () => number): Promise<boolean> {
     const providerId = settings.activeProvider;
     const provider = createProvider(providerId, await getProviderConfig(providerId));
     // Immagini allegate solo se l'utente l'ha scelto e il provider le accetta; altrimenti bastano le descrizioni.
-    const attach = settings.images?.send && provider.supportsImages ? await attachmentsFor(posts, Math.max(1, settings.images.perPost)) : null;
+    const withImages = settings.images?.send && provider.supportsImages && posts.some((p) => p.images?.length);
+    if (withImages) await setPhase(batchUrns, 'images');
+    const attach = withImages ? await attachmentsFor(posts, Math.max(1, settings.images.perPost)) : null;
     const profile = { ...base, memory: examples, styleRules: await styleRulesFor(base.id), portrait, attachments: attach?.counts, attachedImages: attach?.images };
     const t0 = now();
+    await setPhase(batchUrns, 'model');
     await logEvent('batch', t('diagnostics.queue.batch', { count: posts.length, provider: providerId }));
     const { suggestions, model } = await provider.analyze(posts, profile);
     await logEvent('ok', t('diagnostics.queue.ok', { done: suggestions.length, total: posts.length, seconds: Math.round((now() - t0) / 1000), model }));
     const byUrn = new Map(suggestions.map((s) => [s.postId, s]));
+    await setPhase(batchUrns, 'saving');
     await updatePosts(batchUrns, (rec) => {
       const suggestion = byUrn.get(rec.urn);
       return suggestion
@@ -196,10 +207,12 @@ async function processOne(now: () => number): Promise<boolean> {
     });
     await backoffItem.setValue({ until: 0, attempt: 0 });
     await inflightItem.setValue(null);
+    await setPhase([], null);
     await syncStatus({ lastError: null, retrying: false });
     return true;
   } catch (err) {
     await inflightItem.setValue(null);
+    await setPhase([], null);
     const message = err instanceof Error ? err.message : String(err);
     if (err instanceof ConfigError) {
       // I post restano in coda: si riparte quando l'utente sistema la configurazione.

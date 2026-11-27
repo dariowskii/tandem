@@ -12,7 +12,23 @@
     "dismissed": "Dismissed",
     "aria": "Tandem: {label}",
     "title": "Tandem · {label}",
-    "titleRelation": "Tandem · {label} · {relation}"
+    "titleRelation": "Tandem · {label} · {relation}",
+    "phase": {
+      "queued": "Queued",
+      "memory": "Checking memory",
+      "semantic": "Semantic search",
+      "images": "Looking at images",
+      "model": "Analyzing…",
+      "saving": "Almost done"
+    },
+    "phaseHint": {
+      "queued": "Tandem: queued, starts with the next batch of posts",
+      "memory": "Tandem: looking through your past replies for the most similar ones to use as examples",
+      "semantic": "Tandem: searching by meaning (local RAG) for your replies closest to this post",
+      "images": "Tandem: downloading and resizing the post’s images for the model",
+      "model": "Tandem: the model is reading the post and drafting a suggestion",
+      "saving": "Tandem: saving the suggestion"
+    }
   },
   "mini": {
     "signal": "🎯 Signal",
