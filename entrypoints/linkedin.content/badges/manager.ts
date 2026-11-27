@@ -5,6 +5,7 @@ import { classifyAuthor, RELATIONSHIP_LABELS, type Relationship } from '@/lib/re
 import { dbVersionItem, profilesItem, settingsItem } from '@/lib/settings';
 import type { RawPost } from '@/lib/types';
 import { cardToken } from '../extract';
+import { FloatingLayer } from './floating';
 import { BADGE_CSS, MARK_SVG } from './styles';
 
 const REACTION_EMOJI: Record<string, [string, string]> = {
@@ -37,8 +38,8 @@ interface Entry {
   composer: Composer | null;
   wrap: HTMLElement;
   companions: HTMLElement;
-  layer: HTMLElement;
   coach: HTMLElement | null;
+  ring: HTMLElement | null;
   coachTimer: number | undefined;
   coachShown: boolean;
   urn: string;
@@ -66,6 +67,9 @@ export class BadgeManager {
   private enabled = true;
   private refreshTimer: number | undefined;
   private unwatch: (() => void)[] = [];
+  /** Popover, guida e pulsanti flottanti: fuori dalle card, che li taglierebbero. */
+  private floating: FloatingLayer | null = null;
+  private openPop: Entry | null = null;
 
   async start(): Promise<void> {
     const loadRelations = async () => {
@@ -75,6 +79,7 @@ export class BadgeManager {
       if (!this.enabled) this.clear();
       this.redrawAll(true);
     };
+    this.floating = new FloatingLayer();
     await loadRelations();
     this.unwatch.push(settingsItem.watch(() => void loadRelations()), profilesItem.watch(() => void loadRelations()));
     this.unwatch.push(dbVersionItem.watch(() => this.scheduleRefresh()));
@@ -86,6 +91,24 @@ export class BadgeManager {
     };
     window.addEventListener('resize', onResize);
     this.unwatch.push(() => window.removeEventListener('resize', onResize));
+
+    // Click fuori (o Esc) chiude il popover aperto.
+    const onOutside = (e: Event) => {
+      const open = this.openPop;
+      if (!open) return;
+      const path = e.composedPath();
+      if (path.includes(open.host) || this.floating?.contains(e.target, path)) return;
+      this.closePop();
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') this.closePop();
+    };
+    document.addEventListener('pointerdown', onOutside, true);
+    document.addEventListener('keydown', onEsc, true);
+    this.unwatch.push(() => {
+      document.removeEventListener('pointerdown', onOutside, true);
+      document.removeEventListener('keydown', onEsc, true);
+    });
 
     // Box commento di LinkedIn: si ascolta cosa scrive l'utente (senza toccare l'editor).
     const onInput = (e: Event) => this.onComposerInput(e);
@@ -143,7 +166,7 @@ export class BadgeManager {
       if (c.button && c.savedText === null) {
         const b = c.button;
         b.classList.add('out');
-        window.setTimeout(() => b.remove(), 250);
+        window.setTimeout(() => this.floating?.remove(b), 250);
         c.button = null;
       }
       return;
@@ -159,13 +182,22 @@ export class BadgeManager {
         c.savedText = value;
         this.paintSaveButton(entry);
       });
-      entry.layer.append(b);
       c.button = b;
+      // Ancorato al box visibile del commento: segue il box quando cresce o si sposta.
+      this.floating?.add(b, {
+        anchor: this.composerBox(entry),
+        place: (el, r, view) => {
+          el.style.top = `${Math.round(Math.max(view.top + 4, r.top - 14))}px`;
+          el.style.left = `${Math.round(r.right - el.offsetWidth - 12)}px`;
+        },
+        onRemove: () => {
+          if (c.button === b) c.button = null;
+        },
+      });
     }
     // Se il testo cambia dopo il salvataggio si può salvare la nuova versione.
     if (c.savedText !== null && c.savedText !== text) c.savedText = null;
     this.paintSaveButton(entry);
-    this.positionSaveButton(entry);
   }
 
   private paintSaveButton(entry: Entry): void {
@@ -197,15 +229,6 @@ export class BadgeManager {
     return box;
   }
 
-  private positionSaveButton(entry: Entry): void {
-    const b = entry.composer?.button;
-    if (!b) return;
-    const origin = entry.host.getBoundingClientRect();
-    const r = this.composerBox(entry).getBoundingClientRect();
-    b.style.top = `${Math.round(r.top - origin.top - 13)}px`;
-    b.style.right = `${Math.round(origin.right - r.right + 12)}px`;
-  }
-
   /**
    * Commento pubblicato con il pulsante di LinkedIn ("Commenta", "Rispondi"):
    * il testo finisce tra le risposte usate, senza bisogno di copiarlo dal pannello.
@@ -228,17 +251,24 @@ export class BadgeManager {
     const text = this.editorText(c.editor) || c.lastText;
     if (text.length < BadgeManager.MIN_COMMENT) return;
     void sendToBackground({ type: 'answer:used', urn: entry.urn, text });
-    c.button?.remove();
+    if (c.button) this.floating?.remove(c.button);
     entry.composer = null;
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.textContent = 'Commento salvato tra le risposte usate';
-    const origin = entry.host.getBoundingClientRect();
+    // Il box commento può sparire dopo l'invio: la conferma si ancora alla card, nella stessa posizione.
+    const card = entry.card.getBoundingClientRect();
     const r = button.getBoundingClientRect();
-    toast.style.top = `${Math.round(r.top - origin.top - 34)}px`;
-    toast.style.right = `${Math.round(origin.right - r.right)}px`;
-    entry.layer.append(toast);
-    window.setTimeout(() => toast.remove(), 2700);
+    const dy = r.top - card.top - 44;
+    const dRight = card.right - r.right;
+    this.floating?.add(toast, {
+      anchor: entry.card,
+      place: (el, cr) => {
+        el.style.top = `${Math.round(cr.top + dy)}px`;
+        el.style.left = `${Math.round(cr.right - dRight - el.offsetWidth)}px`;
+      },
+    });
+    window.setTimeout(() => this.floating?.remove(toast), 2700);
   }
 
   stop(): void {
@@ -246,6 +276,8 @@ export class BadgeManager {
     this.unwatch = [];
     clearTimeout(this.refreshTimer);
     this.clear();
+    this.floating?.destroy();
+    this.floating = null;
   }
 
   /** Collega un badge alla card di un post appena catturato. */
@@ -267,16 +299,13 @@ export class BadgeManager {
     const pill = document.createElement('button');
     pill.type = 'button';
     pill.className = 'pill s-collected';
+    // Il popover vive nel livello flottante (fuori dalla card), non qui.
     const pop = document.createElement('div');
     pop.className = 'pop';
-    pop.hidden = true;
     const companions = document.createElement('span');
     companions.className = 'companions';
-    wrap.append(companions, pill, pop);
-    // Livello per la guida e l'anello sul pulsante di LinkedIn (coordinate relative alla card).
-    const layer = document.createElement('div');
-    layer.className = 'layer';
-    root.append(style, layer, wrap);
+    wrap.append(companions, pill);
+    root.append(style, wrap);
 
     // Nessun evento del badge deve arrivare alla card (che aprirebbe il post).
     for (const type of ['click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown']) {
@@ -284,7 +313,7 @@ export class BadgeManager {
     }
     pill.addEventListener('click', () => this.togglePop(entry));
 
-    const entry: Entry = { composer: null, wrap, companions, layer, coach: null, coachTimer: undefined, coachShown: false, urn: post.urn, token: cardToken(card), post, card, host, pill, pop, status: null, drawn: '', celebrated: false };
+    const entry: Entry = { composer: null, wrap, companions, ring: null, coach: null, coachTimer: undefined, coachShown: false, urn: post.urn, token: cardToken(card), post, card, host, pill, pop, status: null, drawn: '', celebrated: false };
     this.entries.set(post.urn, entry);
     if (entry.token) this.byToken.set(entry.token, post.urn);
     this.mount(entry, card);
@@ -339,8 +368,10 @@ export class BadgeManager {
   }
 
   private clear(): void {
+    this.closePop();
     for (const e of this.entries.values()) {
-      clearTimeout(e.coachTimer);
+      this.hideCoach(e, false);
+      if (e.composer?.button) this.floating?.remove(e.composer.button);
       e.host.remove();
     }
     this.entries.clear();
@@ -484,7 +515,7 @@ export class BadgeManager {
     if (analyzed && !entry.coachShown && (previousState === 'pending' || previousState === 'collected')) {
       window.setTimeout(() => this.showCoach(entry), 700);
     }
-    if (!entry.pop.hidden) this.fillPop(entry);
+    if (this.openPop === entry) this.fillPop(entry);
   }
 
   /** Badge compagni a sinistra della chip: relazione, segnale lead, ricondivisione. */
@@ -526,21 +557,18 @@ export class BadgeManager {
   private hideCoach(entry: Entry, animate = true): void {
     clearTimeout(entry.coachTimer);
     const coach = entry.coach;
+    const ring = entry.ring;
     entry.coach = null;
-    const ring = entry.layer.querySelector('.target-ring');
-    if (!coach) {
-      ring?.remove();
-      return;
-    }
-    if (animate) {
+    entry.ring = null;
+    const drop = () => {
+      if (coach) this.floating?.remove(coach);
+      if (ring) this.floating?.remove(ring);
+    };
+    if (coach && animate) {
       coach.classList.add('out');
-      window.setTimeout(() => {
-        coach.remove();
-        ring?.remove();
-      }, 250);
+      window.setTimeout(drop, 250);
     } else {
-      coach.remove();
-      ring?.remove();
+      drop();
     }
   }
 
@@ -603,28 +631,37 @@ export class BadgeManager {
     coach.append(head, ol, actions);
 
     const ring = el('div', 'target-ring');
-    entry.layer.append(ring, coach);
     entry.coach = coach;
-
-    const position = () => {
-      const origin = entry.host.getBoundingClientRect();
-      const r = target.getBoundingClientRect();
-      const width = 270;
-      const centerX = r.left + r.width / 2 - origin.left;
-      const left = Math.max(8, Math.min(centerX - 32, origin.width - width - 8));
-      Object.assign(ring.style, {
-        left: `${r.left - origin.left - 4}px`,
-        top: `${r.top - origin.top - 4}px`,
-        width: `${r.width + 8}px`,
-        height: `${r.height + 8}px`,
-      });
-      coach.style.left = `${left}px`;
-      coach.style.top = `${r.top - origin.top - coach.offsetHeight - 14}px`;
-      coach.style.setProperty('--ax', `${centerX - left}px`);
-      coach.style.setProperty('--ox', `${centerX - left}px`);
-    };
-    position();
-    requestAnimationFrame(position);
+    entry.ring = ring;
+    // Entrambi seguono il pulsante a ogni frame (testo espanso, scroll, ridimensionamento).
+    this.floating?.add(ring, {
+      anchor: target,
+      place: (n, r) => {
+        n.style.left = `${r.left - 4}px`;
+        n.style.top = `${r.top - 4}px`;
+        n.style.width = `${r.width + 8}px`;
+        n.style.height = `${r.height + 8}px`;
+      },
+    });
+    this.floating?.add(coach, {
+      anchor: target,
+      place: (n, r, view) => {
+        const w = n.offsetWidth;
+        const h = n.offsetHeight;
+        const centerX = r.left + r.width / 2;
+        const left = Math.max(8, Math.min(centerX - 32, view.width - w - 8));
+        // Sopra il pulsante se c'è spazio, altrimenti sotto (freccia invertita).
+        const below = r.top - h - 14 < view.top + 8;
+        n.classList.toggle('below', below);
+        n.style.left = `${Math.round(left)}px`;
+        n.style.top = `${Math.round(below ? r.bottom + 14 : r.top - h - 14)}px`;
+        n.style.setProperty('--ax', `${centerX - left}px`);
+        n.style.setProperty('--ox', `${centerX - left}px`);
+      },
+      onRemove: () => {
+        if (entry.coach === coach) entry.coach = null;
+      },
+    });
 
     // Quando l'utente usa il pulsante di LinkedIn la guida ha finito il suo lavoro.
     target.addEventListener(
@@ -655,9 +692,35 @@ export class BadgeManager {
   }
 
   private togglePop(entry: Entry): void {
-    for (const e of this.entries.values()) if (e !== entry) e.pop.hidden = true;
-    entry.pop.hidden = !entry.pop.hidden;
-    if (!entry.pop.hidden) this.fillPop(entry);
+    const wasOpen = this.openPop === entry;
+    this.closePop();
+    if (wasOpen) return;
+    this.openPop = entry;
+    this.fillPop(entry);
+    this.floating?.add(entry.pop, {
+      anchor: entry.pill,
+      place: (el, r, view) => {
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        // Allineato a destra della chip, dentro la finestra; sotto se c'è spazio, altrimenti sopra.
+        const left = Math.max(8, Math.min(r.right - w, view.width - w - 8));
+        const above = r.bottom + 10 + h > view.height - 8 && r.top - 10 - h > view.top;
+        el.classList.toggle('above', above);
+        el.style.left = `${Math.round(left)}px`;
+        el.style.top = `${Math.round(above ? r.top - 10 - h : r.bottom + 10)}px`;
+        el.style.setProperty('--ar', `${Math.round(r.left + r.width / 2 - left)}px`);
+      },
+      onRemove: () => {
+        if (this.openPop === entry) this.openPop = null;
+      },
+    });
+  }
+
+  private closePop(): void {
+    const entry = this.openPop;
+    if (!entry) return;
+    this.openPop = null;
+    this.floating?.remove(entry.pop);
   }
 
   /** Contenuto del popover: solo testo (textContent), mai HTML dai post o dal modello. */
@@ -682,7 +745,7 @@ export class BadgeManager {
 
     const row = el('div', 'row');
     const close = el('button', 'btn', 'Chiudi');
-    close.addEventListener('click', () => (pop.hidden = true));
+    close.addEventListener('click', () => this.closePop());
 
     if (!s || s.state === 'collected' || s.state === 'filtered' || s.state === 'error' || (s.state === 'analyzed' && s.action === 'skip')) {
       pop.append(
@@ -701,7 +764,7 @@ export class BadgeManager {
         void sendToBackground({ type: 'posts:analyze', urns: [entry.urn] });
         entry.status = { ...(s ?? { urn: entry.urn, userState: 'open' }), state: 'pending' } as PostBadgeStatus;
         this.draw(entry);
-        pop.hidden = true;
+        this.closePop();
       });
       row.append(close, analyze);
     } else if (s.state === 'pending' && s.paused) {
@@ -711,7 +774,7 @@ export class BadgeManager {
         void sendToBackground({ type: 'queue:unblock' });
         entry.status = { ...s, paused: false };
         this.draw(entry);
-        pop.hidden = true;
+        this.closePop();
       });
       row.append(close, retry);
     } else if (s.state === 'pending') {
@@ -723,7 +786,7 @@ export class BadgeManager {
       if (s.draft) pop.append(el('div', 'draft', s.draft));
       const how = el('button', 'btn secondary', 'Come fare');
       how.addEventListener('click', () => {
-        pop.hidden = true;
+        this.closePop();
         this.showCoach(entry);
       });
       if (s.draft) {

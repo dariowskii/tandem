@@ -125,6 +125,8 @@ export const BADGE_CSS = `
   transform-origin: var(--ox, 24px) 100%; animation: coachin .55s cubic-bezier(.34,1.56,.64,1) both;
 }
 .coach.out { animation: coachout .25s ease forwards; }
+.coach.below { transform-origin: var(--ox, 24px) 0; }
+.coach.below::after { bottom: auto; top: -7px; box-shadow: -1px -1px 0 0 rgba(140,140,140,.25); }
 .coach::after {
   content: ''; position: absolute; bottom: -7px; left: var(--ax, 24px); width: 14px; height: 14px; margin-left: -7px;
   background: #fff; transform: rotate(45deg); border-radius: 2px;
@@ -150,6 +152,7 @@ export const BADGE_CSS = `
 @media (prefers-color-scheme: dark) {
   .coach { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.6); }
   .coach::after { background: #1b1f23; box-shadow: 1px 1px 0 0 rgba(255,255,255,.12); }
+  .coach.below::after { box-shadow: -1px -1px 0 0 rgba(255,255,255,.12); }
   .coach ol { color: rgba(255,255,255,.6); }
   .coach .x { color: rgba(255,255,255,.6); }
   .coach .x:hover { background: rgba(255,255,255,.08); color: #fff; }
@@ -188,15 +191,25 @@ export const BADGE_CSS = `
   .toast { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.5); }
 }
 
+/* Livello flottante fuori dalle card */
+.float-root { position: fixed; inset: 0; pointer-events: none; }
+.float-root > * { position: absolute; left: 0; top: 0; }
+
 /* Popover (stile menu/card LinkedIn) */
 .pop {
-  position: absolute; top: 36px; right: 0; width: 320px; padding: 14px; border-radius: 8px;
+  position: absolute; width: 320px; max-width: calc(100vw - 16px); padding: 14px; border-radius: 8px; pointer-events: auto;
   background: #fff; color: rgba(0,0,0,.9);
   box-shadow: 0 0 0 1px rgba(140,140,140,.2), 0 4px 16px rgba(0,0,0,.16);
   font: 400 14px/1.43 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
-  transform-origin: top right; animation: pop .35s cubic-bezier(.34,1.56,.64,1) both; cursor: default; white-space: normal;
+  transform-origin: var(--ar, 90%) 0; animation: pop .35s cubic-bezier(.34,1.56,.64,1) both; cursor: default; white-space: normal;
 }
-.pop[hidden] { display: none; }
+.pop.above { transform-origin: var(--ar, 90%) 100%; }
+.pop::before {
+  content: ''; position: absolute; top: -6px; left: var(--ar, 90%); width: 12px; height: 12px; margin-left: -6px;
+  background: inherit; transform: rotate(45deg); border-radius: 2px; box-shadow: -1px -1px 0 0 rgba(140,140,140,.25);
+}
+.pop.above::before { top: auto; bottom: -6px; box-shadow: 1px 1px 0 0 rgba(140,140,140,.25); }
+.pop.out { animation: coachout .2s ease forwards; }
 .pop h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .pop p { margin: 0 0 10px; color: rgba(0,0,0,.6); font-size: 13px; }
 .tag { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; }
