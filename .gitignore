@@ -7,3 +7,6 @@ web-ext.config.ts
 dev/picker-demo/picker.js
 native-host/run-host.sh
 native-host/run-host.bat
+
+# Graphify
+graphify-out/
