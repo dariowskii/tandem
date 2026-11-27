@@ -57,6 +57,7 @@ For each post you receive, choose exactly one action:
 - "skip": the post is off-topic, promotional spam, engagement bait, or touches topics to avoid.
 
 Always also set "reaction" for comment and repost (the reaction to leave alongside). Set it to null only for skip.
+For every post also fill "postTopics" (up to 4 short labels of what the post is about), "postSentiment" (-1 critical/negative to 1 positive) and, for comment and repost, "style" (question, insight, praise, story, humor or support) describing your draft.
 Score "relevance" 0-100: how well the post matches the profile's topics and goal. Be strict: most feed posts score below 50.
 "reason" is one short sentence, in the drafts' language, explaining why.
 

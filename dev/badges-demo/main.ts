@@ -8,6 +8,7 @@ const statuses = new Map<string, PostBadgeStatus>();
   runtime: {
     ...browserStub.runtime,
     sendMessage: async (m: { type: string; urns?: string[] }) => {
+      ((window as unknown as { __msgs: unknown[] }).__msgs ??= []).push(m);
       if (m.type === 'posts:status') return (m.urns ?? []).flatMap((u) => (statuses.has(u) ? [statuses.get(u)!] : []));
       if (m.type === 'posts:analyze') for (const u of m.urns ?? []) statuses.set(u, { urn: u, state: 'pending', userState: 'open' });
       return undefined;
@@ -34,6 +35,12 @@ for (const card of document.querySelectorAll('[role="listitem"][componentkey^="u
   bar.style.cssText = 'display:flex;gap:28px;padding:12px 4px 0;border-top:1px solid #8883;margin-top:12px';
   bar.innerHTML = '<button aria-label="Stato pulsante reazione: nessuna reazione">👍 Consiglia</button><button aria-label="Commenta">💬 Commenta</button><button aria-label="Diffondi il post">🔁 Diffondi</button><button aria-label="Invia">➤ Invia</button>';
   card.append(bar);
+  // Il pulsante Consiglia finto cambia stato come quello vero.
+  const like = bar.querySelector<HTMLButtonElement>('[aria-label^="Stato pulsante reazione"]')!;
+  like.addEventListener('click', () => {
+    const on = like.getAttribute('aria-label')!.includes('nessuna');
+    like.setAttribute('aria-label', on ? 'Stato pulsante reazione: Consiglia' : 'Stato pulsante reazione: nessuna reazione');
+  });
 }
 
 // Box commento finto sotto il primo post (contenteditable + pulsante Commenta interno).

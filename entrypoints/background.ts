@@ -3,7 +3,7 @@ import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
-import { migrateLegacyAnswers, recordText } from '@/lib/memory/store';
+import { migrateLegacyAnswers, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 
 const FLUSH_ALARM = 'interactor-flush';
 
@@ -55,6 +55,12 @@ export default defineBackground(() => {
       case 'answer:save':
         void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel');
         break;
+      case 'interaction:reaction':
+        void onReaction(msg.urn, msg.reaction);
+        break;
+      case 'interaction:unreact':
+        void getActiveProfile().then((p) => removeReaction(msg.urn, p.id));
+        break;
       case 'posts:discard':
         void updatePosts(msg.urns, () => ({ userState: 'dismissed' }));
         break;
@@ -80,6 +86,14 @@ export default defineBackground(() => {
   void migrateLegacyAnswers().catch(() => 0);
   void reconcile().then(() => flush());
 });
+
+async function onReaction(urn: string, reaction: import('@/lib/schema').Reaction): Promise<void> {
+  const rec = await getPost(urn);
+  if (!rec) return;
+  await recordReaction(rec, reaction, await getActiveProfile());
+  // Se l'AI aveva proposto proprio una reazione, il post è fatto.
+  if (rec.suggestion?.action === 'react' && rec.userState === 'open') await updatePosts([urn], () => ({ userState: 'done' }));
+}
 
 async function saveAnswer(urn: string, text: string, curated: boolean, via: 'panel' | 'linkedin'): Promise<void> {
   const rec = await getPost(urn);

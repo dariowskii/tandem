@@ -15,7 +15,10 @@ export type BackgroundMessage =
   /** L'utente ha copiato una risposta per usarla: va nella libreria delle risposte. */
   | { type: 'answer:used'; urn: string; text: string; via?: 'panel' | 'linkedin' }
   /** L'utente salva a mano una risposta come esempio di qualità. */
-  | { type: 'answer:save'; urn: string; text: string };
+  | { type: 'answer:save'; urn: string; text: string }
+  /** Reazione lasciata (o cambiata) su LinkedIn su un post tracciato. */
+  | { type: 'interaction:reaction'; urn: string; reaction: import('./schema').Reaction }
+  | { type: 'interaction:unreact'; urn: string };
 
 /** Stato di un post per i badge in pagina (niente dati sensibili, solo ciò che serve a disegnare). */
 export interface PostBadgeStatus {
