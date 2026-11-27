@@ -204,16 +204,21 @@ export class ComposerIdeas {
     const publish = this.publishButton(this.dialog);
     if (publish) {
       const pr = publish.getBoundingClientRect();
-      // Il pulsante più a sinistra sulla stessa riga di «Pubblica» (es. programma pubblicazione).
+      const cy = pr.top + pr.height / 2;
+      // Altezza visibile: la pillola è spesso un elemento interno più basso dell'area cliccabile.
+      const pill = [...publish.querySelectorAll<HTMLElement>('*')].map((e) => e.getBoundingClientRect()).find((r) => r.width >= pr.width * 0.8 && r.height > 0 && r.height <= pr.height);
+      const height = Math.round(pill?.height ?? pr.height);
+      // Il controllo più a sinistra sulla stessa riga di «Pubblica» (es. «Programmati», che è un link).
       let left = pr.left;
-      for (const b of this.dialog.querySelectorAll<HTMLElement>('button')) {
+      for (const b of this.dialog.querySelectorAll<HTMLElement>('button, a, [role="button"]')) {
+        if (b === publish || publish.contains(b)) continue;
         const r = b.getBoundingClientRect();
-        if (r.width && Math.abs(r.top + r.height / 2 - (pr.top + pr.height / 2)) < 6 && r.left < left && pr.left - r.left < 160) left = r.left;
+        if (r.width && Math.abs(r.top + r.height / 2 - cy) < 8 && r.right <= pr.left + 1 && pr.left - r.left < 200 && r.left < left) left = r.left;
       }
       const tr = this.trigger;
-      tr.style.height = `${Math.round(pr.height)}px`;
-      tr.style.top = `${Math.round(pr.top)}px`;
-      tr.style.left = `${Math.round(left - tr.offsetWidth - 12)}px`;
+      tr.style.height = `${height}px`;
+      tr.style.top = `${Math.round(cy - height / 2)}px`;
+      tr.style.left = `${Math.round(left - tr.offsetWidth - 8)}px`;
       if (this.panel) {
         const p = this.panel;
         const x = Math.min(window.innerWidth - p.offsetWidth - 16, Math.max(16, pr.right - p.offsetWidth));

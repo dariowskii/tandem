@@ -72,7 +72,7 @@ firstCard.append(composer);
 // Come su LinkedIn: <dialog> nativo aperto con showModal() (top layer, resto della pagina inerte).
 const dialog = document.createElement('dialog');
 dialog.style.cssText = 'width:min(640px,90vw);background:#fff;border:0;border-radius:12px;box-shadow:0 8px 30px #0004;padding:20px;flex-direction:column;gap:12px';
-dialog.innerHTML = '<div contenteditable="true" role="textbox" aria-label="Testo del post" data-placeholder="Condividi la tua opinione…" style="min-height:160px;outline:none;font-size:18px"></div><div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #ddd;padding-top:12px"><button aria-label="Programma">🕒</button><button style="background:#0a66c2;color:#fff;border-radius:999px;padding:6px 16px">Pubblica</button></div>';
+dialog.innerHTML = '<div contenteditable="true" role="textbox" aria-label="Testo del post" data-placeholder="Condividi la tua opinione…" style="min-height:160px;outline:none;font-size:18px"></div><div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #ddd;padding-top:12px"><a href="#" aria-label="Programmati" style="width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#eee;text-decoration:none">🕒</a><button style="height:48px;background:none;border:0;padding:0"><span style="display:inline-flex;align-items:center;height:40px;background:#0a66c2;color:#fff;border-radius:999px;padding:0 20px"><span>Pubblica</span></span></button></div>';
 document.body.append(dialog);
 (window as unknown as { openComposer: () => void }).openComposer = () => {
   dialog.style.display = 'flex';
