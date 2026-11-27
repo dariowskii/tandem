@@ -3,7 +3,7 @@ import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
-import { recordAnswer } from '@/lib/answers';
+import { migrateLegacyAnswers, recordText } from '@/lib/memory/store';
 
 const FLUSH_ALARM = 'interactor-flush';
 
@@ -53,7 +53,7 @@ export default defineBackground(() => {
         break;
       case 'answer:used':
       case 'answer:save':
-        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save' ? 'curated' : 'used');
+        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel');
         break;
       case 'posts:discard':
         void updatePosts(msg.urns, () => ({ userState: 'dismissed' }));
@@ -76,14 +76,15 @@ export default defineBackground(() => {
     if (!prev || next.activeProvider !== prev.activeProvider || JSON.stringify(next.providers) !== JSON.stringify(prev.providers)) restart();
   });
 
-  // All'avvio del worker: recupera eventuali post "pending" rimasti fuori dalla coda.
+  // All'avvio del worker: migra la vecchia libreria e recupera i post "pending" rimasti fuori dalla coda.
+  void migrateLegacyAnswers().catch(() => 0);
   void reconcile().then(() => flush());
 });
 
-async function saveAnswer(urn: string, text: string, source: 'used' | 'curated'): Promise<void> {
+async function saveAnswer(urn: string, text: string, curated: boolean, via: 'panel' | 'linkedin'): Promise<void> {
   const rec = await getPost(urn);
   if (!rec) return;
-  await recordAnswer(rec, text, source, await getActiveProfile());
+  await recordText({ rec, text, profile: await getActiveProfile(), curated, via });
 }
 
 async function badgeStatuses(urns: string[]): Promise<PostBadgeStatus[]> {

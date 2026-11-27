@@ -1,15 +1,15 @@
-import type { SavedAnswer } from '../answers';
+import type { Interaction } from '../memory/types';
 import type { Profile } from '../profiles';
 
-/** Profilo con, opzionalmente, gli esempi presi dalla libreria delle risposte. */
-export type PromptProfile = Profile & { library?: SavedAnswer[] };
+/** Profilo con, opzionalmente, gli esempi presi dalla memoria personale. */
+export type PromptProfile = Profile & { library?: Interaction[] };
 
-function libraryExamples(library: SavedAnswer[] | undefined): string {
+function libraryExamples(library: Interaction[] | undefined): string {
   if (!library?.length) return '';
   const lines = library.map((a) => {
     const who = `${a.context.author}${a.context.headline ? `, ${a.context.headline}` : ''}${a.context.relation !== 'other' ? ` [${a.context.relation}]` : ''}`;
     const post = a.context.excerpt.replace(/\s+/g, ' ').slice(0, 220);
-    return `- ${a.kind === 'repost' ? 'Repost text' : 'Comment'} to ${who}${a.context.reshareOf ? ` (repost of ${a.context.reshareOf})` : ''}\n  Post: "${post}"\n  User wrote: "${a.text.replace(/\s+/g, ' ')}"`;
+    return `- ${a.type === 'repost' ? 'Repost text' : 'Comment'} to ${who}${a.context.reshareOf ? ` (repost of ${a.context.reshareOf})` : ''}\n  Post: "${post}"\n  User wrote: "${(a.text ?? '').replace(/\s+/g, ' ')}"`;
   });
   return `\nReplies the user actually published or marked as good (learn their voice, length and angle; adapt to each new post, never copy):\n${lines.join('\n')}`;
 }

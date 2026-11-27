@@ -250,7 +250,7 @@ export class BadgeManager {
     if (cx < box.left - 8 || cx > box.right + 8 || cy < box.top - 8 || cy > box.bottom + 48) return;
     const text = this.editorText(c.editor) || c.lastText;
     if (text.length < BadgeManager.MIN_COMMENT) return;
-    void sendToBackground({ type: 'answer:used', urn: entry.urn, text });
+    void sendToBackground({ type: 'answer:used', urn: entry.urn, text, via: 'linkedin' });
     if (c.button) this.floating?.remove(c.button);
     entry.composer = null;
     const toast = document.createElement('div');

@@ -4,7 +4,8 @@ import type { RawPost } from '@/lib/types';
 import { normalizeProfile } from '@/lib/profiles';
 import type { Suggestion } from '@/lib/schema';
 
-const POSTS: [Partial<RawPost>, Omit<Suggestion, 'postId'> | null][] = [
+type SeedSuggestion = Omit<Suggestion, 'postId' | 'postTopics' | 'postSentiment' | 'style'> & Partial<Pick<Suggestion, 'postTopics' | 'postSentiment' | 'style'>>;
+const POSTS: [Partial<RawPost>, SeedSuggestion | null][] = [
   [
     { authorName: 'Giulia Verdi', authorHeadline: 'CTO @ Fintech · Speaker', postedAgo: '2h', text: 'Abbiamo migrato il backend .NET a un’architettura event-driven: tempi di risposta -40%, deploy indipendenti e un team molto più sereno. Le tre lezioni che porterei ovunque: 1) idempotenza dei consumer fin dal primo giorno 2) outbox pattern 3) osservabilità prima delle feature.' },
     { relevance: 92, action: 'comment', reaction: 'insightful', commentDraft: 'Bel risultato! Come avete gestito l’idempotenza dei consumer durante la migrazione? Noi abbiamo visto che è il punto dove si perde più tempo.', repostText: null, reason: 'Tema core (.NET, architetture), autrice decision maker nel target.', audience: 'lead', leadSignal: 'Ha appena migrato il backend: probabile bisogno di consolidare osservabilità e team.' },
@@ -67,7 +68,7 @@ export async function seed(scenario: string) {
   await insertNewPosts(posts);
   for (const [i, [, s]] of POSTS.entries()) {
     const urn = posts[i]!.urn;
-    await updatePosts([urn], () => (s ? { state: 'analyzed', suggestion: { ...s, postId: urn }, analyzedAt: now } : { state: 'filtered', error: 'Post promosso' }));
+    await updatePosts([urn], () => (s ? { state: 'analyzed', suggestion: { postTopics: [], postSentiment: null, style: null, ...s, postId: urn }, analyzedAt: now } : { state: 'filtered', error: 'Post promosso' }));
   }
   // Post raccolti e non ancora analizzati (modalità manuale).
   const collected: RawPost[] = [
