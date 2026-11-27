@@ -117,11 +117,12 @@ describe('archivio delle interazioni', () => {
 });
 
 describe('prompt', () => {
-  it('gli esempi della memoria entrano con il loro contesto', async () => {
+  it('gli esempi entrano dentro il post, il prompt di sistema non cambia', async () => {
     const i = (await recordText({ rec: rec(), text: 'Come gestite l’idempotenza?', profile, curated: true, via: 'panel' }))!;
-    const system = buildSystemPrompt({ ...profile, library: [i] });
-    expect(system).toContain('User wrote: "Come gestite l’idempotenza?"');
-    expect(system).toContain('[lead]');
+    const post = rec().post;
+    const { text } = buildUserPrompt([post], { ...profile, memory: new Map([[post.urn, [i]]]) });
+    expect(text).toMatch(/<past_replies>[\s\S]*\[lead\][\s\S]*saved by the user[\s\S]*Come gestite l’idempotenza\?[\s\S]*<\/past_replies>\n<\/post>/);
+    expect(buildSystemPrompt(profile)).not.toContain('Come gestite');
   });
 
   it('ricondivisioni: commento di chi condivide e post originale', () => {

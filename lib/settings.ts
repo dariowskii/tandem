@@ -22,6 +22,8 @@ export interface Settings {
   analysisMode: 'manual' | 'auto';
   /** Badge animati sulle card dei post catturati (modificano il DOM di LinkedIn). */
   pageBadges: boolean;
+  /** Risposte passate da mostrare al modello per ogni post (0 = nessuna). */
+  examplesPerPost: number;
   activeProfileId: string;
   autoscroll: { maxPosts: number; maxMinutes: number; minDelaySec: number; maxDelaySec: number };
   filters: { skipPromoted: boolean; minChars: number; blockedAuthors: string[] };
@@ -65,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   batchSize: 6,
   analysisMode: 'manual',
   pageBadges: true,
+  examplesPerPost: 3,
   activeProfileId: defaultProfile.id,
   autoscroll: { maxPosts: 40, maxMinutes: 10, minDelaySec: 2, maxDelaySec: 6 },
   filters: { skipPromoted: true, minChars: 40, blockedAuthors: [] },
@@ -73,7 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** Impostazioni (senza chiavi): solo storage.local, mai sync. */
 export const settingsItem = storage.defineItem<Settings>('local:settings', {
   fallback: DEFAULT_SETTINGS,
-  version: 4,
+  version: 5,
   migrations: {
     // v2: provider "Claude Code (locale)"; aggiunge i provider mancanti con i default.
     2: (old: Settings): Settings => ({ ...old, providers: { ...DEFAULT_SETTINGS.providers, ...old.providers } }),
@@ -81,6 +84,8 @@ export const settingsItem = storage.defineItem<Settings>('local:settings', {
     3: (old: Settings): Settings => ({ ...old, analysisMode: old.analysisMode ?? 'manual' }),
     // v4: badge in pagina, attivi di default.
     4: (old: Settings): Settings => ({ ...old, pageBadges: old.pageBadges ?? true }),
+    // v5: esempi per post dalla memoria personale.
+    5: (old: Settings): Settings => ({ ...old, examplesPerPost: old.examplesPerPost ?? 3 }),
   },
 });
 

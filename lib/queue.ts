@@ -1,6 +1,6 @@
 import { storage } from 'wxt/utils/storage';
+import { retrieveExamples } from './memory';
 import { listInteractions } from './memory/store';
-import { interactionWeight } from './memory/score';
 import { getPost, listPosts, updatePosts } from './db';
 import { ConfigError, createProvider, RetryableError } from './providers';
 import { getActiveProfile, getProviderConfig, settingsItem, statusItem, type RuntimeStatus } from './settings';
@@ -166,9 +166,9 @@ async function processOne(now: () => number): Promise<boolean> {
   try {
     const base = await getActiveProfile();
     // Le risposte usate o salvate dall'utente diventano esempi di stile per il modello.
-    const texts = (await listInteractions(base.id, ['comment', 'repost'])).filter((i) => i.text);
-    const library = texts.sort((a, b) => interactionWeight(b) - interactionWeight(a)).slice(0, 6);
-    const profile = { ...base, library };
+    // Esempi per post dalla memoria personale (le risposte passate più simili, pesate per origine).
+    const examples = await retrieveExamples(posts, base, await listInteractions(base.id), { k: settings.examplesPerPost ?? 3 });
+    const profile = { ...base, memory: examples };
     const providerId = settings.activeProvider;
     const provider = createProvider(providerId, await getProviderConfig(providerId));
     const t0 = now();
