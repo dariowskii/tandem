@@ -5,6 +5,7 @@ colors:
   linkedin-blue: "#0a66c2"
   linkedin-blue-deep: "#004182"
   linkedin-blue-light: "#71b7fb"
+  linkedin-blue-light-hover: "#a8d4ff"
   blue-wash: "#eef3f8"
   blue-tint: "#dce6f1"
   page-warm: "#f4f2ee"
@@ -15,6 +16,7 @@ colors:
   text-muted: "#8c8c8c"
   confirm-green: "#01754f"
   alert-red: "#cc1016"
+  alert-red-dark: "#f5987e"
   premium-gold: "#915907"
   dark-page: "#000000"
   dark-surface: "#1b1f23"
@@ -27,6 +29,7 @@ colors:
   reaction-love: "#df704d"
   reaction-insightful: "#c37d16"
   reaction-funny: "#1a707e"
+  reaction-funny-dark: "#7fd0dc"
 typography:
   metric:
     fontFamily: "-apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
@@ -60,6 +63,7 @@ typography:
     lineHeight: 1.2
 rounded:
   sm: "4px"
+  input: "6px"
   md: "8px"
   pill: "999px"
 spacing:
@@ -113,10 +117,10 @@ Il logo è indigo con due fumetti in tandem, quello ambra dell'AI dietro e quell
 
 ## Colors
 
-- **Blu LinkedIn (#0a66c2)**: azioni primarie, link, selezione, tab attiva. Al passaggio del mouse diventa #004182. Nel tema scuro #71b7fb.
+- **Blu LinkedIn (#0a66c2)**: azioni primarie, link, selezione, tab attiva. Al passaggio del mouse diventa #004182. Nel tema scuro #71b7fb, che al passaggio del mouse diventa #a8d4ff.
 - **Grigi caldi**: pagina #f4f2ee, card #ffffff, filetti #e0dfdc. Testo #1b1f23, secondario #666666, suggerimenti #8c8c8c. Nel tema scuro pagina #000000, card #1b1f23, filetti #38434f.
 - **Verde conferma (#01754f)**: conferme, filtro attivo, "Salvato", ricondivisioni, colleghi.
-- **Rosso (#cc1016)**: errori e blocchi veri. Le pause temporanee usano l'oro #915907, non il rosso.
+- **Rosso (#cc1016)**: errori e blocchi veri; nel tema scuro #f5987e. Le pause temporanee usano l'oro #915907, non il rosso.
 - **Colori delle reazioni**: sono quelli ufficiali delle icone (Consiglia #378fe9, Celebra #44712e, Supporto #715e86, Amore #df704d, Interessante #c37d16, Divertente #1a707e). Ogni volta che una reazione compare, va con il suo colore.
 - **Relazioni**: lead in blu tenue (#dce6f1 / #004182), collega in verde, competitor in arancio scuro, persone da seguire in viola. Tinta chiara di sfondo e testo scuro della stessa famiglia.
 - **Marchio**: indigo #4338ca e ambra #f59e0b, solo nel logo.

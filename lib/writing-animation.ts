@@ -97,7 +97,7 @@ ${WORDS.map((_, i) => `.ixw-w${i} { animation: ixw-w${i} ${CYCLE}s linear infini
 .ixw-hand { animation: ixw-hand ${CYCLE}s cubic-bezier(.45,.05,.55,.95) infinite; }
 .ixw-wiggle { animation: ixw-wiggle .24s ease-in-out infinite alternate; transform-origin: 0 0; }
 .ixw-glove { fill: #4338ca; }
-.ixw-cuff { fill: #312e81; }
+.ixw-cuff { fill: #1b1f23; }
 .ixw-pen { stroke: #f59e0b; stroke-width: 5; stroke-linecap: round; }
 .ixw-nib { fill: #1b1f23; }
 .ixw-spark { fill: #f59e0b; transform-origin: center; transform-box: fill-box; animation: ixw-spark ${CYCLE / 2}s ease-in-out infinite; }
@@ -114,8 +114,7 @@ ${handKeyframes()}
   .ixw-title { stroke: #71b7fb; }
   .ixw-sub { stroke: rgba(255,255,255,.18); }
   .ixw-ink { stroke: rgba(255,255,255,.75); }
-  .ixw-glove { fill: #6366f1; }
-  .ixw-cuff { fill: #4338ca; }
+  .ixw-cuff { fill: #000000; }
   .ixw-nib { fill: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {

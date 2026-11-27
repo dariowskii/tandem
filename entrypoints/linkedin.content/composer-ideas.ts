@@ -39,8 +39,6 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
 .btn.primary { background: #0a66c2; color: #fff; box-shadow: none; }
 .btn.primary:hover { background: #004182; color: #fff; }
 .btn[disabled] { opacity: .5; cursor: progress; }
-.load { display: flex; align-items: center; gap: 10px; padding: 18px 2px; font-size: 13px; color: rgba(0,0,0,.6); }
-.spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #b6cee8; border-top-color: #0a66c2; animation: spin .8s linear infinite; flex: none; }
 .err { margin: 12px 0 0; font-size: 13px; color: #cc1016; }
 .ideas {
   display: flex; gap: 12px; margin-top: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth;
@@ -63,14 +61,14 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
 .nav[disabled] { opacity: .3; cursor: default; background: none; }
 .nav svg { width: 16px; height: 16px; }
 .nav:focus-visible { outline: 2px solid #0a66c2; outline-offset: 1px; }
-.count { min-width: 34px; text-align: center; font-size: 12px; color: rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+.count { min-width: 34px; text-align: center; font-size: 11px; color: rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
 .idea h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
-.angle { margin: 0 0 8px; font-size: 12px; color: rgba(0,0,0,.6); }
+.angle { margin: 0 0 8px; font-size: 13px; color: rgba(0,0,0,.6); }
 .text { margin: 0; font-size: 13px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; user-select: text; }
 .idea.open .text { -webkit-line-clamp: unset; display: block; }
-.more { all: unset; cursor: pointer; margin-top: 2px; font-size: 12px; font-weight: 600; color: rgba(0,0,0,.6); }
+.more { all: unset; cursor: pointer; margin-top: 2px; font-size: 11px; font-weight: 600; color: rgba(0,0,0,.6); }
 .more:hover { color: rgba(0,0,0,.9); text-decoration: underline; }
-.img { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; border-radius: 6px; background: #f4f2ee; font-size: 12px; color: rgba(0,0,0,.75); }
+.img { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; border-radius: 6px; background: #f4f2ee; font-size: 13px; color: rgba(0,0,0,.75); }
 .img svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: #1a707e; }
 .link { color: #0a66c2; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .link:hover { text-decoration: underline; }
@@ -81,7 +79,7 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
   .trigger { color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb; }
   .trigger:hover, .trigger[aria-expanded="true"] { color: #a8d4ff; box-shadow: inset 0 0 0 2px #a8d4ff; background: rgba(113,183,251,.12); }
   .panel { background: #1b1f23; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.6); }
-  .sub, .angle, .load, .more { color: rgba(255,255,255,.6); }
+  .sub, .angle, .more { color: rgba(255,255,255,.6); }
   .x { color: rgba(255,255,255,.6); }
   .x:hover { background: rgba(255,255,255,.08); }
   input { border-color: rgba(255,255,255,.6); }
@@ -104,7 +102,6 @@ input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 4px
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .write { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 4px 6px; }
 .write .step { font-size: 13px; color: rgba(0,0,0,.6); min-height: 1.4em; text-align: center; animation: rise .3s ease both; }
