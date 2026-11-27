@@ -22,6 +22,8 @@ export type BackgroundMessage =
   /** Allenamento: genera varianti (risponde con { ok, count } o { ok: false, error }). */
   | { type: 'train:variants'; limit?: number }
   | { type: 'profile:synthesize'; force?: boolean }
+  | { type: 'memory:reindex' }
+  | { type: 'embedder:progress'; model: string; loaded: number; total: number }
   | { type: 'train:rate'; urn: string; text: string; style?: string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; variant?: boolean };
 
 /** Stato di un post per i badge in pagina (niente dati sensibili, solo ciò che serve a disegnare). */

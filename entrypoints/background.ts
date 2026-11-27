@@ -6,6 +6,8 @@ import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/s
 import { migrateLegacyAnswers, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 import { generateVariants, rateReply } from '@/lib/memory/training';
 import { synthesizeProfile } from '@/lib/memory/synthesis';
+import { indexAll } from '@/lib/memory/rag';
+import { reportProgress } from '@/lib/memory/embedders';
 
 const FLUSH_ALARM = 'interactor-flush';
 
@@ -69,13 +71,19 @@ export default defineBackground(() => {
         break;
       case 'answer:used':
       case 'answer:save':
-        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel');
+        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel').then(() => indexAll());
         break;
       case 'interaction:reaction':
         void onReaction(msg.urn, msg.reaction);
         break;
       case 'train:rate':
-        void rateReply(msg);
+        void rateReply(msg).then(() => indexAll());
+        break;
+      case 'memory:reindex':
+        void indexAll();
+        break;
+      case 'embedder:progress':
+        void reportProgress(msg.model, msg.loaded, msg.total);
         break;
       case 'interaction:unreact':
         void getActiveProfile().then((p) => removeReaction(msg.urn, p.id));
@@ -103,6 +111,13 @@ export default defineBackground(() => {
 
   // All'avvio del worker: migra la vecchia libreria e recupera i post "pending" rimasti fuori dalla coda.
   void migrateLegacyAnswers().catch(() => 0);
+  // Memoria semantica: completa l'indice all'avvio e quando cambiano modello o backend.
+  void indexAll();
+  settingsItem.watch((next, prev) => {
+    const a = next?.memory;
+    const b = prev?.memory;
+    if (a?.rag && (!b?.rag || a.backend !== b.backend || a.transformersModel !== b.transformersModel || a.ollamaModel !== b.ollamaModel)) void indexAll();
+  });
   void reconcile().then(() => flush());
 });
 

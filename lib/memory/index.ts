@@ -60,6 +60,7 @@ export async function retrieveExamples(
 ): Promise<Map<string, Interaction[]>> {
   const now = opts.now ?? Date.now();
   const candidates = interactions.filter((i) => i.text && (i.type === 'comment' || i.type === 'repost' || i.type === 'rating') && interactionWeight(i, now) > 0);
+  // Stessa selezione di exampleCandidates (rag.ts), duplicata per non importare la RAG qui.
   const out = new Map<string, Interaction[]>();
   if (!candidates.length || opts.k <= 0) return out;
   const similarity = opts.similarity ?? lexicalSimilarity(candidates);

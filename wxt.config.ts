@@ -1,6 +1,10 @@
 import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
+import { resolve } from 'node:path';
 import extensionKey from './native-host/extension-key.json' with { type: 'json' };
+
+/** Runtime ONNX per transformers.js (embedding locali): solo la variante WASM a thread singolo. */
+const ORT_FILES = ['ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs'];
 
 const PROVIDER_HOSTS = [
   'https://api.anthropic.com/*',
@@ -15,17 +19,31 @@ export default defineConfig({
   manifestVersion: 3,
   vite: () => ({
     plugins: [tailwindcss()],
+    resolve: {
+      // transformers.js importa la build WebGPU di ONNX, che si porta dietro un WASM da 26 MB.
+      // Usiamo la build solo WASM, che carica i file da ort/ (vedi ORT_FILES).
+      alias: { 'onnxruntime-web/webgpu': resolve('node_modules/onnxruntime-web/dist/ort.wasm.min.mjs') },
+    },
   }),
+  hooks: {
+    // I file WASM vanno nel pacchetto: MV3 non permette codice scaricato a runtime.
+    'build:publicAssets': (_wxt, files) => {
+      for (const name of ORT_FILES) files.push({ absoluteSrc: resolve('node_modules/onnxruntime-web/dist', name), relativeDest: `ort/${name}` });
+    },
+  },
   manifest: ({ browser }) => ({
     name: 'Interactor',
     description:
       "Suggerisce con l'AI quali post LinkedIn commentare, ricondividere o a cui reagire.",
     // nativeMessaging è obbligatorio: se concesso a runtime, Chrome non espone
     // runtime.connectNative al service worker già avviato finché non viene riavviato.
-    permissions: ['storage', 'alarms', 'nativeMessaging'],
+    // offscreen (solo Chromium): pagina nascosta per gli embedding locali, il service worker non basta.
+    permissions: ['storage', 'alarms', 'nativeMessaging', ...(browser === 'firefox' ? [] : ['offscreen'])],
     host_permissions: ['https://www.linkedin.com/*', ...PROVIDER_HOSTS],
-    // Endpoint custom (Ollama, LM Studio, proxy): richiesti a runtime.
-    optional_host_permissions: ['http://localhost/*', 'http://127.0.0.1/*', 'https://*/*'],
+    // Endpoint custom (Ollama, LM Studio, proxy) e download dei modelli di embedding: richiesti a runtime.
+    optional_host_permissions: ['http://localhost/*', 'http://127.0.0.1/*', 'https://*/*', 'https://huggingface.co/*', 'https://*.hf.co/*'],
+    // transformers.js compila WebAssembly: serve 'wasm-unsafe-eval' (niente eval di JavaScript).
+    content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';" },
     action: { default_title: 'Apri Interactor' },
     ...(browser === 'firefox'
       ? {
