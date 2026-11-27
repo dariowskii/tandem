@@ -68,6 +68,21 @@
   color-scheme: light dark;
 }
 
+/* Superfici del browser nella palette: focus da tastiera e selezione del testo. */
+:focus-visible {
+  outline: 2px solid var(--color-sky-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+::selection {
+  background: var(--color-sky-100);
+  color: var(--color-sky-800);
+}
+@media (prefers-color-scheme: dark) {
+  :focus-visible { outline-color: var(--color-sky-300); }
+  ::selection { background: var(--color-sky-800); color: #fff; }
+}
+
 @keyframes progress {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(300%); }
@@ -76,4 +91,22 @@
 @keyframes ix-pop {
   0% { opacity: 0; transform: scale(.6) translateY(-4px); }
   100% { opacity: 1; transform: none; }
+}
+
+/* Allenamento: stella che scatta quando viene scelta. */
+@keyframes ix-star {
+  0% { transform: scale(.55) rotate(-18deg); }
+  55% { transform: scale(1.28) rotate(6deg); }
+  100% { transform: none; }
+}
+
+/* Elemento che entra dal basso (riga stelle, nuova regola appresa). */
+@keyframes ix-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes ix-star { from, to { transform: none; } }
+  @keyframes ix-rise { from { opacity: 0; } to { opacity: 1; } }
 }

@@ -4,10 +4,10 @@ import { buildSystemPrompt, buildVariantsPrompt } from '../providers/prompt';
 import { logEvent } from '../queue';
 import { VARIANTS_JSON_SCHEMA, parseVariants, type ReplyStyle } from '../schema';
 import { getActiveProfile, getProviderConfig, settingsItem } from '../settings';
-import { normalize } from '../text';
 import { getModel, ratingSampleWeight, rulesFrom, saveModel, update } from './preference';
 import { contextOf, listInteractions, putInteraction } from './store';
 import { styleFeatures } from './style';
+import { ratingKey } from './trainer-queue';
 import type { Interaction } from './types';
 
 /** Regole di stile apprese, pronte per il prompt di sistema. */
@@ -46,8 +46,7 @@ export async function generateVariants(limit = 10): Promise<number> {
   return byUrn.size;
 }
 
-/** Chiave per riconoscere una risposta già valutata. */
-export const ratingKey = (urn: string, text: string) => `${urn}|${normalize(text)}`;
+export { ratingKey };
 
 /**
  * Valutazione dall'allenamento a swipe: registra l'interazione (esempio

@@ -9,7 +9,7 @@ import { RelationBadge, useRelation } from './relations';
 const open = (url: string) => void browser.tabs.create({ url });
 const setUserState = (urn: string, userState: PostRecord['userState']) => updatePosts([urn], () => ({ userState }));
 
-function Avatar({ name, size = 32 }: { name: string; size?: number }) {
+export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   return (
     <div
       className={cx('flex shrink-0 items-center justify-center rounded-full text-xs font-semibold', avatarTint(name))}
@@ -33,7 +33,7 @@ function Relevance({ value }: { value: number }) {
   );
 }
 
-function Meta({ rec }: { rec: PostRecord }) {
+export function Meta({ rec }: { rec: PostRecord }) {
   const relation = useRelation(rec);
   return (
     <div className="min-w-0 flex-1">

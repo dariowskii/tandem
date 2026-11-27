@@ -3,6 +3,9 @@ import { secretsItem, settingsItem, statusItem, DEFAULT_SETTINGS, profilesItem, 
 import type { RawPost } from '@/lib/types';
 import { normalizeProfile } from '@/lib/profiles';
 import type { Suggestion } from '@/lib/schema';
+import { getPost } from '@/lib/db';
+import { contextOf, putInteraction } from '@/lib/memory/store';
+import { preferenceItem } from '@/lib/memory/preference';
 
 type SeedSuggestion = Omit<Suggestion, 'postId' | 'postTopics' | 'postSentiment' | 'style'> & Partial<Pick<Suggestion, 'postTopics' | 'postSentiment' | 'style'>>;
 const POSTS: [Partial<RawPost>, SeedSuggestion | null][] = [
@@ -98,4 +101,44 @@ export async function seed(scenario: string) {
     lastError: scenario === 'error' ? 'Rate limit Anthropic. Nuovo tentativo tra 40 s' : null,
   });
   if (scenario === 'broken') await selectorHealthItem.setValue({ state: 'broken', candidates: 6, extracted: 0, checkedAt: now });
+
+  if (scenario === 'allena') await seedTraining(now);
+}
+
+/** Varianti, qualche valutazione dei giorni scorsi (per la serie) e un modello con regole. */
+async function seedTraining(now: number) {
+  const profile = normalizeProfile((await profilesItem.getValue())[0]!);
+  const variants: Record<string, { text: string; style: 'question' | 'insight' | 'praise' | 'story' | 'humor' | 'support' }[]> = {
+    'urn:li:activity:7000': [
+      { text: 'L’outbox pattern ci ha salvato più di una volta. Avete valutato anche CDC con Debezium al posto del polling?', style: 'insight' },
+      { text: 'Complimenti al team, risultato notevole!', style: 'praise' },
+      { text: 'Ci siamo passati l’anno scorso: il primo mese l’idempotenza ci ha fatto penare, poi è diventata una regola di code review.', style: 'story' },
+    ],
+    'urn:li:activity:7003': [
+      { text: 'Avete misurato anche il consumo di batteria? Su Impeller abbiamo visto risultati altalenanti.', style: 'question' },
+      { text: 'Finalmente! Era ora 😄', style: 'humor' },
+    ],
+  };
+  await updatePosts(Object.keys(variants), (rec) => ({ variants: variants[rec.urn] }));
+  const day = 86_400_000;
+  const rec = (await getPost('urn:li:activity:7004'))!;
+  for (const [i, ago] of [1, 1, 2, 2, 3].entries()) {
+    await putInteraction({
+      id: `seed-rating-${i}`,
+      urn: rec.urn,
+      profileId: profile.id,
+      type: 'rating',
+      at: now - ago * day,
+      updatedAt: now - ago * day,
+      usedCount: 0,
+      context: contextOf(rec, profile),
+      text: `Risposta valutata ${i}`,
+      origin: 'ai_used',
+      rating: { liked: i % 2 === 0, stars: i % 2 === 0 ? 4 : undefined },
+      action: 'comment',
+    });
+  }
+  await preferenceItem.setValue({
+    [profile.id]: { bias: 0.1, weights: { question: 0.9, style_praise: -0.7, emoji: -0.4 }, samples: 9, likes: 5, updatedAt: now },
+  });
 }
