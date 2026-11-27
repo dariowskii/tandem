@@ -33,6 +33,8 @@ export function indexAll(): Promise<void> {
       await ensureIndexed(items, embedder, (done, total) =>
         void embedderStatusItem.getValue().then((s) => status({ ...s, state: 'indexing', indexed: items.length - total + done, indexTotal: items.length, at: Date.now() })),
       );
+      // Riscalda il modello (dopo un riavvio è scarico), così la prima query non va in timeout.
+      await embedder.embed(['warm-up'], 'query');
       const s = await embedderStatusItem.getValue();
       await status({ ...s, state: 'ready', model: embedder.id, indexed: items.length, indexTotal: items.length, error: undefined, at: Date.now() });
     } catch (err) {
@@ -48,13 +50,9 @@ export function indexAll(): Promise<void> {
 }
 
 async function loadIndex(items: Interaction[], embedder: Embedder): Promise<Map<string, EmbeddingRecord>> {
-  const d = await db();
-  const out = new Map<string, EmbeddingRecord>();
-  for (const i of items) {
-    const rec = await d.get('embeddings', i.id);
-    if (rec?.modelId === embedder.id) out.set(i.id, rec);
-  }
-  return out;
+  const wanted = new Set(items.map((i) => i.id));
+  const all = await (await db()).getAll('embeddings');
+  return new Map(all.filter((r) => r.modelId === embedder.id && wanted.has(r.id)).map((r) => [r.id, r]));
 }
 
 /**
@@ -75,15 +73,15 @@ export async function ragSimilarity(candidates: Interaction[]): Promise<Similari
     }
     const hybrid = hybridSimilarity(embedder, index, candidates);
     const lexical = lexicalSimilarity(candidates);
-    let warned = false;
+    // Al primo errore il resto del batch passa alla lessicale: niente 3 s di attesa per ogni post.
+    let failed = false;
     return async (post, items) => {
+      if (failed) return lexical(post, items);
       try {
         return await hybrid(post, items);
       } catch (err) {
-        if (!warned) {
-          warned = true;
-          await logEvent('fallback', `Ricerca semantica non disponibile (${err instanceof Error ? err.message : String(err)}): esempi lessicali`);
-        }
+        failed = true;
+        await logEvent('fallback', `Ricerca semantica non disponibile (${err instanceof Error ? err.message : String(err)}): esempi lessicali`);
         return lexical(post, items);
       }
     };

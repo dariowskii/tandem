@@ -134,7 +134,7 @@ Interactor impara dal tuo modo di interagire. Tutto resta in IndexedDB, in quest
 - **Ricerca semantica (opzionale).** È spenta di default e si attiva in *Impostazioni → Memoria*. Affianca alla ricerca per parole quella per significato: 70% semantica, 30% BM25. I vettori sono quantizzati int8. Gli embedding si calcolano in due modi:
   - **nel browser**, con [transformers.js](https://huggingface.co/docs/transformers.js):
     - su Chromium in un documento offscreen, su Firefox nella pagina di background;
-    - il modello (default `Xenova/multilingual-e5-small`, circa 120 MB) si scarica da Hugging Face al primo uso e poi funziona offline;
+    - il modello (default `Xenova/multilingual-e5-small`, 118 MB quantizzato; non ancora confrontato con le alternative sull'italiano) si scarica da Hugging Face al primo uso e poi funziona offline;
     - il runtime ONNX (WASM, 14 MB) è incluso nel pacchetto, perché MV3 non permette codice remoto;
   - **con Ollama**, ad esempio `ollama pull nomic-embed-text`, usando il base URL del provider locale.
 

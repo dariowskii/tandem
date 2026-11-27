@@ -133,3 +133,10 @@ describe('varianti fuori dalla precisione', () => {
     expect(profileStats(list, now).acceptance).toBe(1);
   });
 });
+
+describe('tetto della sintesi automatica', () => {
+  it('un tentativo nelle ultime 24 ore blocca anche senza snapshot', () => {
+    expect(shouldAutoSynthesize(undefined, 50, now, now - DAY / 3)).toBe(false);
+    expect(shouldAutoSynthesize(undefined, 50, now, now - DAY - 1)).toBe(true);
+  });
+});

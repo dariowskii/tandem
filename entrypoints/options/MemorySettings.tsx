@@ -12,10 +12,11 @@ import { btn, btnPrimary, cx, input, useStorageItem } from '@/lib/ui';
 const HF_ORIGINS = ['https://huggingface.co/*', 'https://*.hf.co/*'];
 const LOCAL_ORIGINS = ['http://localhost/*', 'http://127.0.0.1/*'];
 
+// Dimensioni del file ONNX quantizzato (q8) su Hugging Face, verificate il 27/11/2026.
 const TRANSFORMERS_MODELS = [
-  { id: 'Xenova/multilingual-e5-small', note: 'multilingue, ~120 MB (consigliato)' },
-  { id: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', note: 'multilingue, ~120 MB' },
-  { id: 'Xenova/all-MiniLM-L6-v2', note: 'solo inglese, ~25 MB' },
+  { id: 'Xenova/multilingual-e5-small', size: '118 MB', note: 'multilingue, 118 MB (predefinito)' },
+  { id: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', size: '118 MB', note: 'multilingue, 118 MB' },
+  { id: 'Xenova/all-MiniLM-L6-v2', size: '23 MB', note: 'solo inglese, 23 MB' },
 ];
 const OLLAMA_MODELS = ['nomic-embed-text', 'bge-m3', 'embeddinggemma'];
 
@@ -143,7 +144,7 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
           <div className="rounded-md border border-sky-200 bg-sky-50 p-3 text-[13px] text-sky-900 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-100">
             {memory.backend === 'transformers' ? (
               <p>
-                Al primo utilizzo scarico il modello <strong>{memory.transformersModel}</strong> da Hugging Face (circa 120 MB, una volta sola). Poi
+                Al primo utilizzo scarico il modello <strong>{memory.transformersModel}</strong> da Hugging Face ({TRANSFORMERS_MODELS.find((m) => m.id === memory.transformersModel)?.size ?? 'qualche decina di MB'}, una volta sola). Poi
                 funziona anche offline.
               </p>
             ) : (

@@ -69,10 +69,8 @@ export async function ensureIndexed(
 
 /** Stato dell'indice per le impostazioni: quante interazioni hanno un vettore del modello attuale. */
 export async function indexStatus(items: Interaction[], modelId: string): Promise<{ indexed: number; total: number }> {
-  const d = await db();
-  let indexed = 0;
-  for (const i of items) if ((await d.get('embeddings', i.id))?.modelId === modelId) indexed++;
-  return { indexed, total: items.length };
+  const ready = new Set((await (await db()).getAll('embeddings')).filter((r) => r.modelId === modelId).map((r) => r.id));
+  return { indexed: items.filter((i) => ready.has(i.id)).length, total: items.length };
 }
 
 export async function clearEmbeddings(): Promise<void> {
