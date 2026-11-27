@@ -93,6 +93,12 @@ sidepanel / options          Tu, Raccolti, Proposte, Allena, Storico; profili, p
 
   Tandem ricalcola i selettori, mostra quanti post riconosce con quelli nuovi e li salva. Per tornare ai selettori predefiniti vai in *Impostazioni → Privacy e dati*. Per provare l'overlay su un feed finto, lancia `npm run demo:picker` e servi `dev/picker-demo/`.
 - **Badge in pagina.** Su ogni post catturato compare un badge animato, collegato all'id del post, che segue lo stato: *Raccolto*, *Analisi…* (bordo rotante), poi l'azione proposta con il punteggio e il colore della relazione (Lead, Collega, Competitor). Cliccandolo si apre un popover con la motivazione, il segnale lead, la bozza da copiare e, per i post raccolti, il pulsante *Analizza*. È un host con shadow root chiuso, inserito come primo figlio della card: gli stili restano isolati e i click non arrivano a LinkedIn. Si disattiva in *Impostazioni → Privacy e dati*. Demo: `npm run demo:badges`.
+- **Immagini.** Delle immagini del post si leggono URL e testo alternativo, scartando avatar e loghi. Le descrizioni entrano sempre nel prompt. Con *Impostazioni → Provider AI → Analizza anche le immagini* si attiva anche l'invio delle immagini vere:
+  - vengono scaricate da `media.licdn.com` (permesso richiesto all'attivazione);
+  - sono ridotte a 1024 px in JPEG;
+  - sono allegate alla richiesta (al massimo 1–4 per post e 8 per batch).
+
+  Funziona con Anthropic, OpenAI/compatibili e Gemini. Gli endpoint locali che non accettano immagini ricevono di nuovo la richiesta solo con il testo. Claude Code (CLI) usa solo le descrizioni.
 - **Coda.** La coda e il batch in volo sono salvati in `storage.local`: se il service worker viene terminato, il batch viene ripreso dopo 2 minuti. Rate limit ed errori di rete vanno in backoff esponenziale.
 - **API key.** Le chiavi sono in un item separato di `storage.local` (mai `sync`) e le leggono solo il background e la pagina delle impostazioni. Il content script su linkedin.com non le legge mai.
 - **Prompt injection.** I post sono trattati come dati non fidati: vanno dentro tag delimitati, con tag annidati neutralizzati. L'output è validato con zod e mostrato solo come testo. In ogni caso nessuna azione è automatica.

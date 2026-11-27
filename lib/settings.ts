@@ -27,6 +27,8 @@ export interface Settings {
   examplesPerPost: number;
   /** Ricerca semantica (RAG locale) sugli esempi: opzionale, con ripiego sulla lessicale. */
   memory: MemorySettings;
+  /** Immagini dei post inviate al modello (multimodale): spento di default, costa token. */
+  images: { send: boolean; perPost: number };
   /** Lingua dell'interfaccia: "auto" segue il browser. */
   uiLanguage: string;
   activeProfileId: string;
@@ -99,6 +101,7 @@ export const DEFAULT_SETTINGS: Settings = {
   examplesPerPost: 3,
   memory: DEFAULT_MEMORY,
   uiLanguage: 'auto',
+  images: { send: false, perPost: 2 },
   activeProfileId: defaultProfile.id,
   autoscroll: { maxPosts: 40, maxMinutes: 10, minDelaySec: 2, maxDelaySec: 6 },
   filters: { skipPromoted: true, minChars: 40, blockedAuthors: [] },
@@ -107,7 +110,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** Impostazioni (senza chiavi): solo storage.local, mai sync. */
 export const settingsItem = storage.defineItem<Settings>('local:settings', {
   fallback: DEFAULT_SETTINGS,
-  version: 7,
+  version: 8,
   migrations: {
     // v2: provider "Claude Code (locale)"; aggiunge i provider mancanti con i default.
     2: (old: Settings): Settings => ({ ...old, providers: { ...DEFAULT_SETTINGS.providers, ...old.providers } }),
@@ -121,6 +124,8 @@ export const settingsItem = storage.defineItem<Settings>('local:settings', {
     6: (old: Settings): Settings => ({ ...old, memory: { ...DEFAULT_MEMORY, ...old.memory } }),
     // v7: lingua dell'interfaccia (segue il browser).
     7: (old: Settings): Settings => ({ ...old, uiLanguage: old.uiLanguage ?? 'auto' }),
+    // v8: invio delle immagini dei post al modello (spento).
+    8: (old: Settings): Settings => ({ ...old, images: old.images ?? { send: false, perPost: 2 } }),
   },
 });
 

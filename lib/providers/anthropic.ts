@@ -13,6 +13,7 @@ export const createAnthropicProvider: ProviderFactory = (config) => {
   const model = config.model || 'claude-opus-5-5';
 
   const provider: AiProvider = {
+    supportsImages: true,
     analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
 
     async generateJson(req, signal) {
@@ -25,7 +26,20 @@ export const createAnthropicProvider: ProviderFactory = (config) => {
             fallbacks: 'default',
             // Prompt di sistema stabile: in cache tra un batch e l'altro.
             system: [{ type: 'text', text: req.system, cache_control: { type: 'ephemeral' } }],
-            messages: [{ role: 'user', content: req.user }],
+            messages: [
+              {
+                role: 'user',
+                content: req.images?.length
+                  ? [
+                      { type: 'text' as const, text: req.user },
+                      ...req.images.flatMap((img) => [
+                        { type: 'text' as const, text: `Image ${img.label}:` },
+                        { type: 'image' as const, source: { type: 'base64' as const, media_type: img.mediaType as 'image/jpeg', data: img.data } },
+                      ]),
+                    ]
+                  : req.user,
+              },
+            ],
             output_config: { effort: 'low', format: { type: 'json_schema', schema: req.schema } },
           },
           { signal },

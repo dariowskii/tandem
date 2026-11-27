@@ -24,7 +24,14 @@ export interface RawPost {
     authorUrl?: string;
     text: string;
   };
+  /** Immagini del post (o del post ricondiviso): URL sul CDN di LinkedIn e testo alternativo, se utile. */
+  images?: PostImage[];
   capturedAt: number;
+}
+
+export interface PostImage {
+  src: string;
+  alt?: string;
 }
 
 /** Testo completo da valutare: commento di chi condivide + post originale. */

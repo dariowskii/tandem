@@ -184,5 +184,12 @@
     "point4": "API keys are stored locally and are not synced across devices.",
     "cleared": "Data deleted",
     "clear": "Delete posts and suggestions"
+  },
+  "images": {
+    "label": "Also analyze post images",
+    "hint": "Image descriptions are always included. With this option Tandem also sends the images themselves to the model (resized to 1024 px): the analysis understands charts, slides and screenshots, but each image costs roughly 1,000–1,500 extra tokens.",
+    "perPost": "Max images per post",
+    "claudeCode": "Claude Code (CLI) can’t receive images: with this provider only the descriptions are used.",
+    "denied": "Permission to download images from media.licdn.com is required."
   }
 }

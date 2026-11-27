@@ -275,7 +275,44 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
           {test.msg && <span className={test.state === 'ok' ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}>{test.msg}</span>}
         </div>
       </Card>
+      <ImagesCard settings={settings} save={save} />
     </>
+  );
+}
+
+/** Immagini dei post al modello: costa token e richiede il permesso per media.licdn.com. */
+function ImagesCard({ settings, save }: { settings: Settings; save: SaveSettings }) {
+  const images = settings.images ?? { send: false, perPost: 2 };
+  const [denied, setDenied] = useState(false);
+  const toggle = async (send: boolean) => {
+    if (send && !(await browser.permissions.request({ origins: ['https://media.licdn.com/*'] }).catch(() => false))) {
+      setDenied(true);
+      return;
+    }
+    setDenied(false);
+    await save({ ...settings, images: { ...images, send } });
+  };
+  return (
+    <Card>
+      <label className="flex items-start gap-2 text-[13px]">
+        <input type="checkbox" className="mt-0.5" checked={images.send} onChange={(e) => void toggle(e.target.checked)} />
+        <span>
+          <span className="font-medium">{t('options.images.label')}</span>
+          <span className="block text-xs text-neutral-500">{t('options.images.hint')}</span>
+        </span>
+      </label>
+      {images.send && (
+        <NumberField
+          text={t('options.images.perPost')}
+          value={images.perPost}
+          min={1}
+          max={4}
+          onChange={(n) => void save({ ...settings, images: { ...images, perPost: n } })}
+        />
+      )}
+      {settings.activeProvider === 'claudeCode' && images.send && <p className="text-xs text-amber-700 dark:text-amber-400">{t('options.images.claudeCode')}</p>}
+      {denied && <p className="text-xs text-red-700 dark:text-red-400">{t('options.images.denied')}</p>}
+    </Card>
   );
 }
 

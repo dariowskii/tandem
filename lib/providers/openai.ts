@@ -19,10 +19,29 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
     const model = config.model;
     let jsonSchemaSupported = true;
 
-    async function complete({ system, user, schema, name }: JsonRequest, signal?: AbortSignal) {
+    async function complete(req: JsonRequest, signal?: AbortSignal) {
+      try {
+        return await completeOnce(req, signal);
+      } catch (err) {
+        // Endpoint senza supporto immagini (molti modelli locali): si riprova solo con il testo (e le descrizioni).
+        if (req.images?.length && err instanceof OpenAI.BadRequestError) return completeOnce({ ...req, images: undefined }, signal);
+        throw err;
+      }
+    }
+
+    async function completeOnce({ system, user, schema, name, images }: JsonRequest, signal?: AbortSignal) {
+      const userContent = images?.length
+        ? [
+            { type: 'text' as const, text: user },
+            ...images.flatMap((img) => [
+              { type: 'text' as const, text: `Image ${img.label}:` },
+              { type: 'image_url' as const, image_url: { url: `data:${img.mediaType};base64,${img.data}` } },
+            ]),
+          ]
+        : user;
       const messages = [
         { role: 'system' as const, content: system },
-        { role: 'user' as const, content: user },
+        { role: 'user' as const, content: userContent },
       ];
       if (jsonSchemaSupported) {
         try {
@@ -50,7 +69,7 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
               role: 'system',
               content: `${system}\n\nReply with JSON only, matching this JSON Schema:\n${JSON.stringify(schema)}`,
             },
-            { role: 'user', content: user },
+            { role: 'user', content: userContent },
           ],
           response_format: { type: 'json_object' },
         },
@@ -59,7 +78,8 @@ export function createOpenAiCompatibleProvider(defaultBaseUrl?: string): Provide
     }
 
     const provider: AiProvider = {
-      analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
+      supportsImages: true,
+    analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
 
       async generateJson(req, signal) {
         if (!model) throw new ConfigError(t('errors.noModel'));

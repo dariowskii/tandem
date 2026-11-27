@@ -12,7 +12,7 @@ export async function analyzeViaJson(
 ): Promise<AnalyzeResult> {
   const { text, idToUrn } = buildUserPrompt(posts, profile);
   const { data, model } = await provider.generateJson(
-    { system: buildSystemPrompt(profile), user: text, schema: ANALYSIS_JSON_SCHEMA as unknown as Record<string, unknown>, name: 'analysis' },
+    { system: buildSystemPrompt(profile), user: text, schema: ANALYSIS_JSON_SCHEMA as unknown as Record<string, unknown>, name: 'analysis', images: profile.attachedImages },
     signal,
   );
   const suggestions = parseAnalysis(data, new Set(idToUrn.keys())).map((s) => ({ ...s, postId: idToUrn.get(s.postId)! }));

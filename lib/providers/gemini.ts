@@ -8,6 +8,7 @@ export const createGeminiProvider: ProviderFactory = (config) => {
   const model = config.model;
 
   const provider: AiProvider = {
+    supportsImages: true,
     analyze: (posts, profile, signal) => analyzeViaJson(provider, posts, profile, signal),
 
     async generateJson(req, signal) {
@@ -15,7 +16,17 @@ export const createGeminiProvider: ProviderFactory = (config) => {
       try {
         const res = await ai.models.generateContent({
           model,
-          contents: req.user,
+          contents: req.images?.length
+            ? [
+                {
+                  role: 'user',
+                  parts: [
+                    { text: req.user },
+                    ...req.images.flatMap((img) => [{ text: `Image ${img.label}:` }, { inlineData: { mimeType: img.mediaType, data: img.data } }]),
+                  ],
+                },
+              ]
+            : req.user,
           config: { systemInstruction: req.system, responseMimeType: 'application/json', responseJsonSchema: req.schema, abortSignal: signal },
         });
         const content = res.text;

@@ -16,6 +16,15 @@ export interface JsonRequest {
   schema: Record<string, unknown>;
   name: string;
   maxTokens?: number;
+  /** Immagini allegate (solo provider multimodali); `label` è il riferimento usato nel testo. */
+  images?: ImagePart[];
+}
+
+export interface ImagePart {
+  label: string;
+  mediaType: string;
+  /** Base64 senza prefisso data:. */
+  data: string;
 }
 
 export interface JsonResult {
@@ -25,6 +34,8 @@ export interface JsonResult {
 }
 
 export interface AiProvider {
+  /** Accetta immagini nella richiesta (API multimodali); la CLI di Claude Code no. */
+  supportsImages?: boolean;
   analyze(posts: RawPost[], profile: Profile, signal?: AbortSignal): Promise<AnalyzeResult>;
   generateJson(req: JsonRequest, signal?: AbortSignal): Promise<JsonResult>;
   testConnection(): Promise<void>;

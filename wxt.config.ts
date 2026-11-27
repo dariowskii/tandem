@@ -41,8 +41,8 @@ export default defineConfig({
     // offscreen (solo Chromium): pagina nascosta per gli embedding locali, il service worker non basta.
     permissions: ['storage', 'alarms', 'nativeMessaging', ...(browser === 'firefox' ? [] : ['offscreen'])],
     host_permissions: ['https://www.linkedin.com/*', ...PROVIDER_HOSTS],
-    // Endpoint custom (Ollama, LM Studio, proxy) e download dei modelli di embedding: richiesti a runtime.
-    optional_host_permissions: ['http://localhost/*', 'http://127.0.0.1/*', 'https://*/*', 'https://huggingface.co/*', 'https://*.hf.co/*'],
+    // Endpoint custom (Ollama, LM Studio, proxy), modelli di embedding e immagini dei post (media.licdn.com): richiesti a runtime.
+    optional_host_permissions: ['http://localhost/*', 'http://127.0.0.1/*', 'https://*/*', 'https://huggingface.co/*', 'https://*.hf.co/*', 'https://media.licdn.com/*'],
     // transformers.js compila WebAssembly: serve 'wasm-unsafe-eval' (niente eval di JavaScript).
     content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';" },
     action: { default_title: '__MSG_actionTitle__' },

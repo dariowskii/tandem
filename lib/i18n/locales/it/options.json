@@ -184,5 +184,12 @@
     "point4": "Le API key sono salvate in locale e non vengono sincronizzate tra dispositivi.",
     "cleared": "Dati cancellati",
     "clear": "Cancella post e suggerimenti"
+  },
+  "images": {
+    "label": "Analizza anche le immagini dei post",
+    "hint": "Le descrizioni delle immagini vengono sempre incluse. Con questa opzione Tandem invia al modello anche le immagini (ridotte a 1024 px): l’analisi capisce grafici, slide e screenshot, ma ogni immagine costa circa 1.000–1.500 token in più.",
+    "perPost": "Immagini massime per post",
+    "claudeCode": "Claude Code (CLI) non riceve immagini: con questo provider vengono usate solo le descrizioni.",
+    "denied": "Serve il permesso per scaricare le immagini da media.licdn.com."
   }
 }

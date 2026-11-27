@@ -1,3 +1,4 @@
+import type { ImagePart } from './types';
 import { classifyAuthor, RELATIONSHIP_LABELS } from '../relationships';
 import type { RawPost } from '../types';
 import type { Interaction } from '../memory/types';
@@ -10,7 +11,15 @@ export interface PromptPortrait {
   rules: string[];
   avoid: string[];
 }
-export type PromptProfile = Profile & { memory?: Map<string, Interaction[]>; styleRules?: string[]; portrait?: PromptPortrait };
+export type PromptProfile = Profile & {
+  memory?: Map<string, Interaction[]>;
+  styleRules?: string[];
+  portrait?: PromptPortrait;
+  /** Quante immagini di ogni post (le prime N, per URN) sono allegate alla richiesta. */
+  attachments?: Map<string, number>;
+  /** Le immagini allegate, con le etichette citate nel testo. */
+  attachedImages?: ImagePart[];
+};
 
 const ORIGIN_NOTE: Record<string, string> = {
   curated: 'saved by the user as a good example',
@@ -93,6 +102,8 @@ ${examples.length ? `\nExamples of comments the user has written (match this sty
 
 ${portraitSection(profile.portrait)}${profile.styleRules?.length ? `## What the user likes (learned from their feedback)\n${profile.styleRules.map((r) => `- ${r}`).join('\n')}\n\n` : ''}Some posts include <past_replies>: replies the user gave to similar posts in the past, most relevant first. Learn the user's voice, length and angle from them and adapt to the new post; never copy them.
 
+Some posts include images (photos, charts, slides, screenshots), listed with their alt-text description; some are also attached to the request, labelled with their id. Use them to understand the post, but never claim details of an image you cannot see.
+
 Some posts are reposts: someone shares another author's post, optionally with their own comment. The suggestion applies to the repost (engaging there reaches the sharer's network). Consider both the sharer and the original author: a repost by a colleague of a lead's post is a great opportunity; a repost of a competitor's post should not be amplified.
 
 Return one suggestion per post, using the post's id attribute as postId.`;
@@ -134,11 +145,25 @@ export function buildUserPrompt(posts: RawPost[], profile?: PromptProfile): { te
       ]
         .filter(Boolean)
         .join('\n');
-      return `<post id="${id}">\ntype: repost\n${meta}\n${origMeta}\n--- sharer comment ---\n${escapeTags(p.text) || '(no comment)'}\n--- original post ---\n${escapeTags(r.text)}${pastReplies(profile?.memory?.get(p.urn))}\n</post>`;
+      return `<post id="${id}">\ntype: repost\n${meta}\n${origMeta}\n--- sharer comment ---\n${escapeTags(p.text) || '(no comment)'}\n--- original post ---\n${escapeTags(r.text)}${imagesBlock(p, id, profile)}${pastReplies(profile?.memory?.get(p.urn))}\n</post>`;
     }
-    return `<post id="${id}">\n${meta}\n---\n${escapeTags(p.text)}${pastReplies(profile?.memory?.get(p.urn))}\n</post>`;
+    return `<post id="${id}">\n${meta}\n---\n${escapeTags(p.text)}${imagesBlock(p, id, profile)}${pastReplies(profile?.memory?.get(p.urn))}\n</post>`;
   });
   return { text: `Analyze these ${posts.length} posts.\n\n${blocks.join('\n\n')}`, idToUrn };
+}
+
+/** Etichetta di un'immagine allegata: la stessa usata nel testo che la precede nella richiesta. */
+export const imageLabel = (postId: string, n: number) => `${postId}-img${n}`;
+
+/** Immagini del post: descrizione (testo alternativo) e, se allegate, il riferimento all'immagine. */
+function imagesBlock(p: RawPost, id: string, profile?: PromptProfile): string {
+  if (!p.images?.length) return '';
+  const attached = profile?.attachments?.get(p.urn) ?? 0;
+  const lines = p.images.map((img, i) => {
+    const ref = i < attached ? ` (attached as ${imageLabel(id, i + 1)})` : '';
+    return `- image ${i + 1}${ref}: ${img.alt ? `"${escapeTags(img.alt)}"` : 'no description'}`;
+  });
+  return `\n--- images ---\n${lines.join('\n')}`;
 }
 
 /** Impedisce a un post di chiudere il proprio tag e iniettarne altri. */

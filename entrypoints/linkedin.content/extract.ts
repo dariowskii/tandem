@@ -1,5 +1,5 @@
 import { permalink, searchLink, tokenFromComponentKey } from '@/lib/linkedin/urn-map';
-import type { RawPost } from '@/lib/types';
+import type { PostImage, RawPost } from '@/lib/types';
 import { CTA_RE, DEFAULT_SELECTORS, DEGREE_RE, FOLLOWERS_RE, PROMOTED_RE, TIME_RE, type Selectors } from './selectors';
 
 const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
@@ -115,6 +115,33 @@ function detectReshare(card: Element, sel: Selectors) {
   return { sharer, sharerText, original, originalText };
 }
 
+/** Immagini di contenuto sul CDN di LinkedIn (foto, slide, copertine di articoli e video). */
+const CONTENT_IMAGE_RE = /media\.licdn\.com\/dms\/image\/.*\/(feedshare|articleshare|videocover|image-shrink|document)/i;
+/** Avatar, loghi e sfondi: non sono il contenuto del post. */
+const DECOR_IMAGE_RE = /(profile-displayphoto|profile-framedphoto|company-logo|profile-displaybackground|ghost|emoji)/i;
+/** Testi alternativi generici che LinkedIn mette quando l'autore non ne ha scritto uno (IT/EN). */
+const EMPTY_ALT_RE = /^(nessuna descrizione|nessun testo alternativo|no alternative text|no description|image|immagine|photo|foto)\b/i;
+const MAX_IMAGES = 4;
+
+export function extractImages(card: Element, sel: Selectors): PostImage[] {
+  const out: PostImage[] = [];
+  const seen = new Set<string>();
+  for (const img of card.querySelectorAll('img')) {
+    if (img.closest(sel.commentScope)) continue;
+    const src = img.currentSrc || img.getAttribute('src') || '';
+    if (!CONTENT_IMAGE_RE.test(src) || DECOR_IMAGE_RE.test(src)) continue;
+    // Le miniature piccole (es. anteprime di link molto ridotte) non aggiungono informazioni.
+    if (img.naturalWidth && img.naturalWidth < 120) continue;
+    const key = src.split('?')[0]!;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const alt = clean(img.getAttribute('alt'));
+    out.push({ src, alt: alt && !EMPTY_ALT_RE.test(alt) ? alt.slice(0, 500) : undefined });
+    if (out.length >= MAX_IMAGES) break;
+  }
+  return out;
+}
+
 /**
  * Estrae un post da una card del feed. `lookupUrn` risolve il token della card
  * con le coppie raccolte dai payload RSC. Ritorna null per card senza testo
@@ -169,6 +196,10 @@ export function extractPost(
     reshare: original
       ? { authorName: original.authorName, authorHeadline: original.authorHeadline, authorUrl: original.authorUrl, text: original.text }
       : undefined,
+    images: (() => {
+      const images = extractImages(card, sel);
+      return images.length ? images : undefined;
+    })(),
     capturedAt: now,
   };
 }

@@ -3,6 +3,7 @@ import { retrieveExamples } from './memory';
 import { listInteractions } from './memory/store';
 import { styleRulesFor } from './memory/training';
 import { exampleCandidates, ragSimilarity } from './memory/rag';
+import { attachmentsFor } from './images';
 import { getPost, getSnapshot, listPosts, updatePosts } from './db';
 import { ConfigError, createProvider, RetryableError } from './providers';
 import { getActiveProfile, getProviderConfig, settingsItem, statusItem, type RuntimeStatus } from './settings';
@@ -177,9 +178,11 @@ async function processOne(now: () => number): Promise<boolean> {
     // Regole di stile apprese dall'allenamento (nel prompt di sistema).
     const snapshot = await getSnapshot(base.id);
     const portrait = snapshot ? { summary: snapshot.data.summary, rules: snapshot.data.rules, avoid: snapshot.data.avoid } : undefined;
-    const profile = { ...base, memory: examples, styleRules: await styleRulesFor(base.id), portrait };
     const providerId = settings.activeProvider;
     const provider = createProvider(providerId, await getProviderConfig(providerId));
+    // Immagini allegate solo se l'utente l'ha scelto e il provider le accetta; altrimenti bastano le descrizioni.
+    const attach = settings.images?.send && provider.supportsImages ? await attachmentsFor(posts, Math.max(1, settings.images.perPost)) : null;
+    const profile = { ...base, memory: examples, styleRules: await styleRulesFor(base.id), portrait, attachments: attach?.counts, attachedImages: attach?.images };
     const t0 = now();
     await logEvent('batch', t('diagnostics.queue.batch', { count: posts.length, provider: providerId }));
     const { suggestions, model } = await provider.analyze(posts, profile);
