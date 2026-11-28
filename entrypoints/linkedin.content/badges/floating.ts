@@ -1,3 +1,4 @@
+import { SEL } from '../selectors';
 
 export interface Placement {
   /** Elemento della pagina da seguire: se esce dal DOM, l'elemento flottante viene rimosso. */
@@ -65,17 +66,31 @@ export class FloatingLayer {
     this.host.remove();
   }
 
-  /** Bordo inferiore della barra fissa di LinkedIn (o 0 se non c'è). */
+  /**
+   * Bordo superiore dell'area in cui scorrono i contenuti: sotto la barra fissa
+   * di LinkedIn o, nel layout attuale, l'inizio del contenitore che scorre
+   * (main#workspace), sopra cui sta la barra di navigazione.
+   */
   private headerBottom(): number {
+    let top = 0;
     const nav = document.querySelector('#global-nav, header.global-nav, body > header, header');
-    if (!nav) return 0;
-    const style = getComputedStyle(nav);
-    if (style.position !== 'fixed' && style.position !== 'sticky') return 0;
-    return Math.max(0, nav.getBoundingClientRect().bottom);
+    if (nav) {
+      const style = getComputedStyle(nav);
+      if (style.position === 'fixed' || style.position === 'sticky') top = nav.getBoundingClientRect().bottom;
+    }
+    const scroller = document.querySelector(SEL.scrollContainer);
+    if (scroller) {
+      const oy = getComputedStyle(scroller).overflowY;
+      if (oy === 'auto' || oy === 'scroll') top = Math.max(top, scroller.getBoundingClientRect().top);
+    }
+    return Math.max(0, top);
   }
 
   private tick(): void {
     const view = { top: this.headerBottom(), width: window.innerWidth, height: window.innerHeight };
+    // Niente sopra la barra di LinkedIn: ciò che sconfina in alto viene tagliato, non sovrapposto.
+    const clip = view.top > 0 ? `inset(${Math.round(view.top)}px 0 0 0)` : '';
+    if (this.root.style.clipPath !== clip) this.root.style.clipPath = clip;
     for (const [el, p] of this.items) {
       if (!p.anchor.isConnected) {
         this.remove(el);
