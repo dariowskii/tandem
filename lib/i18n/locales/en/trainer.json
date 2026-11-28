@@ -180,5 +180,11 @@
     "hint": "⌘/Ctrl + Enter to save",
     "cancel": "Cancel",
     "save": "Save my version"
+  },
+  "compare": {
+    "title": "Which one would you write?",
+    "skip": "Can't tell",
+    "keys": "Tap a reply, or press A or B",
+    "ask": "Compare two versions of the same post"
   }
 }

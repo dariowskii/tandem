@@ -181,3 +181,12 @@ export async function correctReply(params: { urn: string; original: string; text
   await saveModel(profile.id, model);
   return interaction;
 }
+
+/**
+ * Confronto A/B: tra due risposte allo stesso post l'utente sceglie quella
+ * che scriverebbe. La scelta vale come un «sì» con 4 stelle, l'altra come un «no».
+ */
+export async function compareReplies(params: { urn: string; winner: { text: string; style?: string | null; variant?: boolean }; loser: { text: string; style?: string | null; variant?: boolean } }): Promise<void> {
+  await rateReply({ urn: params.urn, text: params.winner.text, style: params.winner.style, liked: true, stars: 4, variant: params.winner.variant });
+  await rateReply({ urn: params.urn, text: params.loser.text, style: params.loser.style, liked: false, variant: params.loser.variant });
+}

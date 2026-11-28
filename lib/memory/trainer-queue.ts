@@ -43,6 +43,22 @@ export function buildTrainingQueue(records: PostRecord[], rated: ReadonlySet<str
   return [...primary, ...variants];
 }
 
+/**
+ * Coppia per il confronto A/B: due risposte ancora da valutare per lo stesso
+ * post (la proposta principale contro una variante, se c'è). Null se non ce ne sono.
+ */
+export function findPair(queue: TrainingItem[]): [TrainingItem, TrainingItem] | null {
+  const byUrn = new Map<string, TrainingItem[]>();
+  for (const item of queue) byUrn.set(item.urn, [...(byUrn.get(item.urn) ?? []), item]);
+  for (const items of byUrn.values()) {
+    if (items.length < 2) continue;
+    const a = items.find((i) => i.primary) ?? items[0]!;
+    const b = items.find((i) => i !== a && i.style !== a.style) ?? items.find((i) => i !== a)!;
+    return [a, b];
+  }
+  return null;
+}
+
 /** Chiavi delle risposte già valutate. */
 export function ratedKeys(ratings: Interaction[]): Set<string> {
   return new Set(ratings.filter((i) => i.type === 'rating').map((i) => ratingKey(i.urn, i.text ?? '')));

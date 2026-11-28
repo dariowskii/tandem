@@ -4,7 +4,7 @@ import { t } from '@/lib/i18n';
 import type { PostRecord } from '@/lib/db';
 import { preferenceItem, rulesFrom } from '@/lib/memory/preference';
 import { listInteractions } from '@/lib/memory/store';
-import { buildTrainingQueue, ratedKeys, trainingStreak } from '@/lib/memory/trainer-queue';
+import { buildTrainingQueue, findPair, ratedKeys, trainingStreak, type TrainingItem } from '@/lib/memory/trainer-queue';
 import type { Interaction } from '@/lib/memory/types';
 import { sendToBackground } from '@/lib/messaging';
 import { dbVersionItem } from '@/lib/settings';
@@ -12,6 +12,7 @@ import { btn, btnPrimary, cx, useStorageItem } from '@/lib/ui';
 import { SwipeCard, type StarValue, type SwipeCardHandle } from './SwipeCard';
 import { LevelCard } from './LevelCard';
 import { ReasonsBar } from './ReasonsBar';
+import { CompareCard } from './CompareCard';
 import { progressFor } from '@/lib/memory/gamification';
 
 /** Obiettivo giornaliero: abbastanza per insegnare qualcosa, poco per stancare. */
@@ -85,6 +86,17 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
   }, [rules, models]);
 
   const top = queue[0];
+  // Ogni 4 decisioni, se c'è una coppia per lo stesso post, un confronto A/B (o quando lo chiede l'utente).
+  const [abAsked, setAbAsked] = useState(false);
+  const [abSkipped, setAbSkipped] = useState<string[]>([]);
+  const pair = useMemo(() => findPair(queue.filter((i) => !abSkipped.includes(i.urn))), [queue, abSkipped]);
+  const showCompare = !!pair && (abAsked || (session.length > 0 && session.length % 4 === 3));
+  const pickCompare = (winner: TrainingItem, loser: TrainingItem) => {
+    setSession((s) => [...s, { key: winner.key, at: Date.now() }, { key: loser.key, at: Date.now() }]);
+    setAbAsked(false);
+    setRejected(null);
+    void sendToBackground({ type: 'train:compare', urn: winner.urn, winner: { text: winner.text, style: winner.style, variant: !winner.primary }, loser: { text: loser.text, style: loser.style, variant: !loser.primary } });
+  };
 
   const decide = (liked: boolean, stars?: StarValue) => {
     if (!top) return;
@@ -195,7 +207,16 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
         </p>
       </section>
 
-      {top ? (
+      {showCompare && pair ? (
+        <CompareCard
+          pair={pair}
+          onPick={pickCompare}
+          onSkip={() => {
+            setAbSkipped((s) => [...s, pair[0].urn]);
+            setAbAsked(false);
+          }}
+        />
+      ) : top ? (
         <>
           <div className="relative pb-5">
             {queue
@@ -283,6 +304,13 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
         </div>
       )}
 
+      {top && !showCompare && pair && (
+        <div className="flex justify-center">
+          <button className="text-[11px] font-semibold text-sky-700 hover:underline dark:text-sky-300" onClick={() => setAbAsked(true)}>
+            {t('trainer.compare.ask')}
+          </button>
+        </div>
+      )}
       {top && analyzable && (
         <div className="flex justify-center">
           <button className={btn} onClick={() => void generate()} disabled={gen.kind === 'loading'}>
