@@ -127,7 +127,7 @@ for (const [phase, ms] of [['semantic', 300], ['images', 200], ['model', 3500], 
   await wait(ms);
 }
 const results: Partial<PostBadgeStatus>[] = [
-  { action: 'repost', relevance: 84, reaction: 'like', reason: 'Dato utile per il vostro pubblico.', draft: 'Dati che confermano quello che vediamo ogni giorno con i clienti.', audience: 'peer' },
+  { action: 'repost', relevance: 84, reaction: 'like', reason: 'Dato utile per il vostro pubblico.', draft: 'Dati che confermano quello che vediamo ogni giorno con i clienti.', audience: 'lead', leadSignal: 'Sta automatizzando la contabilità: possibile interesse per integrazioni.' },
   { action: 'comment', relevance: 92, reaction: 'insightful', reason: 'Tema core e autore nel target.', draft: 'Bel risultato! Come avete gestito l’idempotenza dei consumer?', audience: 'lead', leadSignal: 'Ha appena migrato il backend: possibile bisogno di supporto.' },
   { action: 'skip', relevance: 12, reason: 'Competitor: meglio non amplificare.', audience: 'competitor' },
   { action: 'react', relevance: 64, reaction: 'celebrate', reason: 'Novità di un contatto.' },

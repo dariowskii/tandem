@@ -25,6 +25,8 @@ export const BADGE_CSS = `
 .mark { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.95); flex: none; }
 .mark svg { width: 12px; height: 12px; }
 .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.sig { width: 16px; height: 16px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #fcf0d8; color: #915907; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.sig svg { width: 11px; height: 11px; }
 .score { padding: 2px 6px; margin-left: 2px; border-radius: 999px; background: rgba(255,255,255,.22); font-variant-numeric: tabular-nums; font-size: 11px; }
 .label { display: inline-block; animation: swap .35s ease both; }
 
@@ -351,10 +353,10 @@ export const BADGE_CSS = `
   transition: border-color .35s ease, opacity .3s ease, transform .5s cubic-bezier(.34,1.56,.64,1);
 }
 .av-ring.on { opacity: .9; transform: none; }
-.av-ring.lead { --rc: #0a66c2; }
-.av-ring.colleague { --rc: #01754f; }
-.av-ring.competitor { --rc: #b24020; }
-.av-ring.watch { --rc: #715e86; }
+.av-ring.rel-lead { --rc: #0a66c2; }
+.av-ring.rel-colleague { --rc: #01754f; }
+.av-ring.rel-competitor { --rc: #b24020; }
+.av-ring.rel-watch { --rc: #715e86; }
 .av-ring.manual.on { opacity: 1; }
 
 /* Toolbar della relazione, sopra l'avatar */
@@ -392,10 +394,10 @@ export const BADGE_CSS = `
 @keyframes chippop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: none; } }
 @media (prefers-color-scheme: dark) {
   .av-ring { --rc: #a5b4fc; }
-  .av-ring.lead { --rc: #71b7fb; }
-  .av-ring.colleague { --rc: #7fc15e; }
-  .av-ring.competitor { --rc: #f5987e; }
-  .av-ring.watch { --rc: #c4b0dc; }
+  .av-ring.rel-lead { --rc: #71b7fb; }
+  .av-ring.rel-colleague { --rc: #7fc15e; }
+  .av-ring.rel-competitor { --rc: #f5987e; }
+  .av-ring.rel-watch { --rc: #c4b0dc; }
   .pbar { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 6px 20px rgba(0,0,0,.55); }
   .pb-mark { background: rgba(255,255,255,.92); }
   .pb-hint { color: rgba(255,255,255,.6); }

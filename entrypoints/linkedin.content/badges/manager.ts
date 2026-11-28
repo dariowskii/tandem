@@ -18,6 +18,9 @@ import { themed, watchTheme } from '../theme';
 /** Stili con il tema di LinkedIn (non del sistema): vedi theme.ts. */
 const CSS = themed(BADGE_CSS);
 
+/** Bersaglio: segnale di lead nel badge. */
+const SIGNAL_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.6" fill="currentColor"/></svg>';
+
 const REACTION_EMOJI: Record<string, string> = {
   like: '👍',
   celebrate: '👏',
@@ -852,12 +855,21 @@ export class BadgeManager {
     mark.className = 'mark';
     mark.innerHTML = MARK_SVG; // costante nostra, nessun dato esterno
     pill.append(mark);
-    if (relation !== 'other' && !analyzed) {
+    // Relazione e segnale lead come piccoli indicatori dentro il badge (il dettaglio è nel popover):
+    // niente etichette accanto, che coprirebbero la riga di contesto del post.
+    if (relation !== 'other') {
       const dot = document.createElement('span');
       dot.className = 'dot';
       dot.style.background = RELATION_COLOR[relation];
       dot.title = RELATIONSHIP_LABELS[relation];
       pill.append(dot);
+    }
+    if (analyzed && s?.leadSignal) {
+      const sig = document.createElement('span');
+      sig.className = 'sig';
+      sig.innerHTML = SIGNAL_SVG; // costante nostra
+      sig.title = t('content.pop.leadSignal', { signal: s.leadSignal });
+      pill.append(sig);
     }
     const text = document.createElement('span');
     text.className = 'label';
@@ -927,22 +939,9 @@ export class BadgeManager {
     if (this.openPop === entry) this.fillPop(entry);
   }
 
-  /** Badge compagni a sinistra della chip: relazione, segnale lead, ricondivisione. */
-  private drawCompanions(entry: Entry, analyzed: boolean, relation: Relationship): void {
+  /** Le etichette accanto al badge non ci sono più (coprivano la riga di contesto): relazione e segnale stanno nel badge. */
+  private drawCompanions(entry: Entry, _analyzed: boolean, _relation: Relationship): void {
     entry.companions.replaceChildren();
-    if (!analyzed) return;
-    const minis: [string, string][] = [];
-    if (relation !== 'other') minis.push([relation, RELATIONSHIP_LABELS[relation]]);
-    if (entry.status?.leadSignal) minis.push(['signal', t('content.mini.signal')]);
-    if (entry.post.reshare) minis.push(['repost', t('content.mini.reshared')]);
-    minis.forEach(([cls, text], i) => {
-      const m = document.createElement('span');
-      m.className = `mini ${cls}`;
-      m.style.setProperty('--i', String(i));
-      m.textContent = text;
-      if (cls === 'signal' && entry.status?.leadSignal) m.title = entry.status.leadSignal;
-      entry.companions.append(m);
-    });
   }
 
   // ------------------------------------------------------------ avatar
@@ -986,7 +985,8 @@ export class BadgeManager {
   private paintRing(entry: Entry): void {
     const ring = entry.avRing;
     const relation = this.relation(entry);
-    for (const k of ['lead', 'colleague', 'competitor', 'watch']) ring.classList.toggle(k, relation === k);
+    // Prefisso rel-: «.lead» è già il riquadro del segnale nel popover (sfondo e padding coprivano la foto).
+    for (const k of ['lead', 'colleague', 'competitor', 'watch']) ring.classList.toggle(`rel-${k}`, relation === k);
     ring.classList.toggle('manual', !!manualRelation(entry.post, this.relations));
   }
 
