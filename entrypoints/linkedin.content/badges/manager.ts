@@ -6,6 +6,7 @@ import { classifyAuthor, manualRelation, personKey, RELATIONSHIP_LABELS, type Pe
 import { dbVersionItem, profilesItem, settingsItem } from '@/lib/settings';
 import { pipelineItem } from '@/lib/pipeline';
 import { commentUrnFromKey } from '@/lib/comment-advice';
+import { reactionFromLabel } from '@/lib/linkedin/reactions';
 import type { RawPost } from '@/lib/types';
 import type { Reaction } from '@/lib/schema';
 import { cardToken } from '../extract';
@@ -235,18 +236,8 @@ export class BadgeManager {
   /** Card su cui l'utente ha aperto (o sta aprendo) il menu reazioni: il menu può vivere fuori dalla card. */
   private reactionEntry: { entry: Entry; at: number } | null = null;
 
-  private static readonly REACTION_WORDS: [RegExp, Reaction][] = [
-    [/celebra|celebrate/i, 'celebrate'],
-    [/supporto|sostegno|support/i, 'support'],
-    [/amore|love/i, 'love'],
-    [/interessante|insightful/i, 'insightful'],
-    [/divertente|funny/i, 'funny'],
-    [/consiglia|like/i, 'like'],
-  ];
-
   private reactionFromLabel(label: string): Reaction | null {
-    for (const [re, r] of BadgeManager.REACTION_WORDS) if (re.test(label)) return r;
-    return null;
+    return reactionFromLabel(label);
   }
 
   private likeButtonOf(entry: Entry): HTMLElement | null {
