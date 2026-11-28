@@ -1,10 +1,9 @@
-#!/usr/bin/env node
 /**
  * Registra (o rimuove) il native messaging host di Tandem nei browser
- * installati. Uso:
- *   npm run install-host                 # installa
- *   npm run install-host -- --uninstall  # rimuove
- *   npm run install-host -- --claude /percorso/claude
+ * installati. Usato dalla CLI `tandem-host` (cli.mjs):
+ *   npx tandem-host install [--claude /percorso/claude] [--extension-id <id>]
+ *   npx tandem-host uninstall
+ *   npx tandem-host status
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -17,10 +16,8 @@ const HOST_NAME = 'dev.tandem.claude_host';
 const LEGACY_HOST = 'dev.interactor.claude_host';
 const LEGACY_DIR = { darwin: ['Library', 'Application Support', 'Interactor'], win32: null, linux: ['.local', 'share', 'interactor'] };
 const here = dirname(fileURLToPath(import.meta.url));
-const ids = JSON.parse(readFileSync(join(here, 'extension-key.json'), 'utf8'));
-const args = process.argv.slice(2);
-const uninstall = args.includes('--uninstall');
-const claudeArg = args.includes('--claude') ? args[args.indexOf('--claude') + 1] : null;
+/** Estensioni autorizzate ad avviare l'host: build di sviluppo e versioni pubblicate negli store. */
+const ids = JSON.parse(readFileSync(join(here, 'extension-ids.json'), 'utf8'));
 const os = platform();
 const home = homedir();
 
@@ -58,14 +55,14 @@ function targets() {
   ];
 }
 
-function findClaude() {
+function findClaude(claudeArg) {
   if (claudeArg) return claudeArg;
   const lookup =
     os === 'win32'
       ? spawnSync('where', ['claude'], { encoding: 'utf8' })
       : spawnSync(process.env.SHELL || '/bin/sh', ['-lc', 'command -v claude'], { encoding: 'utf8' });
   const found = lookup.stdout?.split(/\r?\n/).find(Boolean)?.trim();
-  if (!found) throw new Error('CLI `claude` non trovata nel PATH. Installala o passa --claude /percorso/claude.');
+  if (!found) throw new Error('`claude` CLI not found in PATH. Install Claude Code or pass --claude /path/to/claude.');
   return found;
 }
 
@@ -110,12 +107,14 @@ function writeWrapper(claude) {
   return file;
 }
 
-function manifest(wrapper, kind) {
-  const base = { name: HOST_NAME, description: 'Tandem: analisi dei post con la CLI claude locale', path: wrapper, type: 'stdio' };
+function manifest(wrapper, kind, extraIds = []) {
+  const base = { name: HOST_NAME, description: 'Tandem: LinkedIn post analysis with the local Claude Code CLI', path: wrapper, type: 'stdio' };
   return kind === 'firefox'
-    ? { ...base, allowed_extensions: [ids.firefoxId] }
-    : { ...base, allowed_origins: [`chrome-extension://${ids.chromiumId}/`] };
+    ? { ...base, allowed_extensions: ids.firefox }
+    : { ...base, allowed_origins: [...new Set([...ids.chromium, ...extraIds])].map((id) => `chrome-extension://${id}/`) };
 }
+
+const manifestFile = (dir, kind) => join(dir, os === 'win32' ? `${HOST_NAME}.${kind}.json` : `${HOST_NAME}.json`);
 
 function removeLegacy() {
   for (const [, base, dir, kind] of targets()) {
@@ -126,44 +125,59 @@ function removeLegacy() {
   if (legacy) rmSync(legacy, { recursive: true, force: true });
 }
 
-function main() {
+/** Rimuove l'host da tutti i browser e cancella i file installati. */
+export function uninstall() {
   removeLegacy();
   const done = [];
-  if (uninstall) {
-    for (const [name, base, dir, kind] of targets()) {
-      const file = join(dir, os === 'win32' ? `${HOST_NAME}.${kind}.json` : `${HOST_NAME}.json`);
-      if (existsSync(file)) {
-        rmSync(file);
-        done.push(name);
-      }
-      if (os === 'win32') spawnSync('reg', ['delete', `${base}\\${HOST_NAME}`, '/f'], { stdio: 'ignore' });
+  for (const [name, base, dir, kind] of targets()) {
+    const file = manifestFile(dir, kind);
+    if (existsSync(file)) {
+      rmSync(file);
+      done.push(name);
     }
-    rmSync(installDir(), { recursive: true, force: true });
-    console.log(done.length ? `Host rimosso da: ${done.join(', ')}` : 'Nessun host da rimuovere.');
-    return;
+    if (os === 'win32') spawnSync('reg', ['delete', `${base}\\${HOST_NAME}`, '/f'], { stdio: 'ignore' });
   }
+  rmSync(installDir(), { recursive: true, force: true });
+  console.log(done.length ? `Host removed from: ${done.join(', ')}` : 'No host to remove.');
+}
 
-  const claude = findClaude();
+/**
+ * Installa l'host: copia i file fuori dalla cache di npx, crea il wrapper con
+ * i percorsi assoluti di node e claude e registra il manifest in ogni browser trovato.
+ */
+export function install({ claude: claudeArg = null, extensionIds = [] } = {}) {
+  removeLegacy();
+  const claude = findClaude(claudeArg);
   const version = execFileSync(claude, ['--version'], { encoding: 'utf8' }).trim();
   const wrapper = writeWrapper(claude);
+  const done = [];
   for (const [name, base, dir, kind] of targets()) {
     if (os !== 'win32' && !existsSync(base)) continue;
     mkdirSync(dir, { recursive: true });
-    const file = join(dir, os === 'win32' ? `${HOST_NAME}.${kind}.json` : `${HOST_NAME}.json`);
-    writeFileSync(file, `${JSON.stringify(manifest(wrapper, kind), null, 2)}\n`);
+    const file = manifestFile(dir, kind);
+    writeFileSync(file, `${JSON.stringify(manifest(wrapper, kind, extensionIds), null, 2)}\n`);
     if (os === 'win32') execFileSync('reg', ['add', `${base}\\${HOST_NAME}`, '/ve', '/t', 'REG_SZ', '/d', file, '/f'], { stdio: 'ignore' });
     done.push(name);
   }
-  console.log(`CLI: ${claude} (${version})`);
-  console.log(`Host registrato per: ${done.join(', ') || 'nessun browser trovato'}`);
-  console.log(`Host installato in: ${dirname(wrapper)}`);
+  console.log(`Claude CLI: ${claude} (${version})`);
+  console.log(`Host registered for: ${done.join(', ') || 'no browser found'}`);
+  console.log(`Installed in: ${dirname(wrapper)}`);
   console.log(`Log: ${LOG_FILE}`);
-  console.log(`ID estensione Chromium atteso: ${ids.chromiumId}`);
+  console.log('Restart your browser, then open Tandem → Settings → AI providers → Claude Code (local) → Test connection.');
 }
 
-try {
-  main();
-} catch (err) {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
+/** Dove è registrato l'host e se i file installati ci sono ancora. */
+export function status() {
+  let found = 0;
+  for (const [name, , dir, kind] of targets()) {
+    const file = manifestFile(dir, kind);
+    if (!existsSync(file)) continue;
+    found++;
+    const m = JSON.parse(readFileSync(file, 'utf8'));
+    const ok = existsSync(m.path);
+    console.log(`${ok ? '✓' : '✗'} ${name}: ${file}${ok ? '' : ` (missing wrapper ${m.path})`}`);
+  }
+  if (!found) console.log('Host not installed. Run: npx tandem-host install');
+  else console.log(`Log: ${LOG_FILE}`);
+  return found > 0;
 }

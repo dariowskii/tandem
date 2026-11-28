@@ -1,3 +1,4 @@
+import { HOST_INSTALL_CMD } from '@/lib/host';
 import { Check, ExternalLink, KeyRound, Terminal, UserRound } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { t } from '@/lib/i18n';
@@ -135,7 +136,7 @@ export function Setup({
                       <code key={i}>claude</code>
                     ) : part === '{cmd}' ? (
                       <code key={i} className="rounded bg-neutral-200 px-1 dark:bg-neutral-800">
-                        npm run install-host
+                        {HOST_INSTALL_CMD}
                       </code>
                     ) : (
                       <Fragment key={i}>{part}</Fragment>

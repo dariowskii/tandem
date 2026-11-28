@@ -1,6 +1,7 @@
 import { analyzeViaJson } from './analyze';
 import { ConfigError, RetryableError, type AiProvider, type ProviderFactory } from './types';
 import { t } from '@/lib/i18n';
+import { HOST_INSTALL_CMD } from '@/lib/host';
 
 export const NATIVE_HOST = 'dev.tandem.claude_host';
 /** Una chiamata alla CLI avvia un processo e può pensare a lungo. */
@@ -16,7 +17,7 @@ interface HostReply {
 }
 
 /**
- * Parla col native messaging host (`npm run install-host`), che esegue
+ * Parla col native messaging host (`npx tandem-host install`), che esegue
  * `claude -p` senza tool in una cartella temporanea. Una porta per richiesta:
  * il processo dell'host termina quando la porta si chiude.
  */
@@ -65,15 +66,15 @@ function callHost(message: Record<string, unknown>, signal?: AbortSignal): Promi
 
 function mapHostError(message: string): Error {
   if (/not found|not exist|non trovato|no such native/i.test(message)) {
-    return new ConfigError(t('errors.claudeCode.hostNotInstalled', { command: 'npm run install-host' }));
+    return new ConfigError(t('errors.claudeCode.hostNotInstalled', { command: HOST_INSTALL_CMD }));
   }
   if (/has exited|failed to start/i.test(message)) {
     return new ConfigError(
-      t('errors.claudeCode.hostExited', { command: 'npm run install-host', logPath: '~/Library/Application Support/Tandem/native-host/host.log' }),
+      t('errors.claudeCode.hostExited', { command: HOST_INSTALL_CMD, logPath: '~/Library/Application Support/Tandem/native-host/host.log' }),
     );
   }
   if (/forbidden|not allowed|access.*denied/i.test(message)) {
-    return new ConfigError(t('errors.claudeCode.hostForbidden', { command: 'npm run install-host' }));
+    return new ConfigError(t('errors.claudeCode.hostForbidden', { command: HOST_INSTALL_CMD }));
   }
   return new RetryableError(t('errors.claudeCode.host', { message }));
 }

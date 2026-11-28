@@ -25,11 +25,12 @@
     "test": "vitest run",
     "postinstall": "wxt prepare",
     "demo:picker": "rolldown -c dev/picker-demo/rolldown.config.mjs",
-    "install-host": "node native-host/install.mjs",
-    "uninstall-host": "node native-host/install.mjs --uninstall",
+    "install-host": "node native-host/cli.mjs install",
+    "uninstall-host": "node native-host/cli.mjs uninstall",
     "preview:panel": "vite --config dev/panel-preview/vite.config.ts",
     "icons": "node scripts/icons.mjs",
-    "demo:badges": "vite --config dev/badges-demo/vite.config.ts"
+    "demo:badges": "vite --config dev/badges-demo/vite.config.ts",
+    "host-status": "node native-host/cli.mjs status"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

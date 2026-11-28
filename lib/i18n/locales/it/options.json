@@ -52,9 +52,15 @@
   "claudeCode": {
     "warning": "Usa il tuo login di Claude Code tramite la CLI {cli} installata su questo computer. Solo per uso personale e a tuo rischio: l’uso headless consuma il credito programmatico dell’abbonamento e non è chiaro se le regole di Anthropic consentano un wrapper come questo. Più lento delle API: ogni batch avvia un processo.",
     "step1": "Verifica che {cli} funzioni nel terminale e che tu abbia fatto il login.",
-    "step2": "Dalla cartella del progetto esegui {cmd}. Registra l’host per Chrome, Dia, Arc, Edge, Brave e Firefox.",
-    "step3": "Riavvia il browser, poi premi «Test connessione» e concedi il permesso.",
-    "note": "La CLI gira senza strumenti (nessun comando, file o web), in una cartella temporanea vuota e ignorando le tue impostazioni e i tuoi hook."
+    "step2": "Esegui questo comando nel terminale: registra l’host per Chrome, Dia, Arc, Edge, Brave e Firefox (serve Node.js 18+).",
+    "step3": "Riavvia il browser, poi premi «Verifica installazione» e concedi il permesso.",
+    "note": "La CLI gira senza strumenti (nessun comando, file o web), in una cartella temporanea vuota e ignorando le tue impostazioni e i tuoi hook.",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "check": "Verifica installazione",
+    "checking": "Verifico…",
+    "connected": "Host collegato · Claude Code {version}",
+    "permissionDenied": "Serve il permesso «native messaging»."
   },
   "relations": {
     "title": "Chi è chi",

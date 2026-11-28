@@ -1,0 +1,9 @@
+{
+  "$comment": "Extensions allowed to start the host: the development build (fixed ID from extension-key.json) and the store builds. Add the Chrome Web Store ID here after publishing.",
+  "chromium": [
+    "lnlhdfmlcephkieibpkahdkpnfhlgkec"
+  ],
+  "firefox": [
+    "tandem@local"
+  ]
+}

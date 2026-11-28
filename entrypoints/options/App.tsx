@@ -25,6 +25,8 @@ import {
 import { btn, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
 import { MemorySettings } from './MemorySettings';
+import { HOST_INSTALL_CMD } from '@/lib/host';
+import { claudeCodeVersion } from '@/lib/providers/claude-code';
 import { getLocale, LANGUAGES as UI_LANGUAGES, t } from '@/lib/i18n';
 
 type Section = 'providers' | 'profiles' | 'memory' | 'autoscroll' | 'filters' | 'privacy';
@@ -318,6 +320,18 @@ function ImagesCard({ settings, save }: { settings: Settings; save: SaveSettings
 
 function ClaudeCodeSetup() {
   const cli = <code>claude</code>;
+  const [copied, setCopied] = useState(false);
+  const [check, setCheck] = useState<{ state: 'idle' | 'busy' | 'ok' | 'error'; msg?: string }>({ state: 'idle' });
+  const verify = async () => {
+    setCheck({ state: 'busy' });
+    try {
+      if (!(await ensureNativeMessaging())) throw new Error(t('options.claudeCode.permissionDenied'));
+      const version = await claudeCodeVersion();
+      setCheck({ state: 'ok', msg: t('options.claudeCode.connected', { version }) });
+    } catch (err) {
+      setCheck({ state: 'error', msg: err instanceof Error ? err.message : String(err) });
+    }
+  };
   return (
     <div className="flex flex-col gap-2.5 text-[13px]">
       <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
@@ -325,9 +339,34 @@ function ClaudeCodeSetup() {
       </div>
       <ol className="list-decimal space-y-1.5 pl-5 text-neutral-600 dark:text-neutral-400">
         <li>{rich('options.claudeCode.step1', { cli })}</li>
-        <li>{rich('options.claudeCode.step2', { cmd: <code className="rounded bg-neutral-100 px-1 dark:bg-neutral-800">npm run install-host</code> })}</li>
+        <li>
+          {t('options.claudeCode.step2')}
+          <span className="mt-1.5 flex items-center gap-2">
+            <code className="min-w-0 flex-1 truncate rounded-md bg-neutral-100 px-2 py-1.5 font-mono text-xs text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100">{HOST_INSTALL_CMD}</code>
+            <button
+              className={btn}
+              onClick={async () => {
+                await navigator.clipboard.writeText(HOST_INSTALL_CMD);
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1500);
+              }}
+            >
+              {copied ? <Check size={13} /> : null} {copied ? t('options.claudeCode.copied') : t('options.claudeCode.copy')}
+            </button>
+          </span>
+        </li>
         <li>{t('options.claudeCode.step3')}</li>
       </ol>
+      <div className="flex flex-wrap items-center gap-2">
+        <button className={btn} onClick={() => void verify()} disabled={check.state === 'busy'}>
+          {check.state === 'busy' ? t('options.claudeCode.checking') : t('options.claudeCode.check')}
+        </button>
+        {check.msg && (
+          <span className={check.state === 'ok' ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'} role="status">
+            {check.msg}
+          </span>
+        )}
+      </div>
       <p className="text-xs text-neutral-500">{t('options.claudeCode.note')}</p>
     </div>
   );

@@ -1,0 +1,36 @@
+{
+  "name": "tandem-host",
+  "version": "0.1.0",
+  "description": "Native messaging host that lets the Tandem browser extension use the Claude Code CLI installed on your computer.",
+  "type": "module",
+  "bin": {
+    "tandem-host": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "install.mjs",
+    "host.mjs",
+    "claude-runner.mjs",
+    "claude-runner.d.mts",
+    "protocol.mjs",
+    "protocol.d.mts",
+    "extension-ids.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["tandem", "linkedin", "claude", "claude-code", "native-messaging", "browser-extension"],
+  "license": "MIT",
+  "author": "dariowskii",
+  "homepage": "https://github.com/dariowskii/tandem/tree/main/native-host#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dariowskii/tandem.git",
+    "directory": "native-host"
+  },
+  "bugs": {
+    "url": "https://github.com/dariowskii/tandem/issues"
+  }
+}

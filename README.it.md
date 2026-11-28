@@ -77,11 +77,12 @@ In Tandem scegli *Locale / compatibile*, con base URL `http://localhost:11434/v1
 Da febbraio 2026 Anthropic vieta di usare i token OAuth degli abbonamenti Free/Pro/Max in prodotti di terze parti, quindi l'estensione non offre un "login con Claude". In alternativa, il provider **Claude Code (locale)** usa la CLI `claude` già installata e autenticata su questo computer, tramite un native messaging host.
 
 ```bash
-npm run install-host      # registra l'host per Chrome, Chromium, Edge, Brave, Arc, Dia e Firefox
-npm run uninstall-host    # lo rimuove
+npx tandem-host@latest install     # registra l'host per Chrome, Chromium, Edge, Brave, Arc, Dia e Firefox
+npx tandem-host status             # mostra dove è registrato
+npx tandem-host uninstall          # lo rimuove
 ```
 
-Poi riavvia il browser. In *Impostazioni → Provider AI* scegli *Claude Code (locale)*, premi *Test connessione* e concedi il permesso "native messaging".
+L'host è pubblicato su npm come [`tandem-host`](native-host/README.md) (sorgente in [`native-host/`](native-host)) e richiede Node.js 18+. Da un clone del repository puoi usare anche `npm run install-host`. Poi riavvia il browser. In *Impostazioni → Provider AI* scegli *Claude Code (locale)*, premi *Verifica installazione* e concedi il permesso "native messaging".
 
 - L'host ([`native-host/host.mjs`](native-host/host.mjs)) lancia `claude -p` così:
   - con `--tools ""`, `--restricted` e `--strict-mcp-config`, quindi senza comandi, file, web né MCP;

@@ -108,11 +108,12 @@ In Tandem pick *Local / compatible*, with base URL `http://localhost:11434/v1` a
 Since February 2026 Anthropic doesn't allow the OAuth tokens of Free/Pro/Max subscriptions in third-party products, so the extension offers no "Sign in with Claude". Instead, the **Claude Code (local)** provider uses the `claude` CLI already installed and signed in on this machine, through a native messaging host.
 
 ```bash
-npm run install-host      # registers the host for Chrome, Chromium, Edge, Brave, Arc, Dia and Firefox
-npm run uninstall-host    # removes it
+npx tandem-host@latest install     # registers the host for Chrome, Chromium, Edge, Brave, Arc, Dia and Firefox
+npx tandem-host status             # shows where it's registered
+npx tandem-host uninstall          # removes it
 ```
 
-Then restart the browser. In *Settings → AI providers* pick *Claude Code (local)*, press *Test connection* and grant the "native messaging" permission.
+The host is published on npm as [`tandem-host`](native-host/README.md) (source in [`native-host/`](native-host)); it needs Node.js 18+. From a clone of this repo you can also run `npm run install-host`. Then restart the browser. In *Settings → AI providers* pick *Claude Code (local)*, press *Check installation* and grant the "native messaging" permission.
 
 - The host ([`native-host/host.mjs`](native-host/host.mjs)) runs `claude -p`:
   - with `--tools ""`, `--restricted` and `--strict-mcp-config`, so no commands, files, web or MCP;

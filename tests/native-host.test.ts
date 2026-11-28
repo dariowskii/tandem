@@ -99,3 +99,18 @@ describe('host end-to-end (CLI finta)', () => {
     expect(reply).toMatchObject({ id: 'd', ok: false });
   });
 });
+
+describe('pacchetto tandem-host', () => {
+  it('contiene tutti i file che servono e la CLI risponde', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const { execFileSync } = await import('node:child_process');
+    const pkg = JSON.parse(readFileSync('native-host/package.json', 'utf8'));
+    for (const f of pkg.files) expect(existsSync(`native-host/${f}`), f).toBe(true);
+    expect(pkg.bin['tandem-host']).toBe('cli.mjs');
+    const ids = JSON.parse(readFileSync('native-host/extension-ids.json', 'utf8'));
+    expect(ids.chromium).toContain('lnlhdfmlcephkieibpkahdkpnfhlgkec');
+    expect(ids.firefox).toContain('tandem@local');
+    expect(execFileSync(process.execPath, ['native-host/cli.mjs', '--version'], { encoding: 'utf8' }).trim()).toBe(pkg.version);
+    expect(execFileSync(process.execPath, ['native-host/cli.mjs', 'help'], { encoding: 'utf8' })).toContain('npx tandem-host install');
+  });
+});
