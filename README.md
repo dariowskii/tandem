@@ -77,7 +77,8 @@ Tandem is young: everything below builds and passes the automated tests, but onl
 | Anthropic API | 🧪 |
 | OpenAI / OpenRouter | 🧪 |
 | Gemini | 🧪 |
-| Ollama / LM Studio (OpenAI-compatible) | 🧪 |
+| Ollama (local, OpenAI-compatible) | ✅ |
+| LM Studio (OpenAI-compatible) | 🧪 |
 
 **Optional features**
 
