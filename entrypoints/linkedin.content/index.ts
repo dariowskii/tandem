@@ -8,6 +8,7 @@ import { BadgeManager } from './badges/manager';
 import { FeedObserver } from './observer';
 import { PastCommentScanner } from './past';
 import { ComposerIdeas } from './composer-ideas';
+import { HealthBubble } from './health-bubble';
 
 /** Pagina con i tuoi commenti (Attività → Commenti). */
 const ACTIVITY_RE = /^\/in\/[^/]+\/recent-activity\/comments/;
@@ -23,6 +24,8 @@ export default defineContentScript({
     let picker: SelectorPicker | null = null;
     let badges: BadgeManager | null = null;
     let feedPast: PastCommentScanner | null = null;
+    let bubble: HealthBubble | null = null;
+    let unwatchHealth: (() => void) | null = null;
     let activity: { scanner: PastCommentScanner; mo: MutationObserver; timer?: number } | null = null;
     let overrides: Awaited<ReturnType<typeof selectorOverridesItem.getValue>> = null;
 
@@ -38,6 +41,7 @@ export default defineContentScript({
 
     const openPicker = () => {
       if (picker || !observer) return false;
+      bubble?.hide();
       void scroller?.stop();
       observer.paused = true;
       picker = new SelectorPicker((saved) => {
@@ -67,7 +71,16 @@ export default defineContentScript({
         observer.setSelectors(resolveSelectors(overrides));
         scroller = new AutoScroller(observer);
         observer.start();
+        // Post non più riconosciuti: bubble che invita a selezionare una card (e «!» sull'icona, dal background).
+        bubble = new HealthBubble(openPicker);
+        const b = bubble;
+        void selectorHealthItem.getValue().then((h) => b.update(h));
+        unwatchHealth = selectorHealthItem.watch((h) => b.update(h));
       } else if (!onFeed && observer) {
+        unwatchHealth?.();
+        unwatchHealth = null;
+        bubble?.hide();
+        bubble = null;
         feedPast?.stop();
         feedPast = null;
         picker?.close();
@@ -116,6 +129,8 @@ export default defineContentScript({
     });
     ctx.onInvalidated(() => {
       unwatch();
+      unwatchHealth?.();
+      bubble?.hide();
       ideas.stop();
       activity?.mo.disconnect();
       activity?.scanner.stop();

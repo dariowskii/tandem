@@ -153,5 +153,17 @@
     "slide": "Idea {n} di {total}",
     "prev": "Idea precedente",
     "next": "Idea successiva"
+  },
+  "health": {
+    "title": "Non riconosco più i post",
+    "text": "LinkedIn potrebbe aver cambiato la pagina. Indicami un post del feed e ricalcolo come leggerlo.",
+    "metaCards": {
+      "one": "Vedo {count} card ma non riesco a leggerla.",
+      "other": "Vedo {count} card ma non riesco a leggerle."
+    },
+    "metaNone": "Non trovo nessuna card dei post nella pagina.",
+    "select": "Seleziona una card",
+    "later": "Più tardi",
+    "close": "Chiudi"
   }
 }

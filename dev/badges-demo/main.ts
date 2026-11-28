@@ -123,3 +123,15 @@ posts.forEach(([, post], i) =>
   ),
 );
 await bump();
+
+// ?health=broken: bubble che invita a riselezionare una card.
+if (new URLSearchParams(location.search).get('health') === 'broken') {
+  const { HealthBubble } = await import('@/entrypoints/linkedin.content/health-bubble');
+  const { selectorHealthItem } = await import('@/lib/settings');
+  const hb = new HealthBubble(() => {
+    console.log('[demo] picker aperto');
+    return true;
+  });
+  selectorHealthItem.watch((h) => hb.update(h));
+  await selectorHealthItem.setValue({ state: 'broken', candidates: 3, extracted: 0, checkedAt: Date.now() });
+}

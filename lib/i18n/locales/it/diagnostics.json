@@ -68,5 +68,8 @@
     "updated": "Persona aggiornata dall’AI",
     "unchanged": "Persona invariata: niente di nuovo da aggiungere",
     "failed": "Aggiornamento della persona non riuscito: {error}"
+  },
+  "health": {
+    "badgeTitle": "Tandem: non riconosco più i post. Apri il feed e seleziona una card."
   }
 }

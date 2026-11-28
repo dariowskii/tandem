@@ -8,7 +8,7 @@ import { updatePersona } from '@/lib/persona';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
-import { getActiveProfile, secretsItem, settingsItem, statusItem } from '@/lib/settings';
+import { getActiveProfile, secretsItem, selectorHealthItem, settingsItem, statusItem } from '@/lib/settings';
 import { listInteractions, migrateLegacyAnswers, putInteraction, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 import { generateVariants, rateReply } from '@/lib/memory/training';
 import { synthesizeProfile } from '@/lib/memory/synthesis';
@@ -46,6 +46,14 @@ export default defineBackground(() => {
     }
   });
   void cleanupCollected();
+  // Pagina non più riconosciuta: «!» ambra sull'icona dell'estensione finché non si ricalibra.
+  const paintHealth = (state?: string) => {
+    void browser.action.setBadgeText({ text: state === 'broken' ? '!' : '' });
+    if (state === 'broken') void browser.action.setBadgeBackgroundColor({ color: '#915907' });
+    void browser.action.setTitle({ title: state === 'broken' ? t('diagnostics.health.badgeTitle') : 'Tandem' });
+  };
+  void selectorHealthItem.getValue().then((h) => paintHealth(h.state));
+  selectorHealthItem.watch((h) => paintHealth(h?.state));
   // Con un nuovo limite più stretto la pulizia parte subito, senza aspettare il timer.
   settingsItem.watch((next, prev) => {
     if (next?.collectedTtlHours !== prev?.collectedTtlHours) void cleanupCollected();

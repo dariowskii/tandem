@@ -68,5 +68,8 @@
     "updated": "Persona updated by the AI",
     "unchanged": "Persona unchanged: nothing new to add",
     "failed": "Persona update failed: {error}"
+  },
+  "health": {
+    "badgeTitle": "Tandem: posts are no longer recognized. Open the feed and select a card."
   }
 }

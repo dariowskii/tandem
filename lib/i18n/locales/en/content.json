@@ -153,5 +153,17 @@
     "slide": "Idea {n} of {total}",
     "prev": "Previous idea",
     "next": "Next idea"
+  },
+  "health": {
+    "title": "Posts are no longer recognized",
+    "text": "LinkedIn may have changed the page. Point me to a post in the feed and I'll work out how to read it again.",
+    "metaCards": {
+      "one": "I can see {count} card but can't read it.",
+      "other": "I can see {count} cards but can't read them."
+    },
+    "metaNone": "I can't find any post cards on the page.",
+    "select": "Select a card",
+    "later": "Later",
+    "close": "Close"
   }
 }
