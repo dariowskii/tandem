@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commentUrnFromKey } from '@/lib/comment-advice';
+import { adviceDraftsFor, commentUrnFromKey, type CommentAdvice } from '@/lib/comment-advice';
 import { readComment } from '@/entrypoints/linkedin.content/comment-advisor';
 
 // Struttura ricalcata da un commento in anteprima reale (nov 2026), contenuti inventati.
@@ -38,3 +38,18 @@ describe('commenti in anteprima', () => {
     });
   });
 });
+
+describe('bozze consigliate per un post', () => {
+  const a = (reply: string): CommentAdvice => ({ action: reply ? 'reply' : 'react', reaction: null, reason: '', reply, at: 0 });
+  const all = {
+    'urn:li:comment:(activity:111,1)': a('Risposta al commento 1'),
+    'urn:li:comment:(activity:111,2)': a(''),
+    'urn:li:comment:(activity:222,3)': a('Altro post'),
+  };
+  it('prende le risposte dei commenti dello stesso post, o del commento indicato', () => {
+    expect(adviceDraftsFor('urn:li:activity:111', undefined, all)).toEqual(['Risposta al commento 1']);
+    expect(adviceDraftsFor('token:abc', 'urn:li:comment:(activity:222,3)', all)).toEqual(['Altro post']);
+    expect(adviceDraftsFor('token:abc', undefined, all)).toEqual([]);
+  });
+});
+

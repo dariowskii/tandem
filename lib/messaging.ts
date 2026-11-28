@@ -13,7 +13,7 @@ export type BackgroundMessage =
   | { type: 'posts:status'; urns: string[] }
   | { type: 'posts:done'; urns: string[] }
   /** L'utente ha copiato una risposta per usarla: va nella libreria delle risposte. */
-  | { type: 'answer:used'; urn: string; text: string; via?: 'panel' | 'linkedin' }
+  | { type: 'answer:used'; urn: string; text: string; via?: 'panel' | 'linkedin'; /** Risposta a un commento in anteprima (il suo URN), se il box era il suo. */ commentUrn?: string }
   /** L'utente salva a mano una risposta come esempio di qualità. */
   | { type: 'answer:save'; urn: string; text: string }
   /** Reazione lasciata (o cambiata) su LinkedIn su un post tracciato. */

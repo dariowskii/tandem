@@ -5,6 +5,7 @@ import { normalizeProfile, type Relations } from '@/lib/profiles';
 import { classifyAuthor, manualRelation, personKey, RELATIONSHIP_LABELS, type PersonKind, type Relationship } from '@/lib/relationships';
 import { dbVersionItem, profilesItem, settingsItem } from '@/lib/settings';
 import { pipelineItem } from '@/lib/pipeline';
+import { commentUrnFromKey } from '@/lib/comment-advice';
 import type { RawPost } from '@/lib/types';
 import type { Reaction } from '@/lib/schema';
 import { cardToken } from '../extract';
@@ -523,7 +524,9 @@ export class BadgeManager {
     if (cx < box.left - 8 || cx > box.right + 8 || cy < box.top - 8 || cy > box.bottom + 48) return;
     const text = this.editorText(c.editor) || c.lastText;
     if (text.length < BadgeManager.MIN_COMMENT) return;
-    void sendToBackground({ type: 'answer:used', urn: entry.urn, text, via: 'linkedin' });
+    // Risposta a un commento in anteprima: il background la confronta con la risposta consigliata da Tandem.
+    const commentUrn = commentUrnFromKey(c.editor.closest('[componentkey^="replaceableComment"]')?.getAttribute('componentkey')) ?? undefined;
+    void sendToBackground({ type: 'answer:used', urn: entry.urn, text, via: 'linkedin', commentUrn });
     if (c.button) this.floating?.remove(c.button);
     entry.composer = null;
     const toast = document.createElement('div');

@@ -17,7 +17,7 @@ import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
 import { personKey } from '@/lib/relationships';
 import { trackPanels } from '@/lib/panel-presence';
-import { adviseComment } from '@/lib/comment-advice';
+import { adviceDraftsFor, adviseComment, commentAdviceItem } from '@/lib/comment-advice';
 import { buildInsights, type ProfileInsights } from '@/lib/insights';
 import { normalizeProfile } from '@/lib/profiles';
 
@@ -145,7 +145,7 @@ export default defineBackground(() => {
         break;
       case 'answer:used':
       case 'answer:save':
-        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel').then(afterInteraction);
+        void saveAnswer(msg.urn, msg.text, msg.type === 'answer:save', msg.type === 'answer:used' ? (msg.via ?? 'panel') : 'panel', msg.type === 'answer:used' ? msg.commentUrn : undefined).then(afterInteraction);
         break;
       case 'interaction:reaction':
         void onReaction(msg.urn, msg.reaction).then(afterInteraction);
@@ -285,10 +285,12 @@ async function afterInteraction(): Promise<void> {
   if (settings.memory?.autoSynthesis) await synthesizeProfile().catch((err: unknown) => logEvent('error', t('diagnostics.background.synthesisFailed', { message: err instanceof Error ? err.message : String(err) })));
 }
 
-async function saveAnswer(urn: string, text: string, curated: boolean, via: 'panel' | 'linkedin'): Promise<void> {
+async function saveAnswer(urn: string, text: string, curated: boolean, via: 'panel' | 'linkedin', commentUrn?: string): Promise<void> {
   const rec = await getPost(urn);
   if (!rec) return;
-  await recordText({ rec, text, profile: await getActiveProfile(), curated, via });
+  // Risposte suggerite da Tandem ai commenti di questo post: se il testo pubblicato viene da lì, è un commento derivato dall'AI.
+  const extraDrafts = via === 'linkedin' ? adviceDraftsFor(urn, commentUrn, await commentAdviceItem.getValue()) : [];
+  await recordText({ rec, text, profile: await getActiveProfile(), curated, via, extraDrafts });
 }
 
 async function badgeStatuses(urns: string[]): Promise<PostBadgeStatus[]> {

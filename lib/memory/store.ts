@@ -67,6 +67,8 @@ export async function recordText(params: {
   profile: Profile;
   curated: boolean;
   via: 'panel' | 'linkedin';
+  /** Altre bozze AI da considerare (es. risposte consigliate ai commenti del post). */
+  extraDrafts?: string[];
   now?: number;
 }): Promise<Interaction | null> {
   const text = params.text.trim();
@@ -75,7 +77,7 @@ export async function recordText(params: {
   const s = params.rec.suggestion;
   // La bozza di riferimento è l'originale o la sua traduzione nella lingua del post, quella più vicina al testo usato.
   const original = (s?.action === 'repost' ? s.repostText : s?.commentDraft) ?? null;
-  const candidates = [original, params.rec.translation?.text ?? null].filter((d): d is string => !!d?.trim());
+  const candidates = [original, params.rec.translation?.text ?? null, ...(params.extraDrafts ?? [])].filter((d): d is string => !!d?.trim());
   const aiDraft = candidates.sort((a, b) => editRatio(a, text) - editRatio(b, text))[0] ?? original;
   const ratio = editRatio(aiDraft, text);
   const origin = originFor({ curated: params.curated, via: params.via, ratio, hadDraft: !!aiDraft?.trim() });

@@ -124,6 +124,17 @@ What should the user do with this comment?`;
   return advice;
 }
 
+/**
+ * Risposte consigliate da Tandem per i commenti di un post: quella del
+ * commento indicato e quelle dei commenti dello stesso post (stesso ID attività).
+ */
+export function adviceDraftsFor(postUrn: string, commentUrn: string | undefined, all: Record<string, CommentAdvice>): string[] {
+  const activity = /^urn:li:(?:activity|ugcPost|share):(\d+)$/.exec(postUrn)?.[1];
+  return Object.entries(all)
+    .filter(([key, a]) => a.reply.trim() && (key === commentUrn || (activity && key.includes(`:${activity},`))))
+    .map(([, a]) => a.reply);
+}
+
 /** URN del commento dal componentkey di LinkedIn (replaceableComment_urn:li:comment:(activity:…,…)). */
 export function commentUrnFromKey(key: string | null | undefined): string | null {
   const m = /urn:li:comment:\((?:activity|ugcPost):\d+,\d+\)/.exec(key ?? '');

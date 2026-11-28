@@ -80,6 +80,16 @@ describe('archivio delle interazioni', () => {
     expect(i).toMatchObject({ type: 'comment', origin: 'handwritten', style: 'question', context: { author: 'Giulia', relation: 'lead', topics: ['.NET', 'architetture'], sentiment: 0.6 } });
   });
 
+  it('una risposta a un commento nata dal consiglio di Tandem conta come derivata dall’AI', async () => {
+    const draft = 'Sì: circa 40 ore al mese in meno. Ti racconto volentieri come l’abbiamo misurato.';
+    const used = (await recordText({ rec: rec(), text: draft, profile, curated: false, via: 'linkedin', extraDrafts: [draft] }))!;
+    expect(used).toMatchObject({ origin: 'ai_used', aiDraft: draft });
+    const edited = (await recordText({ rec: rec(), text: 'Sì: circa 40 ore al mese in meno. Te lo racconto volentieri.', profile, curated: false, via: 'linkedin', extraDrafts: [draft] }))!;
+    expect(edited.origin).toBe('ai_edited');
+    const other = (await recordText({ rec: rec(), text: 'Completamente diverso, scritto da me a mano.', profile, curated: false, via: 'linkedin', extraDrafts: [draft] }))!;
+    expect(other.origin).toBe('handwritten');
+  });
+
   it('non duplica lo stesso testo: conta gli usi e tiene l’origine più forte', async () => {
     await recordText({ rec: rec(), text: 'Ottimo punto!', profile, curated: false, via: 'panel' });
     await recordText({ rec: rec(), text: ' ottimo  punto! ', profile, curated: false, via: 'panel' });
