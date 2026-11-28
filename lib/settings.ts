@@ -23,6 +23,8 @@ export interface Settings {
   analysisMode: 'manual' | 'auto';
   /** Badge animati sulle card dei post catturati (modificano il DOM di LinkedIn). */
   pageBadges: boolean;
+  /** Colonna destra di LinkedIn: sempre visibile, nascosta con il pannello Tandem aperto, o sempre nascosta. */
+  rightRail: 'show' | 'panel' | 'hide';
   /** Risposte passate da mostrare al modello per ogni post (0 = nessuna). */
   examplesPerPost: number;
   /** Ricerca semantica (RAG locale) sugli esempi: opzionale, con ripiego sulla lessicale. */
@@ -100,6 +102,7 @@ export const DEFAULT_SETTINGS: Settings = {
   batchSize: 6,
   analysisMode: 'manual',
   pageBadges: true,
+  rightRail: 'show',
   examplesPerPost: 3,
   memory: DEFAULT_MEMORY,
   uiLanguage: 'auto',
@@ -113,7 +116,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** Impostazioni (senza chiavi): solo storage.local, mai sync. */
 export const settingsItem = storage.defineItem<Settings>('local:settings', {
   fallback: DEFAULT_SETTINGS,
-  version: 9,
+  version: 10,
   migrations: {
     // v2: provider "Claude Code (locale)"; aggiunge i provider mancanti con i default.
     2: (old: Settings): Settings => ({ ...old, providers: { ...DEFAULT_SETTINGS.providers, ...old.providers } }),
@@ -131,6 +134,8 @@ export const settingsItem = storage.defineItem<Settings>('local:settings', {
     8: (old: Settings): Settings => ({ ...old, images: old.images ?? { send: false, perPost: 2 } }),
     // v9: pulizia automatica dei raccolti non analizzati dopo 24 ore.
     9: (old: Settings): Settings => ({ ...old, collectedTtlHours: old.collectedTtlHours ?? 24 }),
+    // v10: colonna destra di LinkedIn sempre visibile (si può nascondere dalle impostazioni).
+    10: (old: Settings): Settings => ({ ...old, rightRail: old.rightRail ?? 'show' }),
   },
 });
 

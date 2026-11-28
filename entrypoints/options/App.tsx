@@ -886,6 +886,22 @@ function Privacy() {
               </span>
             </span>
           </label>
+          <fieldset className="flex flex-col gap-1.5 border-t border-neutral-200 pt-3 text-[13px] dark:border-neutral-800">
+            <legend className="sr-only">{t('options.privacy.rail')}</legend>
+            <span className="font-medium" aria-hidden="true">{t('options.privacy.rail')}</span>
+            <span className="-mt-1 mb-1 text-xs text-neutral-500">{t('options.privacy.railHint')}</span>
+            {(['show', 'panel', 'hide'] as const).map((mode) => (
+              <label key={mode} className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="rightRail"
+                  checked={(settings.rightRail ?? 'show') === mode}
+                  onChange={() => void setSettings({ ...settings, rightRail: mode })}
+                />
+                {t(`options.privacy.railMode.${mode}`)}
+              </label>
+            ))}
+          </fieldset>
         </Card>
       )}
       <Card>

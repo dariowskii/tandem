@@ -16,6 +16,7 @@ import { indexAll } from '@/lib/memory/rag';
 import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
 import { personKey } from '@/lib/relationships';
+import { trackPanels } from '@/lib/panel-presence';
 import { buildInsights, type ProfileInsights } from '@/lib/insights';
 import { normalizeProfile } from '@/lib/profiles';
 
@@ -26,6 +27,7 @@ const CLEANUP_ALARM = 'tandem-cleanup';
 export default defineBackground(() => {
   // Lingua dei messaggi generati qui (errori, diagnostica, notifiche).
   void initI18n();
+  trackPanels();
   // Il click sull'icona apre il pannello: side panel su Chromium, sidebar su Firefox.
   if (import.meta.env.FIREFOX) {
     browser.action.onClicked.addListener(() => {

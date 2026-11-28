@@ -196,7 +196,14 @@
     "point3": "Tandem non pubblica, non commenta e non reagisce mai al posto tuo.",
     "point4": "Le API key sono salvate in locale e non vengono sincronizzate tra dispositivi.",
     "cleared": "Dati cancellati",
-    "clear": "Cancella post e suggerimenti"
+    "clear": "Cancella post e suggerimenti",
+    "rail": "Colonna destra di LinkedIn",
+    "railHint": "Con il pannello Tandem aperto il feed si stringe: nascondendo la colonna destra (notizie, rompicapo…) il feed torna largo. Tandem la nasconde con un'animazione e la rimette com'era.",
+    "railMode": {
+      "show": "Sempre visibile",
+      "panel": "Nascondi quando il pannello Tandem è aperto",
+      "hide": "Nascondi sempre"
+    }
   },
   "images": {
     "label": "Analizza anche le immagini dei post",

@@ -196,7 +196,14 @@
     "point3": "Tandem never posts, comments or reacts on your behalf.",
     "point4": "API keys are stored locally and are not synced across devices.",
     "cleared": "Data deleted",
-    "clear": "Delete posts and suggestions"
+    "clear": "Delete posts and suggestions",
+    "rail": "LinkedIn's right column",
+    "railHint": "With the Tandem panel open the feed gets narrow: hiding the right column (news, puzzles…) gives it room again. Tandem hides it with an animation and puts it back as it was.",
+    "railMode": {
+      "show": "Always visible",
+      "panel": "Hide while the Tandem panel is open",
+      "hide": "Always hide"
+    }
   },
   "images": {
     "label": "Also analyze post images",

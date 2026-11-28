@@ -10,6 +10,7 @@ import { PastCommentScanner } from './past';
 import { ComposerIdeas } from './composer-ideas';
 import { HealthBubble } from './health-bubble';
 import { ProfileInsightsSection } from './profile-insights';
+import { RightRail } from './right-rail';
 
 /** Pagina con i tuoi commenti (Attività → Commenti). */
 const ACTIVITY_RE = /^\/in\/[^/]+\/recent-activity\/comments/;
@@ -135,6 +136,10 @@ export default defineContentScript({
       }
     };
 
+    // Colonna destra di LinkedIn nascosta (con il pannello aperto o sempre), se l'utente lo chiede.
+    const rail = new RightRail();
+    rail.start();
+
     // Idee per un post nel box «Crea post», su qualunque pagina di LinkedIn.
     const ideas = new ComposerIdeas();
     ideas.start();
@@ -160,6 +165,7 @@ export default defineContentScript({
     ctx.onInvalidated(() => {
       clearTimeout(recheck);
       insights?.section.stop();
+      rail.stop();
       unwatch();
       unwatchHealth?.();
       bubble?.hide();
