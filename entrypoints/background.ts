@@ -8,13 +8,15 @@ import { updatePersona } from '@/lib/persona';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
-import { getActiveProfile, secretsItem, selectorHealthItem, settingsItem, statusItem } from '@/lib/settings';
+import { getActiveProfile, profilesItem, secretsItem, selectorHealthItem, settingsItem, statusItem } from '@/lib/settings';
 import { listInteractions, migrateLegacyAnswers, putInteraction, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 import { generateVariants, rateReply } from '@/lib/memory/training';
 import { synthesizeProfile } from '@/lib/memory/synthesis';
 import { indexAll } from '@/lib/memory/rag';
 import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
+import { personKey } from '@/lib/relationships';
+import { normalizeProfile } from '@/lib/profiles';
 
 const FLUSH_ALARM = 'tandem-flush';
 /** Pulizia dei raccolti mai analizzati, ogni 30 minuti. */
@@ -145,6 +147,9 @@ export default defineBackground(() => {
           for (const u of msg.commentUrns) if (all[u]) all[u] = { ...all[u]!, status: 'ignored' };
           await pastCommentsItem.setValue(all);
         });
+        break;
+      case 'person:tag':
+        void tagPerson(msg.url, msg.name, msg.kind);
         break;
       case 'memory:reindex':
         void indexAll();
@@ -330,4 +335,22 @@ async function onPostsCaptured(posts: import('@/lib/types').RawPost[]): Promise<
   if (analysisMode !== 'auto') return;
   await enqueue(toAnalyze);
   void flush();
+}
+
+/** Etichetta a mano una persona nel profilo attivo (null = torna alle regole). I post già analizzati non vengono rifatti. */
+async function tagPerson(url: string, name: string, kind: import('@/lib/relationships').PersonKind | null): Promise<void> {
+  const key = personKey(url);
+  if (!key) return;
+  const active = await getActiveProfile();
+  const profiles = await profilesItem.getValue();
+  await profilesItem.setValue(
+    profiles.map((raw) => {
+      if (raw.id !== active.id) return raw;
+      const p = normalizeProfile(raw);
+      const people = { ...p.relations.people };
+      if (kind) people[key] = { name: name.slice(0, 120), kind, at: Date.now() };
+      else delete people[key];
+      return { ...p, relations: { ...p.relations, people } };
+    }),
+  );
 }

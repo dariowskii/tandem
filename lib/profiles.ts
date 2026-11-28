@@ -16,6 +16,11 @@ export const RelationsSchema = z.object({
   targetIndustries: z.array(z.string()).default([]),
   /** Persone da seguire con attenzione (partner, influencer, prospect caldi). */
   watchlist: z.array(z.string()).default([]),
+  /**
+   * Persone etichettate a mano (dalla toolbar sull'avatar), per URL del profilo
+   * normalizzato (vedi `personKey`). Vincono sulle regole: `none` toglie l'etichetta.
+   */
+  people: z.record(z.string(), z.object({ name: z.string(), kind: z.enum(['colleague', 'competitor', 'watch', 'lead', 'none']), at: z.number().default(0) })).default({}),
   /** Regole di ingaggio. */
   amplifyColleagues: z.boolean().default(true),
   noRepostCompetitors: z.boolean().default(true),

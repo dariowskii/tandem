@@ -165,5 +165,13 @@
     "select": "Select a card",
     "later": "Later",
     "close": "Close"
+  },
+  "person": {
+    "aria": "Relationship with {name}",
+    "hint": "How do you know them?",
+    "auto": "· detected automatically",
+    "manual": "· set by you",
+    "autoTitle": "Detected by your profile rules: click to confirm",
+    "none": "None"
   }
 }

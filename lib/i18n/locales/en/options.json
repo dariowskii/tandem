@@ -81,7 +81,14 @@
     "watchlistPh": "Full name",
     "watchlistHelp": "Partners, influencers, warm prospects: the AI prefers to comment.",
     "amplify": "Always support colleagues (repost or react)",
-    "noRepost": "Never repost competitors"
+    "noRepost": "Never repost competitors",
+    "people": {
+      "one": "{count} person tagged from the feed",
+      "other": "{count} people tagged from the feed"
+    },
+    "peopleNone": "no relationship",
+    "peopleRemove": "Remove the tag from {name}",
+    "peopleHelp": "Hover over an author's avatar in the feed to tag them. These choices override the rules above."
   },
   "profiles": {
     "title": "Profiles",

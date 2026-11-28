@@ -165,5 +165,13 @@
     "select": "Seleziona una card",
     "later": "Più tardi",
     "close": "Chiudi"
+  },
+  "person": {
+    "aria": "Relazione con {name}",
+    "hint": "Che relazione hai?",
+    "auto": "· rilevato in automatico",
+    "manual": "· scelto da te",
+    "autoTitle": "Rilevato dalle regole del profilo: clicca per confermarlo",
+    "none": "Nessuna"
   }
 }

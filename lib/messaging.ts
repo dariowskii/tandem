@@ -28,6 +28,8 @@ export type BackgroundMessage =
   | { type: 'past:found'; items: Omit<import('./past-comments').PastComment, 'status' | 'foundAt'>[] }
   | { type: 'past:save'; commentUrns: string[] }
   | { type: 'past:ignore'; commentUrns: string[] }
+  /** Etichetta a mano dell'autore di un post (null = torna alle regole). */
+  | { type: 'person:tag'; url: string; name: string; kind: import('./relationships').PersonKind | null }
   | { type: 'draft:translate'; urn: string; revert?: boolean }
   | { type: 'embedder:progress'; model: string; loaded: number; total: number }
   | { type: 'train:rate'; urn: string; text: string; style?: string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; variant?: boolean };

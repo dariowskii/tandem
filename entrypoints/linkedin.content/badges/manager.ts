@@ -2,12 +2,13 @@ import { t } from '@/lib/i18n';
 import type { PostBadgeStatus } from '@/lib/messaging';
 import { sendToBackground } from '@/lib/messaging';
 import { normalizeProfile, type Relations } from '@/lib/profiles';
-import { classifyAuthor, RELATIONSHIP_LABELS, type Relationship } from '@/lib/relationships';
+import { classifyAuthor, manualRelation, personKey, RELATIONSHIP_LABELS, type PersonKind, type Relationship } from '@/lib/relationships';
 import { dbVersionItem, profilesItem, settingsItem } from '@/lib/settings';
 import { pipelineItem } from '@/lib/pipeline';
 import type { RawPost } from '@/lib/types';
 import type { Reaction } from '@/lib/schema';
 import { cardToken } from '../extract';
+import { avatarRadius, findAvatar } from './avatar';
 import { FloatingLayer } from './floating';
 import { BADGE_CSS, MARK_SVG } from './styles';
 import { themed, watchTheme } from '../theme';
@@ -80,6 +81,9 @@ interface Entry {
   phaseSince: number;
   phaseQueue: Phase[];
   phaseTimer: number | undefined;
+  /** Link dell'avatar dell'autore (se trovato) e anello che lo circonda. */
+  avatar: HTMLElement | null;
+  avRing: HTMLElement;
 }
 
 type Phase = NonNullable<PostBadgeStatus['phase']>;
@@ -113,6 +117,13 @@ export class BadgeManager {
   /** LinkedIn in tema scuro. */
   private dark = false;
   private openPop: Entry | null = null;
+  /** Toolbar della relazione, aperta passando sopra l'avatar dell'autore. */
+  private bar: { el: HTMLElement; entry: Entry } | null = null;
+  private barOpenTimer: number | undefined;
+  private barCloseTimer: number | undefined;
+  private byAvatar = new WeakMap<Element, Entry>();
+  /** Relazioni senza le persone etichettate: se cambiano, si ridisegna tutto. */
+  private relationsSig = '';
 
   async start(): Promise<void> {
     const loadRelations = async () => {
@@ -120,14 +131,21 @@ export class BadgeManager {
       this.relations = normalizeProfile(profiles.find((p) => p.id === settings.activeProfileId) ?? profiles[0]).relations;
       this.enabled = settings.pageBadges !== false;
       if (!this.enabled) this.clear();
-      this.redrawAll(true);
+      // Etichettare una persona cambia solo le sue card: niente ridisegno completo.
+      const sig = JSON.stringify({ ...this.relations, people: null });
+      this.redrawAll(sig !== this.relationsSig);
+      this.relationsSig = sig;
+      this.fillBar();
     };
     this.floating = new FloatingLayer(CSS);
     this.unwatch.push(
       watchTheme((dark) => {
         this.dark = dark;
         this.floating?.root.classList.toggle('li-dark', dark);
-        for (const e of this.entries.values()) e.wrap.classList.toggle('li-dark', dark);
+        for (const e of this.entries.values()) {
+          e.wrap.classList.toggle('li-dark', dark);
+          e.avRing.classList.toggle('li-dark', dark);
+        }
       }),
     );
     await loadRelations();
@@ -155,13 +173,17 @@ export class BadgeManager {
     // Click fuori (o Esc) chiude il popover aperto.
     const onOutside = (e: Event) => {
       const open = this.openPop;
+      if (this.bar && !this.floating?.contains(e.target, e.composedPath())) this.closeBar();
       if (!open) return;
       const path = e.composedPath();
       if (path.includes(open.host) || this.floating?.contains(e.target, path)) return;
       this.closePop();
     };
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') this.closePop();
+      if (e.key === 'Escape') {
+        this.closePop();
+        this.closeBar();
+      }
     };
     document.addEventListener('pointerdown', onOutside, true);
     document.addEventListener('keydown', onEsc, true);
@@ -174,7 +196,10 @@ export class BadgeManager {
     const onInput = (e: Event) => this.onComposerInput(e);
     const onClick = (e: MouseEvent) => this.onComposerSubmit(e);
     const onReaction = (e: MouseEvent) => this.onReactionClick(e);
-    const onHover = (e: PointerEvent) => this.trackReactionHover(e);
+    const onHover = (e: PointerEvent) => {
+      this.trackReactionHover(e);
+      this.onAvatarHover(e);
+    };
     document.addEventListener('input', onInput, true);
     document.addEventListener('click', onClick, true);
     document.addEventListener('click', onReaction, true);
@@ -536,7 +561,11 @@ export class BadgeManager {
     const companions = document.createElement('span');
     companions.className = 'companions';
     wrap.append(companions, pill);
-    root.append(style, wrap);
+    // Anello sull'avatar dell'autore: il post è agganciato (colore = relazione).
+    const avRing = document.createElement('span');
+    avRing.className = this.dark ? 'av-ring li-dark' : 'av-ring';
+    avRing.setAttribute('aria-hidden', 'true');
+    root.append(style, wrap, avRing);
 
     // Nessun evento del badge deve arrivare alla card (che aprirebbe il post).
     for (const type of ['click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown']) {
@@ -544,7 +573,7 @@ export class BadgeManager {
     }
     pill.addEventListener('click', () => this.togglePop(entry));
 
-    const entry: Entry = { composer: null, wrap, companions, ring: null, coach: null, coachTimer: undefined, coachShown: false, urn: post.urn, token: cardToken(card), post, card, host, pill, pop, status: null, drawn: '', celebrated: false, phase: null, phaseSince: 0, phaseQueue: [], phaseTimer: undefined };
+    const entry: Entry = { composer: null, wrap, companions, ring: null, coach: null, coachTimer: undefined, coachShown: false, urn: post.urn, token: cardToken(card), post, card, host, pill, pop, status: null, drawn: '', celebrated: false, phase: null, phaseSince: 0, phaseQueue: [], phaseTimer: undefined, avatar: null, avRing };
     this.entries.set(post.urn, entry);
     if (entry.token) this.byToken.set(entry.token, post.urn);
     this.mount(entry, card);
@@ -572,6 +601,7 @@ export class BadgeManager {
    * card (indipendente dalla lingua dell'interfaccia).
    */
   private place(entry: Entry): void {
+    this.placeRing(entry);
     const card = entry.card.getBoundingClientRect();
     const origin = entry.host.getBoundingClientRect();
     if (!card.width) return;
@@ -600,6 +630,7 @@ export class BadgeManager {
 
   private clear(): void {
     this.closePop();
+    this.closeBar();
     for (const e of this.entries.values()) {
       this.hideCoach(e, false);
       if (e.composer?.button) this.floating?.remove(e.composer.button);
@@ -639,6 +670,7 @@ export class BadgeManager {
   }
 
   private relation(entry: Entry): Relationship {
+    if (manualRelation(entry.post, this.relations) === 'none') return 'other';
     const tag = classifyAuthor(entry.post, this.relations);
     if (tag) return tag.kind;
     const a = entry.status?.audience;
@@ -677,6 +709,7 @@ export class BadgeManager {
   }
 
   private draw(entry: Entry): void {
+    this.paintRing(entry);
     const s = entry.status;
     // Prima apertura durante un'analisi: la fase arriva con lo stato.
     if (s?.state === 'pending' && s.phase && !entry.phase && !entry.phaseQueue.length) {
@@ -849,6 +882,171 @@ export class BadgeManager {
       if (cls === 'signal' && entry.status?.leadSignal) m.title = entry.status.leadSignal;
       entry.companions.append(m);
     });
+  }
+
+  // ------------------------------------------------------------ avatar
+
+  /** Allinea l'anello all'avatar dell'autore (stessa ancora del badge: nessuno stile della pagina toccato). */
+  private placeRing(entry: Entry): void {
+    const avatar = findAvatar(entry.card, entry.post, entry.host);
+    if (entry.avatar !== avatar) {
+      if (entry.avatar) this.byAvatar.delete(entry.avatar);
+      if (avatar) this.byAvatar.set(avatar, entry);
+      entry.avatar = avatar;
+    }
+    // La foto (figure) dà la forma esatta; il link può essere più largo o inline.
+    const r = (avatar?.querySelector('figure') ?? avatar)?.getBoundingClientRect();
+    if (!avatar || !r?.width) {
+      entry.avRing.classList.remove('on');
+      return;
+    }
+    const o = entry.host.getBoundingClientRect();
+    const OFF = 4; // 2px di spazio + 2px di bordo
+    const ring = entry.avRing;
+    ring.style.left = `${Math.round(r.left - o.left - OFF)}px`;
+    ring.style.top = `${Math.round(r.top - o.top - OFF)}px`;
+    ring.style.width = `${Math.round(r.width + OFF * 2)}px`;
+    ring.style.height = `${Math.round(r.height + OFF * 2)}px`;
+    ring.style.borderRadius = avatarRadius(avatar, r.width, OFF);
+    this.paintRing(entry);
+    if (!ring.classList.contains('on')) requestAnimationFrame(() => ring.classList.add('on'));
+  }
+
+  private paintRing(entry: Entry): void {
+    const ring = entry.avRing;
+    const relation = this.relation(entry);
+    for (const k of ['lead', 'colleague', 'competitor', 'watch']) ring.classList.toggle(k, relation === k);
+    ring.classList.toggle('manual', !!manualRelation(entry.post, this.relations));
+  }
+
+  private onAvatarHover(e: PointerEvent): void {
+    if (!this.enabled || e.pointerType === 'touch') return;
+    // Sopra i nostri elementi flottanti la toolbar gestisce da sé entrata e uscita.
+    if (this.floating?.contains(e.target, e.composedPath())) return;
+    const a = e.target instanceof Element ? e.target.closest('a') : null;
+    const entry = a ? this.byAvatar.get(a) : undefined;
+    if (entry && entry.avatar === a) {
+      this.cancelBarClose();
+      if (this.bar?.entry === entry) return;
+      clearTimeout(this.barOpenTimer);
+      this.barOpenTimer = window.setTimeout(() => this.openBar(entry), this.bar ? 60 : 320);
+    } else {
+      clearTimeout(this.barOpenTimer);
+      this.scheduleBarClose();
+    }
+  }
+
+  private cancelBarClose(): void {
+    clearTimeout(this.barCloseTimer);
+    this.barCloseTimer = undefined;
+  }
+
+  private scheduleBarClose(): void {
+    if (!this.bar || this.barCloseTimer) return;
+    this.barCloseTimer = window.setTimeout(() => {
+      this.barCloseTimer = undefined;
+      this.closeBar();
+    }, 380);
+  }
+
+  private closeBar(): void {
+    clearTimeout(this.barOpenTimer);
+    this.cancelBarClose();
+    const bar = this.bar;
+    if (!bar) return;
+    this.bar = null;
+    bar.el.classList.add('out');
+    window.setTimeout(() => this.floating?.remove(bar.el), 140);
+  }
+
+  private openBar(entry: Entry): void {
+    if (this.bar) this.floating?.remove(this.bar.el);
+    this.bar = null;
+    const avatar = entry.avatar;
+    if (!avatar?.isConnected || !this.floating) return;
+    const el = document.createElement('div');
+    el.className = this.dark ? 'pbar li-dark' : 'pbar';
+    el.setAttribute('role', 'toolbar');
+    el.setAttribute('aria-label', t('content.person.aria', { name: entry.post.authorName }));
+    el.addEventListener('pointerenter', () => this.cancelBarClose());
+    el.addEventListener('pointerleave', () => this.scheduleBarClose());
+    this.bar = { el, entry };
+    this.fillBar();
+    this.floating.add(el, {
+      anchor: avatar.querySelector('figure') ?? avatar,
+      place: (node, r, view) => {
+        const GAP = 8;
+        let top = r.top - node.offsetHeight - GAP;
+        const below = top < view.top + 4;
+        if (below) top = r.bottom + GAP;
+        node.classList.toggle('below', below);
+        node.style.top = `${Math.round(top)}px`;
+        node.style.left = `${Math.round(Math.max(8, Math.min(r.left - 8, view.width - node.offsetWidth - 8)))}px`;
+      },
+      onRemove: () => {
+        if (this.bar?.el === el) this.bar = null;
+      },
+    });
+  }
+
+  /** Contenuto della toolbar: nome, relazione attuale e scelte. */
+  private fillBar(popKind?: string): void {
+    const bar = this.bar;
+    if (!bar) return;
+    const { el, entry } = bar;
+    const manual = manualRelation(entry.post, this.relations);
+    const current = this.relation(entry);
+
+    const head = document.createElement('div');
+    head.className = 'pb-head';
+    const mark = document.createElement('span');
+    mark.className = 'pb-mark';
+    mark.innerHTML = MARK_SVG; // costante nostra
+    const name = document.createElement('span');
+    name.className = 'pb-name';
+    name.textContent = entry.post.authorName;
+    const hint = document.createElement('span');
+    hint.className = 'pb-hint';
+    hint.textContent =
+      manual && manual !== 'none' ? t('content.person.manual') : current !== 'other' ? t('content.person.auto') : t('content.person.hint');
+    head.append(mark, name, hint);
+
+    const chips = document.createElement('div');
+    chips.className = 'pb-chips';
+    const chip = (kind: PersonKind, label: string, pressed: boolean, auto: boolean, next: PersonKind | null) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `pb-chip ${kind}${auto ? ' auto' : ''}${popKind === kind ? ' pop' : ''}`;
+      b.setAttribute('aria-pressed', String(pressed));
+      if (auto) b.title = t('content.person.autoTitle');
+      const dot = document.createElement('i');
+      const text = document.createElement('span');
+      text.textContent = label;
+      b.append(dot, text);
+      b.addEventListener('click', () => this.tagPerson(entry, next, kind));
+      chips.append(b);
+    };
+    for (const kind of ['lead', 'colleague', 'competitor', 'watch'] as const) {
+      const pressed = current === kind;
+      // Scelta già fatta a mano: un secondo clic la toglie (si torna alle regole).
+      chip(kind, RELATIONSHIP_LABELS[kind], pressed, pressed && manual !== kind, manual === kind ? null : kind);
+    }
+    chip('none', t('content.person.none'), manual === 'none', false, manual === 'none' ? null : 'none');
+    el.replaceChildren(head, chips);
+  }
+
+  /** Salva l'etichetta e aggiorna subito anelli e toolbar (la conferma arriva dal profilo salvato). */
+  private tagPerson(entry: Entry, kind: PersonKind | null, clicked: string): void {
+    const url = entry.post.authorUrl;
+    const key = personKey(url);
+    if (!url || !key) return;
+    const people = { ...this.relations.people };
+    if (kind) people[key] = { name: entry.post.authorName, kind, at: Date.now() };
+    else delete people[key];
+    this.relations = { ...this.relations, people };
+    for (const e of this.entries.values()) if (personKey(e.post.authorUrl) === key) this.draw(e);
+    this.fillBar(clicked);
+    void sendToBackground({ type: 'person:tag', url, name: entry.post.authorName, kind }).catch(() => undefined);
   }
 
   // ------------------------------------------------------------ guida

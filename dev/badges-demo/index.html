@@ -1,6 +1,7 @@
 <!doctype html><meta charset=utf-8><title>Badge demo</title><style>body{margin:0;background:#f4f2ee;font:14px system-ui;color:#191919}main{max-width:560px;margin:24px auto}
 [role=list]>div{background:#fff;border-radius:10px;border:1px solid #e0dfdc;padding:16px;margin-bottom:12px;min-height:120px}
 p{margin:6px 0}a{color:inherit;text-decoration:none}svg,img{width:40px;height:40px;background:#dbe4ee;border-radius:50%;display:inline-block}
+figure.av{margin:0;width:48px;height:48px;border-radius:50%;background:#dbe4ee;display:inline-block}figure.av.co{border-radius:4px}figure.av.sm{width:24px;height:24px}
 button{border:0;background:none;color:#666}[data-testid=expandable-text-box]{display:block;margin:10px 0}
 @media (prefers-color-scheme: dark){body{background:#000;color:#eee}[role=list]>div{background:#1b1f23;border-color:#333}}</style><!-- Struttura ricalcata dal feed SDUI reale (nov 2026), contenuti inventati. -->
 <main id="workspace">
@@ -11,11 +12,11 @@ button{border:0;background:none;color:#666}[data-testid=expandable-text-box]{dis
   <div role="listitem" componentkey="update-card-focusAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1FeedType_MAIN_FEED_RELEVANCE">
     <div>
       <span>Post nel feed</span>
-      <a href="https://www.linkedin.com/in/anna-neri/"><svg aria-label="Visualizza il profilo di Anna Neri"></svg></a>
+      <a href="https://www.linkedin.com/in/anna-neri/"><figure class="av sm"><svg aria-label="Visualizza il profilo di Anna Neri" style="display:none"></svg></figure></a>
       <p><span><a href="https://www.linkedin.com/in/anna-neri/" aria-label="Visualizza il profilo di Anna Neri"><strong>Anna Neri</strong></a> ha aggiunto un commento</span></p>
       <button aria-label="Apri il menu dei controlli per il post di Luca Bruni"></button>
       <div>
-        <a href="https://www.linkedin.com/in/luca-bruni/"><svg aria-label="Visualizza il profilo di Luca Bruni"></svg></a>
+        <a href="https://www.linkedin.com/in/luca-bruni/"><figure class="av"><svg aria-label="Visualizza il profilo di Luca Bruni" style="display:none"></svg></figure></a>
         <div>
           <div>
             <a href="https://www.linkedin.com/in/luca-bruni/?miniProfileUrn=x">
@@ -40,7 +41,7 @@ button{border:0;background:none;color:#666}[data-testid=expandable-text-box]{dis
   <!-- 2: azienda, post sponsorizzato -->
   <div role="listitem" componentkey="update-card-focusBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB2FeedType_MAIN_FEED_RELEVANCE">
     <div>
-      <a href="https://www.linkedin.com/company/acme/"><img alt=""></a>
+      <a href="https://www.linkedin.com/company/acme/"><figure class="av co"></figure></a>
       <div>
         <div><a href="https://www.linkedin.com/company/acme/"><div><p><span>Acme Cloud</span></p></div></a></div>
         <p><span>12.345 follower</span></p>
@@ -53,7 +54,7 @@ button{border:0;background:none;color:#666}[data-testid=expandable-text-box]{dis
   <!-- 3: persona senza contesto, URN solo nel payload RSC -->
   <div role="listitem" componentkey="update-card-focusCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC3FeedType_MAIN_FEED_RELEVANCE">
     <div>
-      <a href="https://www.linkedin.com/in/giulia-verdi/"><svg></svg></a>
+      <a href="https://www.linkedin.com/in/giulia-verdi/"><figure class="av"></figure></a>
       <div>
         <div><a href="https://www.linkedin.com/in/giulia-verdi/"><div><p><span>Giulia Verdi</span></p><p><span>• 1°</span></p></div></a></div>
         <p><span>CTO @ Fintech</span></p>

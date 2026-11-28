@@ -49,12 +49,35 @@ function findTerm(haystack: string, terms: string[]): string | null {
   return null;
 }
 
+export type PersonKind = Relations['people'][string]['kind'];
+
+/** Chiave stabile di un profilo LinkedIn: percorso dell'URL, minuscolo e senza barra finale. */
+export function personKey(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const path = decodeURIComponent(new URL(url, 'https://www.linkedin.com').pathname).toLowerCase().replace(/\/+$/, '');
+    return /^\/(in|company|showcase|school)\/[^/]+$/.test(path) ? path : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Etichetta data a mano dall'utente a questa persona, se c'è. */
+export function manualRelation(post: Pick<RawPost, 'authorUrl'>, relations: Relations): PersonKind | null {
+  const key = personKey(post.authorUrl);
+  return (key && relations.people?.[key]?.kind) || null;
+}
+
 /**
  * Classificazione deterministica dell'autore dal nome e dalla headline, prima
  * di qualsiasi chiamata AI: utile per scegliere cosa analizzare e passata al
- * modello come contesto. Priorità: collega > competitor > da seguire > lead.
+ * modello come contesto. Priorità: etichetta a mano > collega > competitor > da seguire > lead.
  */
-export function classifyAuthor(post: Pick<RawPost, 'authorName' | 'authorHeadline'>, relations: Relations): RelationTag | null {
+export function classifyAuthor(post: Pick<RawPost, 'authorName' | 'authorHeadline' | 'authorUrl'>, relations: Relations): RelationTag | null {
+  // Etichetta data a mano: vince sulle regole («none» le spegne).
+  const manual = manualRelation(post, relations);
+  if (manual) return manual === 'none' ? null : { kind: manual, match: post.authorName };
+
   const name = post.authorName ?? '';
   const headline = post.authorHeadline ?? '';
   const both = `${name} | ${headline}`;
@@ -82,5 +105,5 @@ export function classifyAuthor(post: Pick<RawPost, 'authorName' | 'authorHeadlin
 
 export function hasRelations(profile: Profile): boolean {
   const r = profile.relations;
-  return [r.myCompany, r.colleagues, r.competitors, r.targetCompanies, r.targetRoles, r.targetIndustries, r.watchlist].some((l) => l.some((x) => x.trim()));
+  return Object.keys(r.people ?? {}).length > 0 || [r.myCompany, r.colleagues, r.competitors, r.targetCompanies, r.targetRoles, r.targetIndustries, r.watchlist].some((l) => l.some((x) => x.trim()));
 }

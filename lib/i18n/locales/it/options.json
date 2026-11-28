@@ -81,7 +81,14 @@
     "watchlistPh": "Nome e cognome",
     "watchlistHelp": "Partner, influencer, prospect caldi: l’AI preferisce commentare.",
     "amplify": "Sostieni sempre i colleghi (ricondividi o reagisci)",
-    "noRepost": "Non ricondividere mai i competitor"
+    "noRepost": "Non ricondividere mai i competitor",
+    "people": {
+      "one": "{count} persona etichettata dal feed",
+      "other": "{count} persone etichettate dal feed"
+    },
+    "peopleNone": "nessuna relazione",
+    "peopleRemove": "Togli l'etichetta a {name}",
+    "peopleHelp": "Passa col mouse sull'avatar di un autore nel feed per etichettarlo. Queste scelte vincono sulle regole qui sopra."
   },
   "profiles": {
     "title": "Profili",

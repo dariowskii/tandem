@@ -137,17 +137,17 @@ export const BADGE_CSS = `
   color: var(--mc); background: var(--mb); box-shadow: inset 0 0 0 1px var(--mr);
   animation: slidein .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay: calc(var(--i, 0) * 90ms);
 }
-.mini.lead { --mc: #004182; --mb: #dce6f1; --mr: #b6cee8; }
-.mini.colleague { --mc: #01754f; --mb: #daebd1; --mr: #b4d8a6; }
-.mini.competitor { --mc: #b24020; --mb: #fce2ba; --mr: #f5c48a; }
-.mini.watch { --mc: #715e86; --mb: #ece6f3; --mr: #d5cae3; }
+.mini.lead, .pb-chip.lead { --mc: #004182; --mb: #dce6f1; --mr: #b6cee8; }
+.mini.colleague, .pb-chip.colleague { --mc: #01754f; --mb: #daebd1; --mr: #b4d8a6; }
+.mini.competitor, .pb-chip.competitor { --mc: #b24020; --mb: #fce2ba; --mr: #f5c48a; }
+.mini.watch, .pb-chip.watch { --mc: #715e86; --mb: #ece6f3; --mr: #d5cae3; }
 .mini.signal { --mc: #915907; --mb: #fcf0d8; --mr: #f3d8a3; }
 .mini.repost { --mc: rgba(0,0,0,.6); --mb: #fff; --mr: #d9d9d9; }
 @media (prefers-color-scheme: dark) {
-  .mini.lead { --mc: #71b7fb; --mb: rgba(113,183,251,.12); --mr: rgba(113,183,251,.35); }
-  .mini.colleague { --mc: #7fc15e; --mb: rgba(127,193,94,.12); --mr: rgba(127,193,94,.35); }
-  .mini.competitor { --mc: #f5987e; --mb: rgba(245,152,126,.12); --mr: rgba(245,152,126,.35); }
-  .mini.watch { --mc: #c4b0dc; --mb: rgba(196,176,220,.12); --mr: rgba(196,176,220,.35); }
+  .mini.lead, .pb-chip.lead { --mc: #71b7fb; --mb: rgba(113,183,251,.12); --mr: rgba(113,183,251,.35); }
+  .mini.colleague, .pb-chip.colleague { --mc: #7fc15e; --mb: rgba(127,193,94,.12); --mr: rgba(127,193,94,.35); }
+  .mini.competitor, .pb-chip.competitor { --mc: #f5987e; --mb: rgba(245,152,126,.12); --mr: rgba(245,152,126,.35); }
+  .mini.watch, .pb-chip.watch { --mc: #c4b0dc; --mb: rgba(196,176,220,.12); --mr: rgba(196,176,220,.35); }
   .mini.signal { --mc: #e7a33e; --mb: rgba(231,163,62,.12); --mr: rgba(231,163,62,.35); }
   .mini.repost { --mc: rgba(255,255,255,.7); --mb: #1b1f23; --mr: #38434f; }
 }
@@ -339,6 +339,65 @@ export const BADGE_CSS = `
 @keyframes orbit { from { transform: rotate(0) translateX(var(--r)); } to { transform: rotate(360deg) translateX(var(--r)); } }
 @keyframes scan { 0% { top: 1px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 9.5px; opacity: 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+/* Anello sull'avatar dell'autore: post agganciato, colore = relazione (spazio tra anello e foto per non confondersi con le cornici di LinkedIn) */
+.av-ring {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 1;
+  border: 2px solid var(--rc); --rc: #4338ca;
+  opacity: 0; transform: scale(.8);
+  transition: border-color .35s ease, opacity .3s ease, transform .5s cubic-bezier(.34,1.56,.64,1);
+}
+.av-ring.on { opacity: .9; transform: none; }
+.av-ring.lead { --rc: #0a66c2; }
+.av-ring.colleague { --rc: #01754f; }
+.av-ring.competitor { --rc: #b24020; }
+.av-ring.watch { --rc: #715e86; }
+.av-ring.manual.on { opacity: 1; }
+
+/* Toolbar della relazione, sopra l'avatar */
+.pbar {
+  pointer-events: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 8px; border-radius: 12px;
+  background: #fff; color: rgba(0,0,0,.9);
+  font: 400 12px/1.25 -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
+  box-shadow: 0 0 0 1px rgba(140,140,140,.2), 0 6px 20px rgba(0,0,0,.16);
+  transform-origin: 24px 100%; animation: pbin .2s cubic-bezier(.16,1,.3,1) both;
+}
+.pbar.below { transform-origin: 24px 0; }
+.pbar.out { animation: pbout .14s ease forwards; }
+.pb-head { display: flex; align-items: center; gap: 6px; padding: 0 2px; min-width: 0; }
+.pb-mark { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #eef0fb; }
+.pb-mark svg { width: 13px; height: 13px; }
+.pb-name { font-weight: 600; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-hint { color: rgba(0,0,0,.6); white-space: nowrap; }
+.pb-chips { display: flex; gap: 4px; }
+.pb-chip {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px;
+  font-weight: 600; font-size: 12px; white-space: nowrap; color: rgba(0,0,0,.75); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15);
+  transition: background .15s ease, box-shadow .15s ease, color .15s ease, transform .1s ease;
+}
+.pb-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--mc); flex: none; }
+.pb-chip:hover { background: var(--mb); color: var(--mc); box-shadow: inset 0 0 0 1px var(--mr); }
+.pb-chip[aria-pressed="true"] { background: var(--mb); color: var(--mc); box-shadow: inset 0 0 0 1.5px var(--mc); }
+.pb-chip.auto[aria-pressed="true"] { box-shadow: none; outline: 1.5px dashed var(--mc); outline-offset: -1.5px; }
+.pb-chip:active { transform: scale(.95); }
+.pb-chip:focus-visible { outline: 2px solid #0a66c2; outline-offset: 2px; }
+.pb-chip.pop { animation: chippop .4s cubic-bezier(.34,1.56,.64,1); }
+.pb-chip.none { --mc: rgba(0,0,0,.6); --mb: rgba(0,0,0,.06); --mr: rgba(0,0,0,.2); }
+.pb-chip.none i { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+@keyframes pbin { from { opacity: 0; transform: translateY(4px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes pbout { to { opacity: 0; transform: translateY(3px) scale(.97); } }
+@keyframes chippop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: none; } }
+@media (prefers-color-scheme: dark) {
+  .av-ring { --rc: #a5b4fc; }
+  .av-ring.lead { --rc: #71b7fb; }
+  .av-ring.colleague { --rc: #7fc15e; }
+  .av-ring.competitor { --rc: #f5987e; }
+  .av-ring.watch { --rc: #c4b0dc; }
+  .pbar { background: #1b1f23; color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 6px 20px rgba(0,0,0,.55); }
+  .pb-mark { background: rgba(255,255,255,.92); }
+  .pb-hint { color: rgba(255,255,255,.6); }
+  .pb-chip:not([aria-pressed="true"]):not(:hover) { color: rgba(255,255,255,.8); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .pb-chip.none { --mc: rgba(255,255,255,.7); --mb: rgba(255,255,255,.08); --mr: rgba(255,255,255,.25); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 `;
 

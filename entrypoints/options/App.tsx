@@ -22,7 +22,7 @@ import {
   type ProviderId,
   type Settings,
 } from '@/lib/settings';
-import { btn, input, useStorageItem } from '@/lib/ui';
+import { btn, cx, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
 import { MemorySettings } from './MemorySettings';
 import { PersonaEditor } from './PersonaEditor';
@@ -418,6 +418,46 @@ function ChipInput({
   );
 }
 
+/** Persone etichettate dalla toolbar sull'avatar nel feed: si possono togliere da qui. */
+function TaggedPeople({ relations, onChange }: { relations: Relations; onChange: (people: Relations['people']) => void }) {
+  const people = Object.entries(relations.people ?? {}).sort(([, a], [, b]) => b.at - a.at);
+  if (!people.length) return null;
+  const tint: Record<string, string> = {
+    lead: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300',
+    colleague: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+    competitor: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
+    watch: 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300',
+    none: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
+  };
+  return (
+    <div className={label}>
+      <span className={hint}>{t('options.relations.people', { count: people.length })}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {people.map(([key, p]) => (
+          <span key={key} className={cx('inline-flex items-center gap-1.5 rounded-full py-0.5 pr-1 pl-2.5 text-xs font-medium', tint[p.kind])}>
+            <a href={`https://www.linkedin.com${key}/`} target="_blank" rel="noreferrer" className="hover:underline">
+              {p.name}
+            </a>
+            <span className="opacity-70">· {p.kind === 'none' ? t('options.relations.peopleNone') : RELATIONSHIP_LABELS[p.kind]}</span>
+            <button
+              className="grid size-4 place-items-center rounded-full hover:bg-black/10 dark:hover:bg-white/10"
+              aria-label={t('options.relations.peopleRemove', { name: p.name })}
+              onClick={() => {
+                const next = { ...relations.people };
+                delete next[key];
+                onChange(next);
+              }}
+            >
+              ×
+            </button>
+          </span>
+        ))}
+      </div>
+      <span className="text-xs text-neutral-500">{t('options.relations.peopleHelp')}</span>
+    </div>
+  );
+}
+
 function RelationsEditor({ relations, onChange }: { relations: Relations; onChange: (r: Relations) => void }) {
   const set = (patch: Partial<Relations>) => onChange({ ...relations, ...patch });
   const field = (key: keyof Relations, title: string, placeholder: string, tint?: string, help?: string) => (
@@ -452,6 +492,7 @@ function RelationsEditor({ relations, onChange }: { relations: Relations; onChan
         {field('targetCompanies', t('options.relations.leadCompanies'), t('options.relations.companyPh'))}
       </div>
       {field('watchlist', t('options.relations.watchlist'), t('options.relations.watchlistPh'), sky, t('options.relations.watchlistHelp'))}
+      <TaggedPeople relations={relations} onChange={(people) => set({ people })} />
       <div className="flex flex-col gap-1.5 text-[13px]">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={relations.amplifyColleagues} onChange={(e) => set({ amplifyColleagues: e.target.checked })} />
