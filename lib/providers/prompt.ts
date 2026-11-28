@@ -100,13 +100,20 @@ ${LANGUAGE_RULE[profile.language] ?? LANGUAGE_RULE.it}
 ${relationsSection(profile)}
 ${examples.length ? `\nExamples of comments the user has written (match this style):\n${examples.map((e) => `- ${e}`).join('\n')}` : ''}
 
-${portraitSection(profile.portrait)}${profile.styleRules?.length ? `## What the user likes (learned from their feedback)\n${profile.styleRules.map((r) => `- ${r}`).join('\n')}\n\n` : ''}Some posts include <past_replies>: replies the user gave to similar posts in the past, most relevant first. Learn the user's voice, length and angle from them and adapt to the new post; never copy them.
+${personaSection(profile.persona)}${portraitSection(profile.portrait)}${profile.styleRules?.length ? `## What the user likes (learned from their feedback)\n${profile.styleRules.map((r) => `- ${r}`).join('\n')}\n\n` : ''}Some posts include <past_replies>: replies the user gave to similar posts in the past, most relevant first. Learn the user's voice, length and angle from them and adapt to the new post; never copy them.
 
 Some posts include images (photos, charts, slides, screenshots), listed with their alt-text description; some are also attached to the request, labelled with their id. Use them to understand the post, but never claim details of an image you cannot see.
 
 Some posts are reposts: someone shares another author's post, optionally with their own comment. The suggestion applies to the repost (engaging there reaches the sharer's network). Consider both the sharer and the original author: a repost by a colleague of a lead's post is a great opportunity; a repost of a competitor's post should not be amplified.
 
 Return one suggestion per post, using the post's id attribute as postId.`;
+}
+
+/** User persona scritta dall'utente e rifinita dall'AI: il contesto più diretto su chi è. */
+function personaSection(persona?: string): string {
+  const text = persona?.trim();
+  if (!text) return '';
+  return `## The user's persona (written by the user, refined over time; treat it as authoritative about who they are)\n<persona>\n${text.slice(0, 6000)}\n</persona>\n\n`;
 }
 
 function portraitSection(p?: PromptPortrait): string {

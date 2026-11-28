@@ -205,5 +205,45 @@
       "other": "Posts in the Collected tab that you don’t send to analysis disappear {count} hours after capture. Analyzed posts, suggestions and history stay. 0 = never."
     },
     "never": "Automatic cleanup is off: collected posts stay until you analyze or discard them."
+  },
+  "persona": {
+    "title": "User persona",
+    "hint": "A Markdown document about who you are, what you care about and how you write. It goes into every analysis, variant and post idea. You write it; the AI refines it with what it learns, without removing what you wrote.",
+    "edit": "Edit",
+    "preview": "Preview",
+    "placeholder": "## Who I am\n- …\n\n## What I care about\n- …\n\n## How I write\n- …",
+    "empty": "Still empty: write it yourself, start from the template or ask the AI for a first version.",
+    "save": "Save",
+    "discard": "Discard changes",
+    "template": "Start from a template",
+    "saveFirst": "Save your changes before asking the AI",
+    "aiBusy": "The AI is writing…",
+    "aiUpdate": "Update with AI now",
+    "aiDraft": "Draft a first version with AI",
+    "aiChanged": "Persona updated.",
+    "aiUnchanged": "Nothing new to add: the persona stays as it is.",
+    "noResponse": "No response from the background.",
+    "history": {
+      "one": "{count} version",
+      "other": "{count} versions"
+    },
+    "updated": "Updated {when} by {by}",
+    "viewing": "Version from {when}, written by {by}",
+    "restore": "Restore this version",
+    "close": "Close",
+    "view": "View",
+    "auto": "Let the AI update the persona",
+    "autoHint": "At most once a day, when there are at least 10 new interactions. Every change stays in the history and you can restore the previous version.",
+    "by": {
+      "user": "you",
+      "ai": "AI"
+    },
+    "sections": {
+      "about": "Who I am",
+      "interests": "What I care about",
+      "voice": "How I write",
+      "avoid": "What I avoid",
+      "notes": "Notes"
+    }
   }
 }

@@ -62,5 +62,11 @@
       "one": "Pulizia: eliminato {count} post raccolto e non analizzato da più di {hours} ore",
       "other": "Pulizia: eliminati {count} post raccolti e non analizzati da più di {hours} ore"
     }
+  },
+  "persona": {
+    "start": "Aggiornamento della persona",
+    "updated": "Persona aggiornata dall’AI",
+    "unchanged": "Persona invariata: niente di nuovo da aggiungere",
+    "failed": "Aggiornamento della persona non riuscito: {error}"
   }
 }

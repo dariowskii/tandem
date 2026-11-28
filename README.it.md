@@ -190,6 +190,7 @@ Tandem impara dal tuo modo di interagire. Tutto resta in IndexedDB, in questo br
   - un tema facoltativo che scrivi tu.
 
   Ogni idea ha il testo pronto, l'angolo, un'immagine da usare (descrizione e link *Cerca foto* su Unsplash) e il motivo. Nel testo i dettagli da completare restano segnaposto come `[numero]`. *Inserisci nel post* scrive il testo nel box; nel pannello c'è *Copia e scrivi*. Pubblichi sempre tu.
+- **User persona.** In *Impostazioni → Profili* ogni profilo ha un documento Markdown su chi sei, cosa ti interessa e come scrivi. Entra in ogni analisi, variante e idea di post. Lo scrivi tu, parti da una bozza o chiedi all'AI una prima versione. Se lo permetti, l'AI lo rifinisce da sola al massimo una volta al giorno, quando ci sono almeno 10 interazioni nuove: tiene tutto quello che hai scritto e aggiunge solo ciò che la tua attività conferma. Ogni versione resta nella cronologia con un riassunto di cosa è cambiato, e puoi ripristinarla.
 - **Tu.** È il tuo profilo, calcolato in locale:
   - impronta di stile su 5 assi;
   - mix delle reazioni con i colori ufficiali;

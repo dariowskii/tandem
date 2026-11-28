@@ -25,6 +25,7 @@ import {
 import { btn, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
 import { MemorySettings } from './MemorySettings';
+import { PersonaEditor } from './PersonaEditor';
 import { HOST_INSTALL_CMD } from '@/lib/host';
 import { claudeCodeVersion } from '@/lib/providers/claude-code';
 import { getLocale, LANGUAGES as UI_LANGUAGES, t } from '@/lib/i18n';
@@ -605,6 +606,7 @@ function Profiles({
           )}
         </div>
       </Card>
+      <PersonaEditor profile={profile} update={update} />
       <RelationsEditor relations={profile.relations} onChange={(relations) => void update({ relations })} />
     </>
   );

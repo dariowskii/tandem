@@ -205,5 +205,45 @@
       "other": "I post nella tab Raccolti che non mandi in analisi spariscono dopo {count} ore dalla cattura. Analizzati, proposte e storico restano. 0 = mai."
     },
     "never": "Pulizia automatica disattivata: i post raccolti restano finché non li analizzi o li scarti."
+  },
+  "persona": {
+    "title": "User persona",
+    "hint": "Un documento Markdown su chi sei, cosa ti interessa e come scrivi. Entra in ogni analisi, variante e idea di post. Scrivilo tu; l’AI lo rifinisce con quello che impara, senza togliere ciò che hai scritto.",
+    "edit": "Modifica",
+    "preview": "Anteprima",
+    "placeholder": "## Chi sono\n- …\n\n## Cosa mi interessa\n- …\n\n## Come scrivo\n- …",
+    "empty": "Ancora vuota: scrivila tu, parti dalla bozza o chiedi all’AI una prima versione.",
+    "save": "Salva",
+    "discard": "Annulla modifiche",
+    "template": "Parti da una bozza",
+    "saveFirst": "Salva le modifiche prima di chiedere all’AI",
+    "aiBusy": "L’AI sta scrivendo…",
+    "aiUpdate": "Aggiorna con l’AI ora",
+    "aiDraft": "Scrivi una prima versione con l’AI",
+    "aiChanged": "Persona aggiornata.",
+    "aiUnchanged": "Niente di nuovo da aggiungere: la persona resta com’è.",
+    "noResponse": "Nessuna risposta dal background.",
+    "history": {
+      "one": "{count} versione",
+      "other": "{count} versioni"
+    },
+    "updated": "Aggiornata {when} da {by}",
+    "viewing": "Versione di {when}, scritta da {by}",
+    "restore": "Ripristina questa versione",
+    "close": "Chiudi",
+    "view": "Vedi",
+    "auto": "Lascia che l’AI aggiorni la persona",
+    "autoHint": "Al massimo una volta al giorno, quando ci sono almeno 10 interazioni nuove. Ogni modifica resta nella cronologia e puoi ripristinare la versione precedente.",
+    "by": {
+      "user": "te",
+      "ai": "AI"
+    },
+    "sections": {
+      "about": "Chi sono",
+      "interests": "Cosa mi interessa",
+      "voice": "Come scrivo",
+      "avoid": "Cosa evito",
+      "notes": "Note"
+    }
   }
 }

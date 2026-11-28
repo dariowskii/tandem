@@ -35,6 +35,15 @@ export const ProfileSchema = z.object({
   examples: z.array(z.string()).default([]),
   minRelevance: z.number().min(0).max(100).default(60),
   relations: RelationsSchema.default(RelationsSchema.parse({})),
+  /**
+   * User persona in Markdown: chi è l'utente, cosa gli interessa, come scrive.
+   * La scrive l'utente e la rifinisce l'AI (vedi lib/persona.ts).
+   */
+  persona: z.string().default(''),
+  /** L'AI può aggiornare la persona da sola (al massimo una volta al giorno). */
+  personaAuto: z.boolean().default(true),
+  personaUpdatedAt: z.number().default(0),
+  personaUpdatedBy: z.enum(['user', 'ai']).nullable().default(null),
 });
 
 export type Profile = z.infer<typeof ProfileSchema>;

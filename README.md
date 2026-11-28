@@ -221,6 +221,7 @@ Tandem learns from how you engage. Everything stays in IndexedDB, in this browse
   - an optional topic you type.
 
   Each idea has ready-to-post text, the angle, an image to use (description and a *Find photos* link on Unsplash) and why it fits. Details the AI can't know stay as placeholders like `[number]`. *Insert into post* writes the text into the box; the panel has *Copy and write*. You always do the posting.
+- **User persona.** In *Settings → Profiles* each profile has a Markdown document about who you are, what you care about and how you write. It goes into every analysis, variant and post idea. You write it, start from a template or ask the AI for a first version. If you allow it, the AI refines it on its own at most once a day, when there are at least 10 new interactions, keeping everything you wrote and only adding what your activity supports. Every version stays in the history with a summary of what changed, and you can restore any of them.
 - **You.** Your profile, computed locally:
   - a 5-axis style fingerprint;
   - your reaction mix in the official colors;

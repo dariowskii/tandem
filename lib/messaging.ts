@@ -24,6 +24,7 @@ export type BackgroundMessage =
   | { type: 'profile:synthesize'; force?: boolean }
   | { type: 'memory:reindex' }
   | { type: 'ideas:generate'; hint?: string }
+  | { type: 'persona:update'; force?: boolean }
   | { type: 'past:found'; items: Omit<import('./past-comments').PastComment, 'status' | 'foundAt'>[] }
   | { type: 'past:save'; commentUrns: string[] }
   | { type: 'past:ignore'; commentUrns: string[] }

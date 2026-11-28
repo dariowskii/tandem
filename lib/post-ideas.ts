@@ -100,7 +100,7 @@ Topics: ${profile.topics.join(', ') || '(not provided)'}
 Goal: ${profile.goal}
 Tone: ${profile.tone}
 Avoid: ${profile.avoid || '(nothing specific)'}
-${snapshot ? `How they engage: ${snapshot.data.summary}\nWriting rules: ${[...snapshot.data.rules, ...rules].join('; ')}` : rules.length ? `Writing rules: ${rules.join('; ')}` : ''}
+${profile.persona.trim() ? `Persona (written by the user, authoritative):\n<persona>\n${profile.persona.trim().slice(0, 6000)}\n</persona>\n` : ''}${snapshot ? `How they engage: ${snapshot.data.summary}\nWriting rules: ${[...snapshot.data.rules, ...rules].join('; ')}` : rules.length ? `Writing rules: ${rules.join('; ')}` : ''}
 Top topics lately: ${stats.topics.slice(0, 8).map((x) => `${x.label}${x.trend === 'up' ? ' (rising)' : ''}`).join(', ') || '(none yet)'}
 
 ## Their recent comments

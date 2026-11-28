@@ -62,5 +62,11 @@
       "one": "Cleanup: removed {count} collected post not analyzed for over {hours} hours",
       "other": "Cleanup: removed {count} collected posts not analyzed for over {hours} hours"
     }
+  },
+  "persona": {
+    "start": "Updating the persona",
+    "updated": "Persona updated by the AI",
+    "unchanged": "Persona unchanged: nothing new to add",
+    "failed": "Persona update failed: {error}"
   }
 }

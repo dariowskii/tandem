@@ -4,6 +4,7 @@ import { normalize } from '@/lib/text';
 import { initI18n } from '@/lib/i18n/setup';
 import { languageName, translateDraft } from '@/lib/translate';
 import { generatePostIdeas } from '@/lib/post-ideas';
+import { updatePersona } from '@/lib/persona';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
@@ -38,7 +39,11 @@ export default defineBackground(() => {
   void browser.alarms.create(CLEANUP_ALARM, { periodInMinutes: 30 });
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === FLUSH_ALARM) void flush();
-    if (alarm.name === CLEANUP_ALARM) void cleanupCollected();
+    if (alarm.name === CLEANUP_ALARM) {
+      void cleanupCollected();
+      // La persona si aggiorna da sola al massimo una volta al giorno (se l'utente lo permette).
+      void autoPersona();
+    }
   });
   void cleanupCollected();
   // Con un nuovo limite più stretto la pulizia parte subito, senza aspettare il timer.
@@ -59,6 +64,13 @@ export default defineBackground(() => {
     if (msg.type === 'train:variants') {
       void generateVariants(msg.limit ?? 10).then(
         (count) => sendResponse({ ok: true, count }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
+    if (msg.type === 'persona:update') {
+      void updatePersona({ force: msg.force }).then(
+        (r) => sendResponse({ ok: true, ...r }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
       return true;
@@ -176,6 +188,11 @@ async function onReaction(urn: string, reaction: import('@/lib/schema').Reaction
   if (rec.suggestion?.action === 'react' && rec.userState === 'open') await updatePosts([urn], () => ({ userState: 'done' }));
 }
 
+/** Aggiornamento automatico della persona: le condizioni (permesso, giorno, novità) le controlla updatePersona. */
+async function autoPersona(): Promise<void> {
+  await updatePersona().catch((err: unknown) => logEvent('error', t('diagnostics.persona.failed', { error: err instanceof Error ? err.message : String(err) })));
+}
+
 /** Elimina i post raccolti e mai analizzati più vecchi del limite impostato (0 = mai). */
 async function cleanupCollected(): Promise<void> {
   const { collectedTtlHours } = await settingsItem.getValue();
@@ -235,6 +252,7 @@ function withPastLock<T>(fn: () => Promise<T>): Promise<T> {
  */
 async function afterInteraction(): Promise<void> {
   await indexAll();
+  await autoPersona();
   const settings = await settingsItem.getValue();
   if (settings.memory?.autoSynthesis) await synthesizeProfile().catch((err: unknown) => logEvent('error', t('diagnostics.background.synthesisFailed', { message: err instanceof Error ? err.message : String(err) })));
 }
