@@ -124,9 +124,16 @@ export default function App() {
     <div className="min-h-screen">
       <style>{`
         .cv-sheet { width: 210mm; min-height: 297mm; padding: 16mm 17mm; box-sizing: border-box; }
-        .cv-item, .cv-section h2 { break-inside: avoid; }
-        @page { size: A4; margin: 0; }
-        @media print { html, body { background: #fff !important; } .cv-sheet { margin: 0 !important; } }
+        /* Stampa: i margini li dà la pagina (ogni pagina, non solo la prima), il foglio non aggiunge spazio. */
+        @page { size: A4; margin: 15mm 17mm 16mm; }
+        @media print {
+          html, body { background: #fff !important; }
+          .cv-sheet { width: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; }
+          .cv-item, .cv-sheet header, .cv-sheet li { break-inside: avoid; }
+          /* Un titolo di sezione non resta da solo in fondo alla pagina. */
+          .cv-section h2 { break-after: avoid; break-inside: avoid; }
+          .cv-sheet p { orphans: 3; widows: 3; }
+        }
       `}</style>
       <div className="sticky top-0 z-10 border-b border-neutral-200 bg-white/90 backdrop-blur print:hidden dark:border-neutral-800 dark:bg-neutral-900/90">
         <div className="mx-auto flex max-w-[210mm] flex-wrap items-center gap-2 px-4 py-3">

@@ -20,7 +20,10 @@ await seed(scenario);
 if (cv && !params.has('empty')) {
   const [{ sampleCv, sampleLinkedIn }, { cvDraftItem }, { linkedinProfilesItem }] = await Promise.all([import('./cv-sample'), import('@/lib/cv'), import('@/lib/linkedin-profile')]);
   await linkedinProfilesItem.setValue({ [sampleLinkedIn.key]: sampleLinkedIn });
-  await cvDraftItem.setValue(sampleCv((params.get('layout') as 'classic' | 'modern' | 'compact') ?? 'classic'));
+  const draft = sampleCv((params.get('layout') as 'classic' | 'modern' | 'compact') ?? 'classic');
+  // &long: esperienze ripetute, per vedere l'impaginazione su più pagine.
+  if (params.has('long')) draft.cv.sections[0]!.items = [...Array(4)].flatMap(() => draft.cv.sections[0]!.items);
+  await cvDraftItem.setValue(draft);
 }
 // ?lang=en|it forza la lingua dell'interfaccia.
 if (params.get('lang')) {
