@@ -15,7 +15,17 @@ export interface EmbedderRequest {
 /** Ollama: /api/embed con il base URL del provider locale (senza /v1). */
 export function ollamaEmbedder(baseUrl: string, model: string, fetchImpl: typeof fetch = fetch): Embedder {
   const root = baseUrl.replace(/\/+$/, '').replace(/\/v1$/, '');
-  const prefix = (kind: 'query' | 'passage') => (model.includes('nomic') ? (kind === 'query' ? 'search_query: ' : 'search_document: ') : '');
+  // Alcuni modelli vogliono un prefisso diverso per domanda e documento.
+  const prefix = (kind: 'query' | 'passage') =>
+    model.includes('nomic')
+      ? kind === 'query'
+        ? 'search_query: '
+        : 'search_document: '
+      : model.includes('embeddinggemma')
+        ? kind === 'query'
+          ? 'task: search result | query: '
+          : 'title: none | text: '
+        : '';
   return {
     id: `ollama:${model}`,
     async embed(texts, kind) {
