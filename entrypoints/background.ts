@@ -8,7 +8,7 @@ import { updatePersona } from '@/lib/persona';
 import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
-import { getActiveProfile, profilesItem, secretsItem, selectorHealthItem, settingsItem, statusItem } from '@/lib/settings';
+import { getActiveProfile, getProviderConfig, profilesItem, secretsItem, selectorHealthItem, settingsItem, statusItem } from '@/lib/settings';
 import { listInteractions, migrateLegacyAnswers, putInteraction, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
 import { generateVariants, rateReply } from '@/lib/memory/training';
 import { synthesizeProfile } from '@/lib/memory/synthesis';
@@ -18,6 +18,7 @@ import { t } from '@/lib/i18n';
 import { personKey } from '@/lib/relationships';
 import { trackPanels } from '@/lib/panel-presence';
 import { installLocalOriginRule } from '@/lib/local-origin';
+import { listOllamaModels } from '@/lib/ollama';
 import { generateCv } from '@/lib/cv';
 import { adviceDraftsFor, adviseComment, commentAdviceItem } from '@/lib/comment-advice';
 import { buildInsights, type ProfileInsights } from '@/lib/insights';
@@ -129,7 +130,17 @@ export default defineBackground(() => {
       void browser.tabs.create({ url: browser.runtime.getURL('/cv.html') });
       return;
     }
-        if (msg.type === 'insights:get') {
+        if (msg.type === 'ollama:models') {
+      void (async () => {
+        const base = msg.baseUrl || (await getProviderConfig('custom')).baseUrl || 'http://localhost:11434/v1';
+        return listOllamaModels(base);
+      })().then(
+        (models) => sendResponse({ ok: true, models }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
+    if (msg.type === 'insights:get') {
       void profileInsights().then(sendResponse, () => sendResponse(null));
       return true;
     }

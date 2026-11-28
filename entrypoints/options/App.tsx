@@ -25,6 +25,7 @@ import {
 import { btn, cx, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
 import { MemorySettings } from './MemorySettings';
+import { ModelInput, useOllamaModels } from './ModelInput';
 import { PersonaEditor } from './PersonaEditor';
 import { HOST_INSTALL_CMD } from '@/lib/host';
 import { claudeCodeVersion } from '@/lib/providers/claude-code';
@@ -170,6 +171,9 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
   const [selected, setSelected] = useState<ProviderId>(settings.activeProvider);
   const [test, setTest] = useState<{ state: 'idle' | 'running' | 'ok' | 'error'; msg?: string }>({ state: 'idle' });
   const config = settings.providers[selected];
+  // Ollama in locale (porta 11434): la tendina del modello mostra quelli già installati.
+  const isOllama = selected === 'custom' && /:11434\b/.test(config.baseUrl ?? '');
+  const [localModels, reloadModels] = useOllamaModels(isOllama, config.baseUrl);
   const update = (patch: Partial<typeof config>) =>
     save({ ...settings, providers: { ...settings.providers, [selected]: { ...config, ...patch } } });
   const apiKey = secrets?.[selected] ?? '';
@@ -242,12 +246,15 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
         <div className="flex gap-3">
           <label className={`${label} flex-1`}>
             <span className={hint}>{t('options.providers.model')}</span>
-            <input className={input} list={`models-${selected}`} value={config.model} onChange={(e) => void update({ model: e.target.value.trim() })} placeholder={selected === 'claudeCode' ? t('options.providers.modelCli') : t('options.providers.modelId')} />
-            <datalist id={`models-${selected}`}>
-              {PROVIDER_MODELS[selected].map((m) => (
-                <option key={m} value={m} />
-              ))}
-            </datalist>
+            <ModelInput
+              value={config.model}
+              onCommit={(model) => void update({ model })}
+              suggestions={PROVIDER_MODELS[selected]}
+              local={isOllama ? localModels : undefined}
+              onRefresh={isOllama ? reloadModels : undefined}
+              kind="chat"
+              placeholder={selected === 'claudeCode' ? t('options.providers.modelCli') : t('options.providers.modelId')}
+            />
           </label>
           <label className={`${label} w-36`}>
             <span className={hint}>{t('options.providers.batchSize')}</span>

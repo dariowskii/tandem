@@ -31,6 +31,8 @@ export type BackgroundMessage =
   /** Etichetta a mano dell'autore di un post (null = torna alle regole). */
   /** Riepilogo per la sezione sul proprio profilo LinkedIn (risponde con ProfileInsights | null). Sola lettura. */
   | { type: 'insights:get' }
+  /** Modelli installati nell'Ollama locale (risponde con { ok, models } o { ok: false, error }). */
+  | { type: 'ollama:models'; baseUrl?: string }
   /** Genera il CV dal profilo LinkedIn importato (risponde con { ok, draft } o { ok: false, error }). */
   | { type: 'cv:generate' }
   /** Apre la pagina del CV in una nuova scheda. */

@@ -9,6 +9,7 @@ import { sendToBackground } from '@/lib/messaging';
 import { dbVersionItem, DEFAULT_MEMORY, embedderStatusItem, type EmbedBackend, type MemorySettings as Memory, type Settings } from '@/lib/settings';
 import { getLocale, t } from '@/lib/i18n';
 import { btn, btnPrimary, cx, input, useStorageItem } from '@/lib/ui';
+import { ModelInput, useOllamaModels } from './ModelInput';
 
 const HF_ORIGINS = ['https://huggingface.co/*', 'https://*.hf.co/*'];
 const LOCAL_ORIGINS = ['http://localhost/*', 'http://127.0.0.1/*'];
@@ -72,6 +73,7 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
   const [confirmClear, setConfirmClear] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const [localModels, reloadModels] = useOllamaModels(memory.backend === 'ollama');
   const modelId = memory.backend === 'ollama' ? `ollama:${memory.ollamaModel}` : `transformers:${memory.transformersModel}`;
   const setMemory = (patch: Partial<Memory>) => save({ ...settings, memory: { ...memory, ...patch } });
 
@@ -216,14 +218,7 @@ export function MemorySettings({ settings, save }: { settings: Settings; save: (
               ))}
             </select>
           ) : (
-            <>
-              <input className={input} list="ollama-embed-models" value={memory.ollamaModel} onChange={(e) => void setMemory({ ollamaModel: e.target.value.trim() })} />
-              <datalist id="ollama-embed-models">
-                {OLLAMA_MODELS.map((m) => (
-                  <option key={m} value={m} />
-                ))}
-              </datalist>
-            </>
+            <ModelInput value={memory.ollamaModel} onCommit={(v) => void setMemory({ ollamaModel: v })} suggestions={[...OLLAMA_MODELS]} local={localModels} kind="embedding" onRefresh={reloadModels} />
           )}
         </label>
 

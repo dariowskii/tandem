@@ -292,5 +292,19 @@
     "languageAuto": "Come la lingua delle risposte del profilo",
     "howto": "Per aggiornare i dati apri la tua pagina profilo su LinkedIn e premi «Importa profilo» nella sezione di Tandem. Da lì puoi anche generare il CV.",
     "open": "Apri il curriculum"
+  },
+  "models": {
+    "refresh": "Aggiorna l'elenco dei modelli di Ollama",
+    "installed": "installato",
+    "notInstalled": "da scaricare",
+    "loading": "Cerco i modelli installati in Ollama…",
+    "unreachable": "Ollama non risponde: l'elenco dei modelli installati non è disponibile.",
+    "found": {
+      "one": "{count} modello installato:",
+      "other": "{count} modelli installati:"
+    },
+    "noneEmbedding": "Nessun modello di embedding installato in Ollama.",
+    "noneChat": "Nessun modello di chat installato in Ollama.",
+    "missing": "Non è installato. Scaricalo con"
   }
 }

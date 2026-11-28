@@ -292,5 +292,19 @@
     "languageAuto": "Same as the profile's reply language",
     "howto": "To refresh the data, open your LinkedIn profile page and press “Import profile” in the Tandem section. You can generate the CV from there too.",
     "open": "Open the CV"
+  },
+  "models": {
+    "refresh": "Refresh Ollama's model list",
+    "installed": "installed",
+    "notInstalled": "not installed",
+    "loading": "Looking for models installed in Ollama…",
+    "unreachable": "Ollama isn't answering: the list of installed models isn't available.",
+    "found": {
+      "one": "{count} model installed:",
+      "other": "{count} models installed:"
+    },
+    "noneEmbedding": "No embedding model installed in Ollama.",
+    "noneChat": "No chat model installed in Ollama.",
+    "missing": "Not installed. Pull it with"
   }
 }
