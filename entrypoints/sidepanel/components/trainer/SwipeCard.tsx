@@ -1,4 +1,4 @@
-import { MessageSquare, Repeat2 } from 'lucide-react';
+import { MessageSquare, PenLine, Repeat2 } from 'lucide-react';
 import { useEffect, useImperativeHandle, useRef, useState, type PointerEvent as ReactPointerEvent, type Ref } from 'react';
 import { t } from '@/lib/i18n';
 import type { TrainingItem } from '@/lib/memory/trainer-queue';
@@ -35,12 +35,15 @@ export function SwipeCard({
   item,
   depth,
   onDone,
+  onCorrect,
   onPhase,
   ref,
 }: {
   item: TrainingItem;
   depth: number;
   onDone: (liked: boolean, stars?: StarValue) => void;
+  /** «Correggila tu»: la versione dell'utente al posto della proposta. */
+  onCorrect?: (text: string) => void;
   onPhase?: (phase: 'idle' | 'stars' | 'leaving') => void;
   ref?: Ref<SwipeCardHandle>;
 }) {
@@ -49,6 +52,8 @@ export function SwipeCard({
   const [phase, setPhaseState] = useState<'idle' | 'stars' | 'leaving'>('idle');
   const [stars, setStars] = useState(0);
   const [exit, setExit] = useState<0 | 1 | -1>(0);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(item.text);
   const start = useRef<{ x: number; y: number; t: number; id: number } | null>(null);
   const top = depth === 0;
   // Una sola decisione per carta: tasti o click ripetuti durante l'attesa non contano.
@@ -68,13 +73,22 @@ export function SwipeCard({
     later(() => onDone(liked, value), reducedMotion() ? 120 : LEAVE_MS);
   };
 
+  const saveCorrection = () => {
+    if (decided.current || !draft.trim()) return;
+    decided.current = true;
+    setEditing(false);
+    setPhase('leaving');
+    setExit(1);
+    later(() => onCorrect?.(draft.trim()), reducedMotion() ? 120 : LEAVE_MS);
+  };
+
   const like = () => {
-    if (phase !== 'idle' || decided.current) return;
+    if (phase !== 'idle' || decided.current || editing) return;
     setDx(0);
     setPhase('stars');
   };
   const dislike = () => {
-    if (decided.current) return;
+    if (decided.current || editing) return;
     decided.current = true;
     leave(-1, false);
   };
@@ -184,9 +198,35 @@ export function SwipeCard({
           <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[10px] font-semibold text-white dark:bg-sky-300 dark:text-neutral-950">
             {t('trainer.card.you')}
           </div>
-          <div className="min-w-0 flex-1 rounded-lg rounded-tl-none bg-neutral-100 px-3 py-2 dark:bg-neutral-800">
-            <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-neutral-900 dark:text-neutral-100">{item.text}</p>
-          </div>
+          {editing ? (
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <textarea
+                className="min-h-28 w-full resize-y rounded-lg rounded-tl-none border border-sky-600 bg-white px-3 py-2 text-[13px] leading-relaxed outline-none focus:shadow-[0_0_0_1px_var(--color-sky-600)] dark:bg-neutral-900"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                autoFocus
+                aria-label={t('trainer.correct.label')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveCorrection();
+                  if (e.key === 'Escape') setEditing(false);
+                  e.stopPropagation();
+                }}
+              />
+              <div className="flex items-center justify-end gap-1.5">
+                <span className="mr-auto text-[10px] text-neutral-500">{t('trainer.correct.hint')}</span>
+                <button type="button" className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800" onClick={() => { setEditing(false); setDraft(item.text); }}>
+                  {t('trainer.correct.cancel')}
+                </button>
+                <button type="button" className="rounded-full bg-sky-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-sky-700 disabled:opacity-40 dark:bg-sky-300 dark:text-neutral-950" onClick={saveCorrection} disabled={!draft.trim()}>
+                  {t('trainer.correct.save')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="min-w-0 flex-1 rounded-lg rounded-tl-none bg-neutral-100 px-3 py-2 dark:bg-neutral-800">
+              <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-neutral-900 dark:text-neutral-100">{item.text}</p>
+            </div>
+          )}
         </div>
 
         {phase === 'stars' || exit === 1 ? (
@@ -208,6 +248,16 @@ export function SwipeCard({
             </span>
             {item.style && STYLE_LABELS[item.style] && (
               <span className="rounded-full border border-neutral-200 px-2 py-0.5 dark:border-neutral-800">{STYLE_LABELS[item.style]}</span>
+            )}
+            {top && onCorrect && !editing && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="inline-flex items-center gap-1 rounded-full border border-sky-600/40 px-2 py-0.5 font-semibold text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-950"
+                title={t('trainer.correct.title')}
+              >
+                <PenLine size={11} /> {t('trainer.correct.button')}
+              </button>
             )}
             <span className="ml-auto text-neutral-500">{item.primary ? t('trainer.card.primary') : t('trainer.card.variant')}</span>
           </div>

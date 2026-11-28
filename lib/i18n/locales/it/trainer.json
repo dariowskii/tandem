@@ -153,7 +153,7 @@
     },
     "ownVoice": {
       "name": "Voce tua",
-      "desc": "Pubblica {goal} risposte scritte o ritoccate da te."
+      "desc": "Pubblica o correggi {goal} risposte scritte da te."
     },
     "curator": {
       "name": "Curatore",
@@ -172,5 +172,13 @@
     "enthusiastic": "Troppo entusiasta",
     "salesy": "Troppo commerciale",
     "notMe": "Non sembro io"
+  },
+  "correct": {
+    "button": "Correggila",
+    "title": "Riscrivila come l'avresti scritta tu: è l'insegnamento più prezioso",
+    "label": "La tua versione",
+    "hint": "⌘/Ctrl + Invio per salvare",
+    "cancel": "Annulla",
+    "save": "Salva la mia versione"
   }
 }

@@ -153,7 +153,7 @@
     },
     "ownVoice": {
       "name": "Your own voice",
-      "desc": "Post {goal} replies you wrote or edited."
+      "desc": "Post or fix {goal} replies in your own words."
     },
     "curator": {
       "name": "Curator",
@@ -172,5 +172,13 @@
     "enthusiastic": "Too enthusiastic",
     "salesy": "Too salesy",
     "notMe": "Doesn't sound like me"
+  },
+  "correct": {
+    "button": "Fix it",
+    "title": "Rewrite it the way you would: it's the most valuable lesson",
+    "label": "Your version",
+    "hint": "⌘/Ctrl + Enter to save",
+    "cancel": "Cancel",
+    "save": "Save my version"
   }
 }

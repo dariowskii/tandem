@@ -10,7 +10,7 @@ import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, getProviderConfig, profilesItem, secretsItem, selectorHealthItem, settingsItem, statusItem } from '@/lib/settings';
 import { listInteractions, migrateLegacyAnswers, putInteraction, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
-import { generateVariants, rateReply, setRejectReasons } from '@/lib/memory/training';
+import { correctReply, generateVariants, rateReply, setRejectReasons } from '@/lib/memory/training';
 import { synthesizeProfile } from '@/lib/memory/synthesis';
 import { indexAll } from '@/lib/memory/rag';
 import { reportProgress } from '@/lib/memory/embedders';
@@ -184,6 +184,9 @@ export default defineBackground(() => {
         break;
       case 'interaction:reaction':
         void onReaction(msg.urn, msg.reaction).then(afterInteraction);
+        break;
+      case 'train:correct':
+        void correctReply(msg).then(afterInteraction);
         break;
       case 'train:reasons':
         void setRejectReasons(msg);

@@ -43,6 +43,8 @@ export type BackgroundMessage =
   | { type: 'draft:translate'; urn: string; revert?: boolean }
   | { type: 'embedder:progress'; model: string; loaded: number; total: number }
   /** «Perché no?»: motivi di uno scarto nell'allenamento. */
+  /** «Correggila tu»: la versione dell'utente di una proposta dell'allenamento. */
+  | { type: 'train:correct'; urn: string; original: string; text: string; style?: string | null; variant?: boolean }
   | { type: 'train:reasons'; urn: string; text: string; reasons: string[] }
   | { type: 'train:rate'; urn: string; text: string; style?: string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; variant?: boolean };
 

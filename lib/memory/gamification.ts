@@ -12,6 +12,8 @@ import type { Interaction } from './types';
 export function xpOf(i: Pick<Interaction, 'type' | 'origin' | 'rating'>): number {
   switch (i.type) {
     case 'rating':
+      // «Correggila tu»: una proposta riscritta vale quanto una risposta scritta.
+      if (i.origin === 'handwritten' || i.origin === 'ai_edited') return 4;
       return i.rating?.stars ? 3 : 2;
     case 'reaction':
       return 1;
@@ -108,7 +110,7 @@ export function progressFor(list: Interaction[], rules: number, dailyGoal: numbe
   const stars = ratings.filter((r) => r.rating?.stars).length;
   const dislikes = ratings.filter((r) => r.rating && !r.rating.liked).length;
   const styles = new Set(ratings.map((r) => r.style).filter(Boolean)).size;
-  const own = list.filter((i) => (i.type === 'comment' || i.type === 'repost') && (i.origin === 'handwritten' || i.origin === 'ai_edited')).length;
+  const own = list.filter((i) => i.type !== 'reaction' && (i.origin === 'handwritten' || i.origin === 'ai_edited')).length;
   const curated = list.filter((i) => i.origin === 'curated').length;
 
   const b = (id: BadgeId, value: number, goal: number): Badge => ({ id, value: Math.min(value, goal), goal, earned: value >= goal });

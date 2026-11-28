@@ -8,6 +8,7 @@ import { getModel, ratingSampleWeight, rulesFrom, saveModel, update } from './pr
 import { contextOf, listInteractions, putInteraction } from './store';
 import { styleFeatures } from './style';
 import { ratingKey } from './trainer-queue';
+import { editRatio } from '../text';
 import type { Interaction } from './types';
 import { t } from '@/lib/i18n';
 
@@ -139,6 +140,44 @@ export async function rateReply(params: { urn: string; text: string; style?: Rep
   await putInteraction(interaction);
   const features = styleFeatures(params.text, { style: params.style, relation: context.relation, action });
   const model = update(await getModel(profile.id), features, params.liked, ratingSampleWeight(params.liked, params.stars));
+  await saveModel(profile.id, model);
+  return interaction;
+}
+
+/**
+ * «Correggila tu»: l'utente riscrive la proposta. La sua versione diventa un
+ * esempio forte (5 stelle, origine ritoccata o scritta a mano, con la bozza AI
+ * di partenza), l'originale conta come un «no»: il modello impara la differenza.
+ */
+export async function correctReply(params: { urn: string; original: string; text: string; style?: ReplyStyle | string | null; variant?: boolean }): Promise<Interaction | null> {
+  const text = params.text.trim();
+  if (!text || text === params.original.trim()) return rateReply({ urn: params.urn, text: params.original, style: params.style, liked: true, stars: 5, variant: params.variant });
+  await rateReply({ urn: params.urn, text: params.original, style: params.style, liked: false, variant: params.variant });
+  const rec = await getPost(params.urn);
+  if (!rec) return null;
+  const profile = await getActiveProfile();
+  const context = contextOf(rec, profile);
+  const action = rec.suggestion?.action === 'repost' ? 'repost' : 'comment';
+  const ratio = editRatio(params.original, text);
+  const now = Date.now();
+  const interaction: Interaction = {
+    id: crypto.randomUUID(),
+    urn: params.urn,
+    profileId: profile.id,
+    type: 'rating',
+    at: now,
+    updatedAt: now,
+    usedCount: 0,
+    context,
+    text,
+    origin: ratio > 0.6 ? 'handwritten' : 'ai_edited',
+    editRatio: ratio,
+    aiDraft: params.original,
+    rating: { liked: true, stars: 5 },
+    action,
+  };
+  await putInteraction(interaction);
+  const model = update(await getModel(profile.id), styleFeatures(text, { relation: context.relation, action }), true, ratingSampleWeight(true, 5) * 1.3);
   await saveModel(profile.id, model);
   return interaction;
 }

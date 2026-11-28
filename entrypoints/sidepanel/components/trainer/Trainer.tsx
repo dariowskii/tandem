@@ -95,6 +95,16 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
     void sendToBackground({ type: 'train:rate', urn: top.urn, text: top.text, style: top.style, liked, stars, variant: !top.primary });
   };
 
+  /** «Correggila tu»: la versione dell'utente vale come esempio forte, l'originale come un «no». */
+  const correct = (text: string) => {
+    if (!top) return;
+    setSession((s) => [...s, { key: top.key, at: Date.now() }]);
+    setSkipped((s) => s.filter((k) => k !== top.key));
+    setPhase('idle');
+    setRejected(null);
+    void sendToBackground({ type: 'train:correct', urn: top.urn, original: top.text, text, style: top.style, variant: !top.primary });
+  };
+
   const skip = () => {
     if (!top || queue.length < 2 || phase !== 'idle') return;
     setSkipped((s) => [...s.filter((k) => k !== top.key), top.key]);
@@ -201,6 +211,7 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
                     ref={depth === 0 ? topRef : undefined}
                     onPhase={depth === 0 ? setPhase : undefined}
                     onDone={decide}
+                    onCorrect={depth === 0 ? correct : undefined}
                   />
                 );
               })}
