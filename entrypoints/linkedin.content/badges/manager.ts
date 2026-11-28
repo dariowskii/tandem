@@ -84,7 +84,12 @@ interface Entry {
   /** Link dell'avatar dell'autore (se trovato) e anello che lo circonda. */
   avatar: HTMLElement | null;
   avRing: HTMLElement;
+  /** La card è entrata in vista (almeno il 10%): da qui il badge si mostra e si anima. */
+  revealed: boolean;
 }
+
+/** Quota della card che deve entrare nella finestra perché il badge compaia (con la sua animazione). */
+const REVEAL_RATIO = 0.1;
 
 type Phase = NonNullable<PostBadgeStatus['phase']>;
 /** Durata minima di ogni fase nel badge: le fasi rapide (memoria, immagini) si vedono comunque. */
@@ -122,6 +127,9 @@ export class BadgeManager {
   private barOpenTimer: number | undefined;
   private barCloseTimer: number | undefined;
   private byAvatar = new WeakMap<Element, Entry>();
+  private byCard = new WeakMap<Element, Entry>();
+  /** I post si agganciano appena compaiono nel DOM; il badge aspetta che la card entri in vista. */
+  private revealer: IntersectionObserver | null = null;
   /** Relazioni senza le persone etichettate: se cambiano, si ridisegna tutto. */
   private relationsSig = '';
 
@@ -138,6 +146,15 @@ export class BadgeManager {
       this.fillBar();
     };
     this.floating = new FloatingLayer(CSS);
+    this.revealer = new IntersectionObserver(
+      (list) => {
+        for (const it of list) {
+          const entry = this.byCard.get(it.target);
+          if (entry && it.isIntersecting && it.intersectionRatio >= REVEAL_RATIO - 0.001) this.reveal(entry);
+        }
+      },
+      { threshold: REVEAL_RATIO },
+    );
     this.unwatch.push(
       watchTheme((dark) => {
         this.dark = dark;
@@ -528,6 +545,8 @@ export class BadgeManager {
   }
 
   stop(): void {
+    this.revealer?.disconnect();
+    this.revealer = null;
     this.unwatch.forEach((u) => u());
     this.unwatch = [];
     clearTimeout(this.refreshTimer);
@@ -551,7 +570,8 @@ export class BadgeManager {
     const style = document.createElement('style');
     style.textContent = CSS;
     const wrap = document.createElement('div');
-    wrap.className = this.dark ? 'wrap li-dark' : 'wrap';
+    // In attesa (nascosto, animazioni ferme) finché la card non entra in vista.
+    wrap.className = this.dark ? 'wrap wait li-dark' : 'wrap wait';
     const pill = document.createElement('button');
     pill.type = 'button';
     pill.className = 'pill s-collected';
@@ -573,7 +593,7 @@ export class BadgeManager {
     }
     pill.addEventListener('click', () => this.togglePop(entry));
 
-    const entry: Entry = { composer: null, wrap, companions, ring: null, coach: null, coachTimer: undefined, coachShown: false, urn: post.urn, token: cardToken(card), post, card, host, pill, pop, status: null, drawn: '', celebrated: false, phase: null, phaseSince: 0, phaseQueue: [], phaseTimer: undefined, avatar: null, avRing };
+    const entry: Entry = { composer: null, wrap, companions, ring: null, coach: null, coachTimer: undefined, coachShown: false, urn: post.urn, token: cardToken(card), post, card, host, pill, pop, status: null, drawn: '', celebrated: false, phase: null, phaseSince: 0, phaseQueue: [], phaseTimer: undefined, avatar: null, avRing, revealed: false };
     this.entries.set(post.urn, entry);
     if (entry.token) this.byToken.set(entry.token, post.urn);
     this.mount(entry, card);
@@ -590,7 +610,10 @@ export class BadgeManager {
   }
 
   private mount(entry: Entry, card: Element): void {
+    if (entry.card !== card) this.revealer?.unobserve(entry.card);
     entry.card = card;
+    this.byCard.set(card, entry);
+    if (!entry.revealed) this.revealer?.observe(card);
     if (entry.host.parentElement !== card) card.prepend(entry.host);
     requestAnimationFrame(() => this.place(entry));
   }
@@ -634,6 +657,7 @@ export class BadgeManager {
     for (const e of this.entries.values()) {
       this.hideCoach(e, false);
       if (e.composer?.button) this.floating?.remove(e.composer.button);
+      this.revealer?.unobserve(e.card);
       e.host.remove();
     }
     this.entries.clear();
@@ -909,7 +933,17 @@ export class BadgeManager {
     ring.style.height = `${Math.round(r.height + OFF * 2)}px`;
     ring.style.borderRadius = avatarRadius(avatar, r.width, OFF);
     this.paintRing(entry);
-    if (!ring.classList.contains('on')) requestAnimationFrame(() => ring.classList.add('on'));
+    if (entry.revealed && !ring.classList.contains('on')) requestAnimationFrame(() => ring.classList.add('on'));
+  }
+
+  /** La card è entrata in vista: badge e anello compaiono con la loro animazione. */
+  private reveal(entry: Entry): void {
+    if (entry.revealed) return;
+    entry.revealed = true;
+    this.revealer?.unobserve(entry.card);
+    entry.wrap.classList.remove('wait');
+    if (entry.avatar) requestAnimationFrame(() => entry.avRing.classList.add('on'));
+    else this.place(entry);
   }
 
   private paintRing(entry: Entry): void {

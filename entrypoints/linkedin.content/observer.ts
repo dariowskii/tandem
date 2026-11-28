@@ -5,11 +5,7 @@ import { selectorHealthItem, type SelectorHealth } from '@/lib/settings';
 import { extractPost, safeQueryAll } from './extract';
 import { cardQuery, DEFAULT_SELECTORS, type Selectors } from './selectors';
 
-/** Permanenza minima in vista prima della cattura (la card è stata letta, non solo sfiorata). */
-const VISIBLE_MS = 600;
-/** Una card conta come "in vista" se ne è visibile metà, o se occupa almeno questa quota della finestra (card alte). */
-const VIEW_SHARE = 0.35;
-/** Card visibile ma non ancora leggibile (LinkedIn la completa dopo): nuovo tentativo dopo una modifica del DOM. */
+/** Card non ancora leggibile (LinkedIn la completa dopo): nuovo tentativo dopo una modifica del DOM. */
 const STALE_RETRY_MS = 250;
 const STALE_MAX_ATTEMPTS = 8;
 const URN_RETRY_MS = 1500;
@@ -22,21 +18,19 @@ const HEALTH_INTERVAL_MS = 5000;
 const HEALTH_GRACE_MS = 8000;
 
 /**
- * Osserva il feed in modo passivo: registra solo le card rimaste visibili per
- * almeno un secondo (cioè lette davvero) e non tocca mai il DOM della pagina.
+ * Osserva il feed in modo passivo: aggancia ogni post appena LinkedIn lo
+ * mette nella pagina (anche poco sotto la parte visibile) e non tocca mai il
+ * DOM. L'animazione del badge parte quando la card entra in vista (BadgeManager).
  */
 export class FeedObserver {
   private urns = new Map<string, string>();
   private captured = new Set<string>();
   private timers = new Map<Element, number>();
-  /** Card attualmente in vista (secondo VIEW_SHARE). */
-  private inView = new Set<Element>();
-  /** Card in vista che non si sono lasciate leggere: tentativi fatti. */
+  /** Card che non si sono lasciate leggere: tentativi fatti. */
   private stale = new Map<Element, number>();
   private scanQueued = false;
   private outbox: RawPost[] = [];
   private sendTimer: number | undefined;
-  private io: IntersectionObserver;
   private mo: MutationObserver;
   private onPairs = (e: Event) => {
     try {
@@ -59,8 +53,6 @@ export class FeedObserver {
   paused = false;
 
   constructor() {
-    // Più soglie: le card alte non arrivano mai al 50% senza scorrere molto, conta anche la quota di finestra occupata.
-    this.io = new IntersectionObserver((entries) => this.onIntersect(entries), { threshold: [0, 0.15, 0.3, 0.5, 0.75, 1] });
     this.mo = new MutationObserver(() => this.queueScan());
   }
 
@@ -106,10 +98,8 @@ export class FeedObserver {
     clearInterval(this.healthTimer);
     document.removeEventListener(URN_EVENT, this.onPairs);
     this.mo.disconnect();
-    this.io.disconnect();
     this.timers.forEach((t) => clearTimeout(t));
     this.timers.clear();
-    this.inView.clear();
     this.stale.clear();
     this.flush();
   }
@@ -147,41 +137,27 @@ export class FeedObserver {
       this.onCard?.(card);
       if (this.observed.has(card)) continue;
       this.observed.add(card);
-      this.io.observe(card);
+      this.capture(card, 0);
     }
-    // Card in vista ma incomplete al primo tentativo: il DOM è cambiato, si riprova.
+    // Card incomplete al primo tentativo: il DOM è cambiato, si riprova.
     for (const [card, attempts] of this.stale) {
       if (!card.isConnected || attempts >= STALE_MAX_ATTEMPTS) {
         this.stale.delete(card);
         continue;
       }
-      if (this.inView.has(card) && !this.timers.has(card)) {
+      if (!this.timers.has(card)) {
         this.timers.set(card, window.setTimeout(() => this.capture(card, 0), STALE_RETRY_MS));
       }
     }
   }
 
-  private onIntersect(entries: IntersectionObserverEntry[]): void {
-    for (const entry of entries) {
-      const { target } = entry;
-      const pending = this.timers.get(target);
-      const viewport = entry.rootBounds?.height || window.innerHeight;
-      const seen = entry.isIntersecting && (entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= viewport * VIEW_SHARE);
-      if (!seen) {
-        if (pending) clearTimeout(pending);
-        this.timers.delete(target);
-        this.inView.delete(target);
-        continue;
-      }
-      this.inView.add(target);
-      if (pending) continue;
-      this.timers.set(target, window.setTimeout(() => this.capture(target, 0), VISIBLE_MS));
-    }
-  }
-
   private capture(card: Element, attempt: number): void {
     this.timers.delete(card);
-    if (this.paused) return;
+    // In pausa (picker aperto): si riprova dopo, senza contare il tentativo.
+    if (this.paused) {
+      this.stale.set(card, this.stale.get(card) ?? 0);
+      return;
+    }
     const post = extractPost(card, (t) => this.urns.get(t), Date.now(), this.sel);
     if (!post) {
       // Ancora incompleta (o non è un post): si riprova quando LinkedIn la aggiorna.
@@ -199,8 +175,6 @@ export class FeedObserver {
       return;
     }
     this.captured.add(post.urn);
-    this.io.unobserve(card);
-    this.inView.delete(card);
     this.outbox.push(post);
     this.onCapture?.();
     this.onPost?.(card, post);

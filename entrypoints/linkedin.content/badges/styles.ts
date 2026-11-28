@@ -28,6 +28,10 @@ export const BADGE_CSS = `
 .score { padding: 2px 6px; margin-left: 2px; border-radius: 999px; background: rgba(255,255,255,.22); font-variant-numeric: tabular-nums; font-size: 11px; }
 .label { display: inline-block; animation: swap .35s ease both; }
 
+/* Post agganciato ma card non ancora in vista: badge nascosto e animazioni ferme, partono all'ingresso. */
+.wrap.wait { visibility: hidden; }
+.wrap.wait, .wrap.wait *, .wrap.wait *::before, .wrap.wait *::after { animation: none !important; }
+
 /* Stati */
 .s-collected { --c: #0a66c2; --c-rgb: 10,102,194; }
 .s-collected::after { content: ''; position: absolute; inset: 0; border-radius: inherit; animation: ring 2.6s ease-out .3s infinite; pointer-events: none; }

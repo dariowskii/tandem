@@ -112,7 +112,7 @@ Development with hot reload: `npm run dev` (Chromium) or `npm run dev:firefox`.
    - OpenRouter
    - any OpenAI-compatible endpoint (Ollama, LM Studio)
 3. **Profiles**: describe who you are, your topics, goal, tone, language and what to avoid. You can keep several profiles, e.g. a personal one and a company one.
-4. Open `linkedin.com/feed` and scroll. Posts you actually read (in view for just over half a second) are **collected** in the *Collected* tab.
+4. Open `linkedin.com/feed` and scroll. Posts are **collected** in the *Collected* tab.
 5. Review what you collected, from the keyboard too (J/K to move, X to select, A to analyze, D to discard), and only send the posts you care about to analysis. The panel shows how many requests the analysis will cost.
 
 In the profile, **Who's who** lets you list:
