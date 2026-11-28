@@ -9,7 +9,8 @@
     "memory": "Memory",
     "autoscroll": "Auto-scroll",
     "filters": "Filters",
-    "privacy": "Privacy & data"
+    "privacy": "Privacy & data",
+    "cv": "CV"
   },
   "perms": {
     "message": "Tandem needs access to read your LinkedIn feed and reach the AI providers.",
@@ -259,5 +260,37 @@
       "avoid": "What I avoid",
       "notes": "Notes"
     }
+  },
+  "cv": {
+    "title": "CV",
+    "sub": "Tandem can write your CV from the imported LinkedIn profile. Here you decide what it should look like.",
+    "style": "CV style",
+    "styleHint": "Describe it as you would to a recruiter: tone, length, what to highlight, look. The AI only uses facts from your profile.",
+    "placeholder": "E.g.: one page, modern and clean, dark blue accent. Highlight results and technical skills, condense older roles.",
+    "presets": "Examples:",
+    "save": "Save style",
+    "discard": "Cancel",
+    "preset": {
+      "classic": {
+        "name": "Classic",
+        "text": "Classic and sober, two pages max, serif font, neutral colors. Reverse-chronological experience with 3-4 result-oriented bullets each."
+      },
+      "tech": {
+        "name": "Tech, one page",
+        "text": "One page, modern and clean, sans-serif, blue accent. Technical skills grouped at the top; 2-3 bullets per role with technologies and impact. Highlight open-source projects."
+      },
+      "executive": {
+        "name": "Executive",
+        "text": "Executive tone, two pages, midnight blue accent. A sharp opening profile on leadership and business results; roles focused on scope, teams and impact."
+      },
+      "creative": {
+        "name": "Creative",
+        "text": "Modern layout with a bold accent color, personal yet professional tone. Highlight projects, publications and community work."
+      }
+    },
+    "language": "CV language",
+    "languageAuto": "Same as the profile's reply language",
+    "howto": "To refresh the data, open your LinkedIn profile page and press “Import profile” in the Tandem section. You can generate the CV from there too.",
+    "open": "Open the CV"
   }
 }

@@ -9,6 +9,7 @@ import { logEvent } from './queue';
 import { getActiveProfile, getProviderConfig, settingsItem } from './settings';
 import { fullText } from './types';
 import { postIdeasItem, type PostIdea } from './post-ideas-store';
+import { currentLinkedInProfile, profileDigest } from './linkedin-profile';
 export type { PostIdea };
 
 
@@ -70,6 +71,7 @@ export async function generatePostIdeas(opts: { hint?: string; count?: number } 
   const stats = profileStats(interactions, now);
   const snapshot = await getSnapshot(profile.id);
   const rules = await styleRulesFor(profile.id);
+  const linkedin = profileDigest(await currentLinkedInProfile());
 
   const recentTexts = interactions
     .filter((i) => i.text && (i.type === 'comment' || i.type === 'repost' || (i.type === 'rating' && i.rating?.liked)) && now - i.at < 45 * DAY)
@@ -100,7 +102,7 @@ Topics: ${profile.topics.join(', ') || '(not provided)'}
 Goal: ${profile.goal}
 Tone: ${profile.tone}
 Avoid: ${profile.avoid || '(nothing specific)'}
-${profile.persona.trim() ? `Persona (written by the user, authoritative):\n<persona>\n${profile.persona.trim().slice(0, 6000)}\n</persona>\n` : ''}${snapshot ? `How they engage: ${snapshot.data.summary}\nWriting rules: ${[...snapshot.data.rules, ...rules].join('; ')}` : rules.length ? `Writing rules: ${rules.join('; ')}` : ''}
+${linkedin ? `LinkedIn profile (imported, factual):\n<linkedin>\n${linkedin}\n</linkedin>\n` : ''}${profile.persona.trim() ? `Persona (written by the user, authoritative):\n<persona>\n${profile.persona.trim().slice(0, 6000)}\n</persona>\n` : ''}${snapshot ? `How they engage: ${snapshot.data.summary}\nWriting rules: ${[...snapshot.data.rules, ...rules].join('; ')}` : rules.length ? `Writing rules: ${rules.join('; ')}` : ''}
 Top topics lately: ${stats.topics.slice(0, 8).map((x) => `${x.label}${x.trend === 'up' ? ' (rising)' : ''}`).join(', ') || '(none yet)'}
 
 ## Their recent comments

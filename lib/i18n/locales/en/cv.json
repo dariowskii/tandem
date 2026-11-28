@@ -1,0 +1,17 @@
+{
+  "pageTitle": "Your CV",
+  "sheetLabel": "CV (editable)",
+  "contactsPlaceholder": "[email] · [phone]",
+  "generated": "Generated {when} from the profile imported {synced}",
+  "fromProfile": "From {name}'s LinkedIn profile",
+  "noProfileShort": "No LinkedIn profile imported",
+  "style": "Style",
+  "generate": "Generate",
+  "regenerate": "Regenerate",
+  "savePdf": "Save PDF",
+  "noResponse": "No response from the AI provider.",
+  "emptyTitle": "Import your LinkedIn profile first",
+  "emptyText": "Open your LinkedIn profile page and press “Import profile” in the Tandem section, then come back here.",
+  "writing": "Writing your CV from your profile… it usually takes less than a minute.",
+  "editHint": "Click the text to edit it (add your email and phone). “Save PDF” opens the browser's print dialog: choose “Save as PDF”."
+}

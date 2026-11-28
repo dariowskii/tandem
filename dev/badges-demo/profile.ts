@@ -37,7 +37,19 @@ const data: ProfileInsights = empty
 
 (globalThis as unknown as { browser: unknown }).browser = {
   ...browserStub,
-  runtime: { ...browserStub.runtime, sendMessage: async (m: { type: string }) => (m.type === 'insights:get' ? data : undefined) },
+  runtime: {
+    ...browserStub.runtime,
+    sendMessage: async (m: { type: string }) => {
+      ((window as unknown as { __msgs: unknown[] }).__msgs ??= []).push(m);
+      if (m.type === 'insights:get') return data;
+      if (m.type === 'profile:synthesize') {
+        await new Promise((r) => setTimeout(r, 1500));
+        data.snapshotAt = Date.now();
+        return { ok: true, updated: true };
+      }
+      return undefined;
+    },
+  },
 };
 // Il controllo "è il tuo profilo" confronta l'URL con la matita di modifica.
 history.replaceState(null, '', '/in/dario-demo/');

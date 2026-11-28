@@ -9,7 +9,8 @@
     "memory": "Memoria",
     "autoscroll": "Auto-scroll",
     "filters": "Filtri",
-    "privacy": "Privacy e dati"
+    "privacy": "Privacy e dati",
+    "cv": "Curriculum"
   },
   "perms": {
     "message": "Tandem deve poter leggere il feed LinkedIn e contattare i provider AI.",
@@ -259,5 +260,37 @@
       "avoid": "Cosa evito",
       "notes": "Note"
     }
+  },
+  "cv": {
+    "title": "Curriculum",
+    "sub": "Tandem può scrivere il tuo CV dal profilo LinkedIn importato. Qui decidi come deve essere.",
+    "style": "Stile del curriculum",
+    "styleHint": "Descrivilo come lo chiederesti a un recruiter: tono, lunghezza, cosa mettere in risalto, aspetto. L'AI usa solo i fatti del tuo profilo.",
+    "placeholder": "Es.: una pagina, moderno e pulito, accento blu scuro. Metti in risalto i risultati e le competenze tecniche, riassumi le esperienze più vecchie.",
+    "presets": "Esempi:",
+    "save": "Salva stile",
+    "discard": "Annulla",
+    "preset": {
+      "classic": {
+        "name": "Classico",
+        "text": "Classico e sobrio, due pagine al massimo, font con grazie, colori neutri. Esperienze in ordine cronologico inverso con 3-4 punti ciascuna orientati ai risultati."
+      },
+      "tech": {
+        "name": "Tech, una pagina",
+        "text": "Una pagina, moderno e pulito, font senza grazie, accento blu. In alto le competenze tecniche raggruppate; per ogni esperienza 2-3 punti con tecnologie e impatto. Progetti open source in evidenza."
+      },
+      "executive": {
+        "name": "Executive",
+        "text": "Tono executive, due pagine, accento blu notte. Profilo iniziale incisivo su leadership e risultati di business; esperienze con focus su responsabilità, team e impatto."
+      },
+      "creative": {
+        "name": "Creativo",
+        "text": "Impaginazione moderna con un accento di colore deciso, tono personale ma professionale. Metti in risalto progetti, pubblicazioni e community."
+      }
+    },
+    "language": "Lingua del curriculum",
+    "languageAuto": "Come la lingua delle risposte del profilo",
+    "howto": "Per aggiornare i dati apri la tua pagina profilo su LinkedIn e premi «Importa profilo» nella sezione di Tandem. Da lì puoi anche generare il CV.",
+    "open": "Apri il curriculum"
   }
 }

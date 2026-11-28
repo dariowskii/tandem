@@ -75,5 +75,9 @@
   "commentAdvice": {
     "start": "Advising on a comment…",
     "done": "Comment advice ready"
+  },
+  "cv": {
+    "start": "Writing your CV…",
+    "done": "CV ready"
   }
 }

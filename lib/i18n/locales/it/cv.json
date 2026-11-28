@@ -1,0 +1,17 @@
+{
+  "pageTitle": "Il tuo curriculum",
+  "sheetLabel": "Curriculum (modificabile)",
+  "contactsPlaceholder": "[email] · [telefono]",
+  "generated": "Generato {when} dal profilo importato {synced}",
+  "fromProfile": "Dal profilo LinkedIn di {name}",
+  "noProfileShort": "Nessun profilo LinkedIn importato",
+  "style": "Stile",
+  "generate": "Genera",
+  "regenerate": "Rigenera",
+  "savePdf": "Salva PDF",
+  "noResponse": "Nessuna risposta dal provider AI.",
+  "emptyTitle": "Prima importa il tuo profilo LinkedIn",
+  "emptyText": "Apri la tua pagina profilo su LinkedIn e premi «Importa profilo» nella sezione di Tandem: poi torna qui.",
+  "writing": "Scrivo il curriculum dal tuo profilo… di solito ci vuole meno di un minuto.",
+  "editHint": "Puoi modificare il testo cliccandoci sopra (aggiungi email e telefono). «Salva PDF» apre la stampa del browser: scegli «Salva come PDF»."
+}

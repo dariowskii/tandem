@@ -225,6 +225,46 @@
       "rule": "From the AI analysis: {rule}",
       "long": "Your comments are long (about {chars} characters): try shorter ones, they get read more in the feed.",
       "steady": "Nice pace: {count} interactions in the last two weeks. Keep it up."
+    },
+    "synth": {
+      "title": "AI profile summary",
+      "updated": "Updated {when}",
+      "never": "Not created yet: the AI builds it from your interactions.",
+      "update": "Update summary",
+      "busy": "Updating…",
+      "noResponse": "No response from the AI provider."
+    },
+    "sync": {
+      "title": "Your profile in Tandem",
+      "never": "Not imported yet: your bio, experience, skills and the rest stay on LinkedIn.",
+      "done": {
+        "one": "Imported {when} · {count} section",
+        "other": "Imported {when} · {count} sections"
+      },
+      "reading": "Reading “{section}” ({done}/{total})…",
+      "saving": "Saving…",
+      "import": "Import profile",
+      "again": "Refresh import",
+      "busy": "Importing…",
+      "notOwn": "You can only import from your own profile.",
+      "slug": {
+        "experience": "Experience",
+        "education": "Education",
+        "certifications": "Licenses & certifications",
+        "projects": "Projects",
+        "skills": "Skills",
+        "volunteering-experiences": "Volunteering",
+        "publications": "Publications",
+        "courses": "Courses",
+        "honors": "Honors & awards",
+        "languages": "Languages",
+        "organizations": "Organizations",
+        "patents": "Patents",
+        "test-scores": "Test scores"
+      }
+    },
+    "cv": {
+      "generate": "Generate CV"
     }
   },
   "commentAdvice": {

@@ -6,6 +6,7 @@ import { profileStats, synthesisSample } from './memory/profile';
 import { listInteractions } from './memory/store';
 import { styleRulesFor } from './memory/training';
 import { addVersion, personaHistoryItem } from './persona-store';
+import { currentLinkedInProfile, profileDigest } from './linkedin-profile';
 import { normalizeProfile, type Profile } from './profiles';
 import { createProvider } from './providers';
 import { logEvent } from './queue';
@@ -68,6 +69,7 @@ async function evidence(profile: Profile, since: number): Promise<string> {
   const { texts, reactions } = synthesisSample(recent.length >= 5 ? recent : all, 40);
   const rules = await styleRulesFor(profile.id);
   const snapshot = await getSnapshot(profile.id);
+  const linkedin = profileDigest(await currentLinkedInProfile());
   const lines = texts.map((i) => {
     const ctx = [i.context.relation !== 'other' ? i.context.relation : null, i.context.topics.slice(0, 3).join('/') || null].filter(Boolean).join(', ');
     return `- ${ctx ? `[${ctx}] ` : ''}${i.text!.slice(0, 300)}`;
@@ -79,7 +81,7 @@ Goal: ${profile.goal}
 Tone: ${profile.tone}
 Avoid: ${profile.avoid || '(nothing specific)'}
 
-## Current persona document
+${linkedin ? `## LinkedIn profile (imported by the user, factual)\n<linkedin>\n${linkedin}\n</linkedin>\n\n` : ''}## Current persona document
 ${profile.persona.trim() ? `<persona>\n${profile.persona.slice(0, MAX_CHARS)}\n</persona>` : '(empty: write a first version)'}
 
 ## Evidence${since ? ' since the last update' : ''}

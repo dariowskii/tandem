@@ -25,6 +25,8 @@ export interface Settings {
   pageBadges: boolean;
   /** Colonna destra di LinkedIn: sempre visibile, nascosta con il pannello Tandem aperto, o sempre nascosta. */
   rightRail: 'show' | 'panel' | 'hide';
+  /** Curriculum generato dal profilo LinkedIn importato: stile scritto dall'utente (prompt) e lingua. */
+  cv: { style: string; language: string };
   /** Risposte passate da mostrare al modello per ogni post (0 = nessuna). */
   examplesPerPost: number;
   /** Ricerca semantica (RAG locale) sugli esempi: opzionale, con ripiego sulla lessicale. */
@@ -103,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   analysisMode: 'manual',
   pageBadges: true,
   rightRail: 'show',
+  cv: { style: '', language: 'auto' },
   examplesPerPost: 3,
   memory: DEFAULT_MEMORY,
   uiLanguage: 'auto',
@@ -116,7 +119,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** Impostazioni (senza chiavi): solo storage.local, mai sync. */
 export const settingsItem = storage.defineItem<Settings>('local:settings', {
   fallback: DEFAULT_SETTINGS,
-  version: 10,
+  version: 11,
   migrations: {
     // v2: provider "Claude Code (locale)"; aggiunge i provider mancanti con i default.
     2: (old: Settings): Settings => ({ ...old, providers: { ...DEFAULT_SETTINGS.providers, ...old.providers } }),
@@ -136,6 +139,8 @@ export const settingsItem = storage.defineItem<Settings>('local:settings', {
     9: (old: Settings): Settings => ({ ...old, collectedTtlHours: old.collectedTtlHours ?? 24 }),
     // v10: colonna destra di LinkedIn sempre visibile (si può nascondere dalle impostazioni).
     10: (old: Settings): Settings => ({ ...old, rightRail: old.rightRail ?? 'show' }),
+    // v11: stile del curriculum (vuoto: classico e sobrio).
+    11: (old: Settings): Settings => ({ ...old, cv: old.cv ?? { style: '', language: 'auto' } }),
   },
 });
 

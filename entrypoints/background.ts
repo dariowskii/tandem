@@ -17,6 +17,7 @@ import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
 import { personKey } from '@/lib/relationships';
 import { trackPanels } from '@/lib/panel-presence';
+import { generateCv } from '@/lib/cv';
 import { adviceDraftsFor, adviseComment, commentAdviceItem } from '@/lib/comment-advice';
 import { buildInsights, type ProfileInsights } from '@/lib/insights';
 import { normalizeProfile } from '@/lib/profiles';
@@ -114,11 +115,22 @@ export default defineBackground(() => {
       );
       return true;
     }
+        if (msg.type === 'cv:generate') {
+      void generateCv().then(
+        (draft) => sendResponse({ ok: true, draft }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
+    if (msg.type === 'cv:open') {
+      void browser.tabs.create({ url: browser.runtime.getURL('/cv.html') });
+      return;
+    }
         if (msg.type === 'insights:get') {
       void profileInsights().then(sendResponse, () => sendResponse(null));
       return true;
     }
-        if (msg.type === 'profile:synthesize') {
+    if (msg.type === 'profile:synthesize') {
       void synthesizeProfile({ force: msg.force }).then(
         (snapshot) => sendResponse({ ok: true, updated: !!snapshot }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),

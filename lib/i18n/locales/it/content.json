@@ -225,6 +225,46 @@
       "rule": "Dall'analisi AI: {rule}",
       "long": "I tuoi commenti sono lunghi (circa {chars} caratteri): prova versioni più brevi, nel feed si leggono di più.",
       "steady": "Bel ritmo: {count} interazioni nelle ultime due settimane. Continua così."
+    },
+    "synth": {
+      "title": "Sintesi AI del profilo",
+      "updated": "Aggiornata {when}",
+      "never": "Non ancora fatta: la crea l'AI dalle tue interazioni.",
+      "update": "Aggiorna sintesi",
+      "busy": "Aggiorno…",
+      "noResponse": "Nessuna risposta dal provider AI."
+    },
+    "sync": {
+      "title": "Il tuo profilo in Tandem",
+      "never": "Non ancora importato: bio, esperienze, competenze e il resto restano su LinkedIn.",
+      "done": {
+        "one": "Importato {when} · {count} sezione",
+        "other": "Importato {when} · {count} sezioni"
+      },
+      "reading": "Leggo «{section}» ({done}/{total})…",
+      "saving": "Salvo…",
+      "import": "Importa profilo",
+      "again": "Aggiorna importazione",
+      "busy": "Importo…",
+      "notOwn": "Si può importare solo dal tuo profilo.",
+      "slug": {
+        "experience": "Esperienze",
+        "education": "Formazione",
+        "certifications": "Licenze e certificazioni",
+        "projects": "Progetti",
+        "skills": "Competenze",
+        "volunteering-experiences": "Volontariato",
+        "publications": "Pubblicazioni",
+        "courses": "Corsi",
+        "honors": "Riconoscimenti",
+        "languages": "Lingue",
+        "organizations": "Organizzazioni",
+        "patents": "Brevetti",
+        "test-scores": "Punteggi dei test"
+      }
+    },
+    "cv": {
+      "generate": "Genera CV"
     }
   },
   "commentAdvice": {

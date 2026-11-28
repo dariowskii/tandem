@@ -1,4 +1,4 @@
-import { ArrowDownToLine, Brain, Check, Filter, Lock, Plug, Plus, Star, Trash2, User, X } from 'lucide-react';
+import { ArrowDownToLine, Brain, Check, FileText, Filter, Lock, Plug, Plus, Star, Trash2, User, X } from 'lucide-react';
 import { deleteInteraction, listInteractions, putInteraction } from '@/lib/memory/store';
 import { interactionWeight } from '@/lib/memory/score';
 import type { Interaction, Origin } from '@/lib/memory/types';
@@ -30,11 +30,12 @@ import { HOST_INSTALL_CMD } from '@/lib/host';
 import { claudeCodeVersion } from '@/lib/providers/claude-code';
 import { getLocale, LANGUAGES as UI_LANGUAGES, t } from '@/lib/i18n';
 
-type Section = 'providers' | 'profiles' | 'memory' | 'autoscroll' | 'filters' | 'privacy';
+type Section = 'providers' | 'profiles' | 'memory' | 'cv' | 'autoscroll' | 'filters' | 'privacy';
 const SECTIONS: { id: Section; icon: typeof Plug }[] = [
   { id: 'providers', icon: Plug },
   { id: 'profiles', icon: User },
   { id: 'memory', icon: Brain },
+  { id: 'cv', icon: FileText },
   { id: 'autoscroll', icon: ArrowDownToLine },
   { id: 'filters', icon: Filter },
   { id: 'privacy', icon: Lock },
@@ -136,6 +137,7 @@ export default function App() {
             <Answers profiles={profiles} />
           </>
         )}
+        {section === 'cv' && <CvSection settings={settings} save={setSettings} />}
         {section === 'autoscroll' && <AutoscrollSection settings={settings} save={setSettings} />}
         {section === 'filters' && <Filters settings={settings} save={setSettings} />}
         {section === 'privacy' && <Privacy />}
@@ -751,6 +753,71 @@ function NumberField({ text, value, min, max, onChange }: { text: string; value:
       <span className={hint}>{text}</span>
       <input className={input} type="number" min={min} max={max} value={value} onChange={(e) => onChange(Math.max(min, Math.min(max, Number(e.target.value) || min)))} />
     </label>
+  );
+}
+
+/** Esempi di stile pronti: riempiono il prompt, che resta modificabile. */
+const CV_PRESETS = ['classic', 'tech', 'executive', 'creative'] as const;
+
+/** Curriculum: lo stile si descrive a parole (prompt), l'AI sceglie impaginazione, font e colore tra quelli previsti. */
+function CvSection({ settings, save }: { settings: Settings; save: SaveSettings }) {
+  const cv = settings.cv ?? { style: '', language: 'auto' };
+  const [style, setStyle] = useState(cv.style);
+  const dirty = style !== cv.style;
+  const set = (patch: Partial<Settings['cv']>) => void save({ ...settings, cv: { ...cv, ...patch } });
+  return (
+    <>
+      <Title sub={t('options.cv.sub')}>{t('options.cv.title')}</Title>
+      <Card>
+        <label className={label}>
+          <span className="text-[13px] font-medium">{t('options.cv.style')}</span>
+          <span className={hint}>{t('options.cv.styleHint')}</span>
+          <textarea
+            className={`${input} min-h-36 resize-y text-[13px] leading-relaxed`}
+            value={style}
+            placeholder={t('options.cv.placeholder')}
+            onChange={(e) => setStyle(e.target.value)}
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-neutral-500">{t('options.cv.presets')}</span>
+          {CV_PRESETS.map((p) => (
+            <button key={p} className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700" onClick={() => setStyle(t(`options.cv.preset.${p}.text`))}>
+              {t(`options.cv.preset.${p}.name`)}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button className={btn} disabled={!dirty} onClick={() => set({ style })}>
+            <Check size={13} /> {t('options.cv.save')}
+          </button>
+          {dirty && (
+            <button className={btn} onClick={() => setStyle(cv.style)}>
+              {t('options.cv.discard')}
+            </button>
+          )}
+        </div>
+      </Card>
+      <Card>
+        <label className={label}>
+          <span className="text-[13px] font-medium">{t('options.cv.language')}</span>
+          <select className={`${input} max-w-sm text-[13px]`} value={cv.language} onChange={(e) => set({ language: e.target.value })}>
+            <option value="auto">{t('options.cv.languageAuto')}</option>
+            {UI_LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="text-xs text-neutral-500">{t('options.cv.howto')}</p>
+        <div>
+          <a className={btn} href={browser.runtime.getURL('/cv.html')} target="_blank" rel="noreferrer">
+            <FileText size={13} /> {t('options.cv.open')}
+          </a>
+        </div>
+      </Card>
+    </>
   );
 }
 

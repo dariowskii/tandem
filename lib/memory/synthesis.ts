@@ -1,3 +1,4 @@
+import { currentLinkedInProfile, profileDigest } from '../linkedin-profile';
 import { getLanguage, t } from '../i18n';
 import { getSnapshot, putSnapshot, type ProfileSnapshot } from '../db';
 import { createProvider } from '../providers';
@@ -62,8 +63,9 @@ async function runSynthesis(opts: { force?: boolean }): Promise<ProfileSnapshot 
     const tag = i.type === 'rating' ? `liked${i.rating?.stars ? ` ${i.rating.stars}/5` : ''}` : (i.origin ?? i.type);
     return `<reply kind="${tag}"${ctx ? ` context="${ctx}"` : ''}>${i.text!.slice(0, 400)}</reply>`;
   });
+  const linkedin = profileDigest(await currentLinkedInProfile(), 1000);
   const user = `Profile: ${profile.about || profile.name}. Topics: ${profile.topics.join(', ') || 'n/a'}.
-Reactions left on LinkedIn: ${reactions || 'none yet'}.
+${linkedin ? `LinkedIn profile (imported, factual; context only, describe how they engage):\n<linkedin>\n${linkedin}\n</linkedin>\n` : ''}Reactions left on LinkedIn: ${reactions || 'none yet'}.
 Replies (most representative first):
 ${lines.join('\n') || '(none yet)'}`;
   await logEvent('batch', t('diagnostics.synthesis.start', { count: all.length }));

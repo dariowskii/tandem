@@ -55,5 +55,8 @@
   },
   "ideas": {
     "empty": "The model returned no usable ideas. Try again or add a topic."
+  },
+  "cv": {
+    "noProfile": "Import your LinkedIn profile first: open your profile page and press “Import profile” in the Tandem section."
   }
 }

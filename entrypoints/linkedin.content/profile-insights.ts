@@ -3,7 +3,9 @@ import { getLocale, t } from '@/lib/i18n';
 import { ACTIVITY_DAYS, REACTION_COLORS, type ProfileInsights } from '@/lib/insights';
 import { sendToBackground } from '@/lib/messaging';
 import { TONE_AXES } from '@/lib/memory/profile';
+import { linkedinProfilesItem, type LinkedInProfileData } from '@/lib/linkedin-profile';
 import { dbVersionItem } from '@/lib/settings';
+import { ProfileSync, type SyncProgress } from './profile-sync';
 import { MARK_SVG } from './badges/styles';
 import { linkedInIsDark, themed, watchTheme } from './theme';
 
@@ -81,6 +83,28 @@ const CSS = themed(`
 .tip b { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #915907; }
 .tip p { margin: 1px 0 0; font-size: 14px; line-height: 1.4; }
 
+/* Azioni in fondo: sintesi AI, profilo importato, CV */
+.foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-top: 10px; }
+.act { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(140,140,140,.25); min-width: 0; }
+.act h3 { margin: 0; font-size: 12px; font-weight: 600; color: rgba(0,0,0,.75); }
+.act .st { margin: -6px 0 0; font-size: 12px; color: rgba(0,0,0,.6); }
+.act .err { margin: 0; font-size: 12px; color: #b24020; }
+.act .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.btn {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px;
+  font: 600 13px/1 ${FONT}; color: #0a66c2; box-shadow: inset 0 0 0 1px #0a66c2; transition: background .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.btn svg { width: 14px; height: 14px; }
+.btn:hover { background: rgba(112,181,249,.12); box-shadow: inset 0 0 0 2px #004182; color: #004182; }
+.btn:focus-visible { outline: 2px solid #0a66c2; outline-offset: 2px; }
+.btn.primary { color: #fff; background: #0a66c2; box-shadow: none; }
+.btn.primary:hover { background: #004182; color: #fff; }
+.btn[aria-disabled="true"] { opacity: .45; cursor: default; pointer-events: none; }
+.btn.busy svg { animation: spin .9s linear infinite; }
+.bar { height: 4px; border-radius: 999px; background: rgba(0,0,0,.08); overflow: hidden; }
+.bar i { display: block; height: 100%; background: #0a66c2; border-radius: inherit; transition: width .4s cubic-bezier(.16,1,.3,1); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* Animazioni d'ingresso: partono quando la sezione entra in vista (classe .play). */
 .anim .bars rect { transform: scaleY(0); }
 .anim .stack { clip-path: inset(0 100% 0 0 round 999px); }
@@ -113,6 +137,16 @@ const CSS = themed(`
   .radar .grid { stroke: rgba(255,255,255,.14); }
   .radar .shape { fill: rgba(113,183,251,.2); stroke: #71b7fb; }
   .tip { background: rgba(231,163,62,.12); color: #f3d8a3; }
+  .act { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .act h3 { color: rgba(255,255,255,.8); }
+  .act .st { color: rgba(255,255,255,.6); }
+  .act .err { color: #f5987e; }
+  .btn { color: #71b7fb; box-shadow: inset 0 0 0 1px #71b7fb; }
+  .btn:hover { color: #a8d4ff; box-shadow: inset 0 0 0 2px #a8d4ff; background: rgba(113,183,251,.1); }
+  .btn.primary { color: #000; background: #71b7fb; }
+  .btn.primary:hover { background: #a8d4ff; color: #000; }
+  .bar { background: rgba(255,255,255,.12); }
+  .bar i { background: #71b7fb; }
   .tip svg, .tip b { color: #e7a33e; }
 }
 `);
@@ -128,6 +162,19 @@ const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
   return n;
 };
+
+const REFRESH_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const IMPORT_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3l3-3M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CV_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4zM9.5 1.5V5H13M6 8h5M6 10.5h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+
+function ago(at: number): string {
+  const rtf = new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto' });
+  const min = Math.round((at - Date.now()) / 60_000);
+  if (Math.abs(min) < 60) return rtf.format(min, 'minute');
+  const h = Math.round(min / 60);
+  if (Math.abs(h) < 24) return rtf.format(h, 'hour');
+  return rtf.format(Math.round(h / 24), 'day');
+}
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (n: number) => new Intl.NumberFormat(getLocale()).format(n);
@@ -179,6 +226,12 @@ export class ProfileInsightsSection {
   private remounts = 0;
   private queued = false;
   private played = false;
+  /** Stato delle azioni (sopravvive ai ridisegni della sezione). */
+  private synth: { busy: boolean; error?: string } = { busy: false };
+  private sync = new ProfileSync();
+  private syncError: string | undefined;
+  private linkedin: LinkedInProfileData | null = null;
+  private foot: HTMLElement | null = null;
 
   start(): void {
     this.stopped = false;
@@ -187,11 +240,18 @@ export class ProfileInsightsSection {
     this.mo = new MutationObserver(() => this.queueEnsure());
     this.mo.observe(document.body, { childList: true, subtree: true });
     this.unwatch.push(dbVersionItem.watch(() => void this.load()));
+    const readLinkedIn = (all: Record<string, LinkedInProfileData> | null) => {
+      this.linkedin = Object.values(all ?? {}).sort((a, b) => b.syncedAt - a.syncedAt)[0] ?? null;
+      this.renderFoot();
+    };
+    void linkedinProfilesItem.getValue().then(readLinkedIn);
+    this.unwatch.push(linkedinProfilesItem.watch(readLinkedIn));
     this.unwatch.push(watchTheme((dark) => this.box?.classList.toggle('li-dark', dark)));
   }
 
   stop(): void {
     this.stopped = true;
+    this.sync.cancel();
     this.mo?.disconnect();
     this.mo = null;
     this.io?.disconnect();
@@ -331,6 +391,10 @@ export class ProfileInsightsSection {
 
     const body = el('div', 'body');
     if (d.total > 0) body.append(this.metrics(d), this.charts(d));
+    // Azioni nel corpo (si richiudono con la sezione); il consiglio resta visibile anche a sezione chiusa.
+    this.foot = el('div', 'foot');
+    body.append(this.foot);
+    this.renderFoot();
     box.append(head, body, this.tip(d));
     if (this.played || reducedMotion()) {
       box.classList.remove('anim');
@@ -485,6 +549,109 @@ export class ProfileInsightsSection {
     });
     c.append(svg);
     return c;
+  }
+
+  private button(label: string, icon: string, opts: { primary?: boolean; busy?: boolean; disabled?: boolean; onClick: () => void }): HTMLElement {
+    const b = el('button', `btn${opts.primary ? ' primary' : ''}${opts.busy ? ' busy' : ''}`);
+    b.type = 'button';
+    b.innerHTML = icon; // costante nostra
+    b.append(el('span', undefined, label));
+    if (opts.disabled || opts.busy) b.setAttribute('aria-disabled', 'true');
+    b.addEventListener('click', () => {
+      if (!opts.disabled && !opts.busy) opts.onClick();
+    });
+    return b;
+  }
+
+  /** Azioni in fondo alla sezione: aggiornare la sintesi AI, importare il profilo, generare il CV. */
+  private renderFoot(): void {
+    const foot = this.foot;
+    if (!foot) return;
+    const d = this.data;
+
+    const synth = el('div', 'act');
+    synth.append(
+      el('h3', undefined, t('content.insights.synth.title')),
+      el('p', 'st', d?.snapshotAt ? t('content.insights.synth.updated', { when: ago(d.snapshotAt) }) : t('content.insights.synth.never')),
+    );
+    if (this.synth.error) synth.append(el('p', 'err', this.synth.error));
+    const sRow = el('div', 'row');
+    sRow.append(
+      this.button(this.synth.busy ? t('content.insights.synth.busy') : t('content.insights.synth.update'), REFRESH_SVG, {
+        busy: this.synth.busy,
+        onClick: () => void this.runSynthesis(),
+      }),
+    );
+    synth.append(sRow);
+
+    const li = el('div', 'act');
+    const p = this.linkedin;
+    const progress = this.sync.progress;
+    li.append(
+      el('h3', undefined, t('content.insights.sync.title')),
+      el(
+        'p',
+        'st',
+        progress
+          ? progress.slug
+            ? t('content.insights.sync.reading', { section: t(`content.insights.sync.slug.${progress.slug}`), done: progress.done + 1, total: progress.total })
+            : t('content.insights.sync.saving')
+          : p
+            ? t('content.insights.sync.done', { when: ago(p.syncedAt), count: Object.keys(p.sections).length })
+            : t('content.insights.sync.never'),
+      ),
+    );
+    if (progress) {
+      const bar = el('div', 'bar');
+      const fill = el('i');
+      fill.style.width = `${Math.round(((progress.done + (progress.slug ? 0.5 : 1)) / Math.max(1, progress.total)) * 100)}%`;
+      bar.append(fill);
+      bar.setAttribute('role', 'progressbar');
+      bar.setAttribute('aria-valuemin', '0');
+      bar.setAttribute('aria-valuemax', String(progress.total));
+      bar.setAttribute('aria-valuenow', String(progress.done));
+      li.append(bar);
+    }
+    if (this.syncError) li.append(el('p', 'err', this.syncError));
+    const lRow = el('div', 'row');
+    lRow.append(
+      this.button(progress ? t('content.insights.sync.busy') : p ? t('content.insights.sync.again') : t('content.insights.sync.import'), progress ? REFRESH_SVG : IMPORT_SVG, {
+        busy: !!progress,
+        onClick: () => void this.runSync(),
+      }),
+      this.button(t('content.insights.cv.generate'), CV_SVG, {
+        primary: true,
+        disabled: !p || !!progress,
+        onClick: () => void sendToBackground({ type: 'cv:open' }).catch(() => undefined),
+      }),
+    );
+    li.append(lRow);
+    foot.replaceChildren(synth, li);
+  }
+
+  private async runSynthesis(): Promise<void> {
+    this.synth = { busy: true };
+    this.renderFoot();
+    try {
+      const res = (await sendToBackground({ type: 'profile:synthesize', force: true })) as { ok: boolean; error?: string } | undefined;
+      if (!res?.ok) throw new Error(res?.error ?? t('content.insights.synth.noResponse'));
+      this.synth = { busy: false };
+      await this.load(); // nuova sintesi: titolo, frase, radar e consiglio
+    } catch (err) {
+      this.synth = { busy: false, error: err instanceof Error ? err.message : String(err) };
+    }
+    this.renderFoot();
+  }
+
+  private async runSync(): Promise<void> {
+    this.syncError = undefined;
+    try {
+      await this.sync.run(() => this.renderFoot());
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg !== 'cancelled') this.syncError = msg === 'not-own-profile' ? t('content.insights.sync.notOwn') : msg;
+    }
+    this.renderFoot();
   }
 
   private tip(d: ProfileInsights): HTMLElement {

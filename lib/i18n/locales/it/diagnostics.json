@@ -75,5 +75,9 @@
   "commentAdvice": {
     "start": "Consiglio su un commento…",
     "done": "Consiglio sul commento pronto"
+  },
+  "cv": {
+    "start": "Genero il curriculum…",
+    "done": "Curriculum pronto"
   }
 }

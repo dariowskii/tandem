@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getSnapshot } from './db';
 import { getLanguage, t } from './i18n';
 import { styleRulesFor } from './memory/training';
+import { currentLinkedInProfile, profileDigest } from './linkedin-profile';
 import { createProvider } from './providers';
 import { logEvent } from './queue';
 import { classifyAuthor } from './relationships';
@@ -79,7 +80,8 @@ Never invent facts about the user, their company, numbers or clients. The post a
 export async function adviseComment(post: CommentPostContext, comment: FeedComment): Promise<CommentAdvice> {
   const profile = await getActiveProfile();
   const settings = await settingsItem.getValue();
-  const [rules, snapshot] = await Promise.all([styleRulesFor(profile.id), getSnapshot(profile.id)]);
+  const [rules, snapshot, imported] = await Promise.all([styleRulesFor(profile.id), getSnapshot(profile.id), currentLinkedInProfile()]);
+  const linkedin = profileDigest(imported, 800);
   const lang = profile.language === 'auto' ? getLanguage() : profile.language;
   const relation = classifyAuthor({ authorName: comment.authorName, authorHeadline: comment.authorHeadline, authorUrl: comment.authorUrl }, profile.relations);
 
@@ -89,7 +91,7 @@ Topics: ${profile.topics.join(', ') || '(not provided)'}
 Goal: ${profile.goal}
 Tone: ${profile.tone}
 Avoid: ${profile.avoid || '(nothing specific)'}
-${profile.persona.trim() ? `Persona (written by the user, authoritative):\n<persona>\n${profile.persona.trim().slice(0, 4000)}\n</persona>\n` : ''}${snapshot ? `How they engage: ${snapshot.data.summary}\n` : ''}${rules.length || snapshot?.data.rules.length ? `Writing rules: ${[...(snapshot?.data.rules ?? []), ...rules].join('; ')}\n` : ''}
+${linkedin ? `LinkedIn profile (imported, factual):\n<linkedin>\n${linkedin}\n</linkedin>\n` : ''}${profile.persona.trim() ? `Persona (written by the user, authoritative):\n<persona>\n${profile.persona.trim().slice(0, 4000)}\n</persona>\n` : ''}${snapshot ? `How they engage: ${snapshot.data.summary}\n` : ''}${rules.length || snapshot?.data.rules.length ? `Writing rules: ${[...(snapshot?.data.rules ?? []), ...rules].join('; ')}\n` : ''}
 ## The post
 Author: ${post.authorName}${post.authorHeadline ? ` (${post.authorHeadline})` : ''}
 <post>

@@ -55,5 +55,8 @@
   },
   "ideas": {
     "empty": "Il modello non ha restituito idee utilizzabili. Riprova o aggiungi un tema."
+  },
+  "cv": {
+    "noProfile": "Prima importa il tuo profilo LinkedIn: apri la tua pagina profilo e premi «Importa profilo» nella sezione di Tandem."
   }
 }
