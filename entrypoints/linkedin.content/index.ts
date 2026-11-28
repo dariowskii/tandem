@@ -53,8 +53,8 @@ export default defineContentScript({
       return true;
     };
 
-    const sync = () => {
-      const onFeed = location.pathname.startsWith('/feed');
+    const sync = (path = location.pathname) => {
+      const onFeed = path.startsWith('/feed');
       if (onFeed && !observer) {
         observer = new FeedObserver();
         badges = new BadgeManager();
@@ -94,8 +94,8 @@ export default defineContentScript({
     };
 
     // Pagina attività: i tuoi commenti con il post a cui rispondono, man mano che scorri.
-    const syncActivity = () => {
-      const on = ACTIVITY_RE.test(location.pathname);
+    const syncActivity = (path = location.pathname) => {
+      const on = ACTIVITY_RE.test(path);
       if (on && !activity) {
         const scanner = new PastCommentScanner('activity');
         const scanAll = () => scanner.scan(document.querySelectorAll('[role="listitem"][componentkey^="update-card-"]'));
@@ -123,11 +123,21 @@ export default defineContentScript({
 
     sync();
     syncActivity();
-    ctx.addEventListener(window, 'wxt:locationchange', () => {
-      sync();
-      syncActivity();
+    // Con la Navigation API l'evento arriva prima che l'URL cambi: si usa la
+    // destinazione, poi si ricontrolla l'URL reale (navigazione annullata o reindirizzata).
+    let recheck: number | undefined;
+    ctx.addEventListener(window, 'wxt:locationchange', (e) => {
+      const path = e.newUrl.pathname;
+      sync(path);
+      syncActivity(path);
+      clearTimeout(recheck);
+      recheck = window.setTimeout(() => {
+        sync();
+        syncActivity();
+      }, 1500);
     });
     ctx.onInvalidated(() => {
+      clearTimeout(recheck);
       unwatch();
       unwatchHealth?.();
       bubble?.hide();
