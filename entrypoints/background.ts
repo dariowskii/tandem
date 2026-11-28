@@ -17,6 +17,7 @@ import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
 import { personKey } from '@/lib/relationships';
 import { trackPanels } from '@/lib/panel-presence';
+import { installLocalOriginRule } from '@/lib/local-origin';
 import { generateCv } from '@/lib/cv';
 import { adviceDraftsFor, adviseComment, commentAdviceItem } from '@/lib/comment-advice';
 import { buildInsights, type ProfileInsights } from '@/lib/insights';
@@ -30,6 +31,8 @@ export default defineBackground(() => {
   // Lingua dei messaggi generati qui (errori, diagnostica, notifiche).
   void initI18n();
   trackPanels();
+  // Ollama in locale senza OLLAMA_ORIGINS: vedi lib/local-origin.ts.
+  void installLocalOriginRule();
   // Il click sull'icona apre il pannello: side panel su Chromium, sidebar su Firefox.
   if (import.meta.env.FIREFOX) {
     browser.action.onClicked.addListener(() => {

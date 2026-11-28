@@ -39,7 +39,8 @@ export default defineConfig({
     // nativeMessaging è obbligatorio: se concesso a runtime, Chrome non espone
     // runtime.connectNative al service worker già avviato finché non viene riavviato.
     // offscreen (solo Chromium): pagina nascosta per gli embedding locali, il service worker non basta.
-    permissions: ['storage', 'alarms', 'nativeMessaging', ...(browser === 'firefox' ? [] : ['offscreen'])],
+    // declarativeNetRequestWithHostAccess: solo per togliere l'header Origin dalle richieste di Tandem verso localhost (Ollama), senza avvisi all'installazione.
+    permissions: ['storage', 'alarms', 'nativeMessaging', 'declarativeNetRequestWithHostAccess', ...(browser === 'firefox' ? [] : ['offscreen'])],
     host_permissions: ['https://www.linkedin.com/*', ...PROVIDER_HOSTS],
     // Endpoint custom (Ollama, LM Studio, proxy), modelli di embedding e immagini dei post (media.licdn.com): richiesti a runtime.
     optional_host_permissions: ['http://localhost/*', 'http://127.0.0.1/*', 'https://*/*', 'https://huggingface.co/*', 'https://*.hf.co/*', 'https://media.licdn.com/*'],
