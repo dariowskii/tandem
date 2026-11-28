@@ -83,7 +83,7 @@ Sviluppo con hot reload: `npm run dev` (Chromium) o `npm run dev:firefox`.
    - OpenRouter
    - qualsiasi endpoint compatibile OpenAI (Ollama, LM Studio)
 3. **Profili**: descrivi chi sei, i temi, l'obiettivo, il tono, la lingua e cosa evitare. Puoi avere più profili, ad esempio uno personale e uno aziendale.
-4. Apri `linkedin.com/feed` e scorri. I post rimasti visibili almeno un secondo vengono **raccolti** nella tab *Raccolti*.
+4. Apri `linkedin.com/feed` e scorri. I post che leggi (rimasti in vista poco più di mezzo secondo) vengono **raccolti** nella tab *Raccolti*.
 5. Scorri i raccolti, anche da tastiera (J/K per muoverti, X seleziona, A analizza, D scarta), e manda all'analisi solo quelli che ti interessano. Il pannello mostra quante richieste costerà l'analisi.
 
 Nel profilo, la sezione **Chi è chi** permette di indicare:
