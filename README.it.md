@@ -56,7 +56,7 @@ Tandem è giovane: tutto quello che segue si compila e passa i test automatici, 
 | Funzione | Stato |
 |---|:---:|
 | Ricerca semantica nel browser (transformers.js) | ✅ |
-| Ricerca semantica con gli embedding di Ollama | 🧪 |
+| Ricerca semantica con gli embedding di Ollama (EmbeddingGemma) | ✅ |
 | Invio delle immagini dei post al modello | 🧪 |
 
 ## Installazione
@@ -103,7 +103,15 @@ Con l'interruttore **Analisi automatica** ogni post letto viene invece analizzat
 OLLAMA_ORIGINS="chrome-extension://*,moz-extension://*" ollama serve
 ```
 
-In Tandem scegli *Locale / compatibile*, con base URL `http://localhost:11434/v1` e il nome del modello.
+Se usi l'app Ollama su macOS, imposta la variabile per le app e riavvia Ollama (vale fino al prossimo riavvio del Mac):
+
+```bash
+launchctl setenv OLLAMA_ORIGINS "chrome-extension://*,moz-extension://*"
+```
+
+Senza, Ollama risponde all'estensione con *403 Forbidden*.
+
+In Tandem scegli *Locale / compatibile*, con base URL `http://localhost:11434/v1` e il nome del modello. Per la ricerca semantica con Ollama scarica un modello di embedding (ad esempio `ollama pull embeddinggemma`, multilingue, o `nomic-embed-text`) e sceglilo in *Impostazioni → Memoria*.
 
 ### Claude Code (CLI locale)
 
