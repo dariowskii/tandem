@@ -54,7 +54,7 @@ Tandem è giovane: tutto quello che segue si compila e passa i test automatici, 
 
 | Funzione | Stato |
 |---|:---:|
-| Ricerca semantica nel browser (transformers.js) | 🧪 |
+| Ricerca semantica nel browser (transformers.js) | ✅ |
 | Ricerca semantica con gli embedding di Ollama | 🧪 |
 | Invio delle immagini dei post al modello | 🧪 |
 

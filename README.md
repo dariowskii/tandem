@@ -83,7 +83,7 @@ Tandem is young: everything below builds and passes the automated tests, but onl
 
 | Feature | Status |
 |---|:---:|
-| Semantic search in the browser (transformers.js) | 🧪 |
+| Semantic search in the browser (transformers.js) | ✅ |
 | Semantic search with Ollama embeddings | 🧪 |
 | Sending post images to the model | 🧪 |
 
