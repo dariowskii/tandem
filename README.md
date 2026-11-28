@@ -41,7 +41,7 @@ Tandem is a browser extension that reads the LinkedIn posts in your feed as you 
 
 Tandem **never posts anything**. Suggestions show up in the side panel and on the post itself: you edit them, copy them and open the post. You do the posting.
 
-Supported browsers: Chrome, Edge, Brave, Arc, Dia (Chromium) and Firefox 128+, from a single [WXT](https://wxt.dev) codebase.
+Built for Chrome, Edge, Brave, Arc, Dia (Chromium) and Firefox 128+, from a single [WXT](https://wxt.dev) codebase. See [what has been tested so far](#tested-so-far).
 
 ## Highlights
 
@@ -54,6 +54,38 @@ Supported browsers: Chrome, Edge, Brave, Arc, Dia (Chromium) and Firefox 128+, f
 | 🖼️ **Sees images** | Image descriptions always, and optionally the images themselves for multimodal models. |
 | 🔒 **Local-first** | Posts, memory and keys stay in your browser. Post text only goes to the AI provider you pick, with your key. |
 | 🌍 **Bring your own model** | Anthropic, OpenAI, Gemini, OpenRouter, any OpenAI-compatible endpoint (Ollama, LM Studio) or the Claude Code CLI. |
+
+## Tested so far
+
+Tandem is young: everything below builds and passes the automated tests, but only some combinations have been tried by hand on the real LinkedIn. Tried something else? [Open an issue](https://github.com/dariowskii/tandem/issues) with what worked and what didn't.
+
+✅ tried by hand · 🧪 builds, not tried yet
+
+**Browsers**
+
+| Browser | macOS | Windows | Linux |
+|---|:---:|:---:|:---:|
+| Chrome | ✅ | 🧪 | 🧪 |
+| Edge, Brave, Arc, Dia (Chromium) | 🧪 | 🧪 | 🧪 |
+| Firefox 128+ | 🧪 | 🧪 | 🧪 |
+
+**AI providers**
+
+| Provider | Status |
+|---|:---:|
+| Claude Code (local CLI, via `tandem-host`) | ✅ |
+| Anthropic API | 🧪 |
+| OpenAI / OpenRouter | 🧪 |
+| Gemini | 🧪 |
+| Ollama / LM Studio (OpenAI-compatible) | 🧪 |
+
+**Optional features**
+
+| Feature | Status |
+|---|:---:|
+| Semantic search in the browser (transformers.js) | 🧪 |
+| Semantic search with Ollama embeddings | 🧪 |
+| Sending post images to the model | 🧪 |
 
 ## Install
 

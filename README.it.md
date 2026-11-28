@@ -24,7 +24,39 @@ Estensione browser che legge i post del feed LinkedIn mentre scorri, li fa valut
 
 Tandem **non pubblica mai niente**. Le proposte compaiono nel pannello laterale, dove puoi modificarle, copiarle e aprire il post. Pubblichi tu.
 
-Browser supportati: Chrome, Edge, Brave, Arc, Dia (Chromium) e Firefox 128+, da un unico codebase [WXT](https://wxt.dev).
+Pensato per Chrome, Edge, Brave, Arc, Dia (Chromium) e Firefox 128+, da un unico codebase [WXT](https://wxt.dev). Vedi [cosa è stato provato](#cosa-è-stato-provato).
+
+## Cosa è stato provato
+
+Tandem è giovane: tutto quello che segue si compila e passa i test automatici, ma solo alcune combinazioni sono state provate a mano su LinkedIn vero. Hai provato altro? [Apri una issue](https://github.com/dariowskii/tandem/issues) con cosa ha funzionato e cosa no.
+
+✅ provato a mano · 🧪 si compila, non ancora provato
+
+**Browser**
+
+| Browser | macOS | Windows | Linux |
+|---|:---:|:---:|:---:|
+| Chrome | ✅ | 🧪 | 🧪 |
+| Edge, Brave, Arc, Dia (Chromium) | 🧪 | 🧪 | 🧪 |
+| Firefox 128+ | 🧪 | 🧪 | 🧪 |
+
+**Provider AI**
+
+| Provider | Stato |
+|---|:---:|
+| Claude Code (CLI locale, con `tandem-host`) | ✅ |
+| API Anthropic | 🧪 |
+| OpenAI / OpenRouter | 🧪 |
+| Gemini | 🧪 |
+| Ollama / LM Studio (compatibili OpenAI) | 🧪 |
+
+**Funzioni opzionali**
+
+| Funzione | Stato |
+|---|:---:|
+| Ricerca semantica nel browser (transformers.js) | 🧪 |
+| Ricerca semantica con gli embedding di Ollama | 🧪 |
+| Invio delle immagini dei post al modello | 🧪 |
 
 ## Installazione
 
