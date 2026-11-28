@@ -9,9 +9,12 @@ import { FeedObserver } from './observer';
 import { PastCommentScanner } from './past';
 import { ComposerIdeas } from './composer-ideas';
 import { HealthBubble } from './health-bubble';
+import { ProfileInsightsSection } from './profile-insights';
 
 /** Pagina con i tuoi commenti (Attività → Commenti). */
 const ACTIVITY_RE = /^\/in\/[^/]+\/recent-activity\/comments/;
+/** Pagina di un profilo: la sezione compare solo se è il tuo (controllato sul DOM). */
+const PROFILE_RE = /^\/in\/[^/]+\/?$/;
 
 export default defineContentScript({
   // LinkedIn è una SPA: il feed può essere raggiunto senza ricaricare la pagina.
@@ -117,6 +120,21 @@ export default defineContentScript({
       }
     };
 
+    // Statistiche e consiglio nella pagina del proprio profilo.
+    let insights: { section: ProfileInsightsSection; path: string } | null = null;
+    const syncProfile = (path = location.pathname) => {
+      const on = PROFILE_RE.test(path);
+      if (insights && (!on || insights.path !== path)) {
+        insights.section.stop();
+        insights = null;
+      }
+      if (on && !insights) {
+        const section = new ProfileInsightsSection();
+        section.start();
+        insights = { section, path };
+      }
+    };
+
     // Idee per un post nel box «Crea post», su qualunque pagina di LinkedIn.
     const ideas = new ComposerIdeas();
     ideas.start();
@@ -130,14 +148,17 @@ export default defineContentScript({
       const path = e.newUrl.pathname;
       sync(path);
       syncActivity(path);
+      syncProfile(path);
       clearTimeout(recheck);
       recheck = window.setTimeout(() => {
         sync();
         syncActivity();
+        syncProfile();
       }, 1500);
     });
     ctx.onInvalidated(() => {
       clearTimeout(recheck);
+      insights?.section.stop();
       unwatch();
       unwatchHealth?.();
       bubble?.hide();

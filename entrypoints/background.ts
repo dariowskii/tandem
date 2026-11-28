@@ -1,4 +1,4 @@
-import { getPost, insertNewPosts, purgeCollected, updatePosts, type PostRecord } from '@/lib/db';
+import { getPost, getSnapshot, insertNewPosts, purgeCollected, updatePosts, type PostRecord } from '@/lib/db';
 import { mergePast, pastCommentsItem, type PastComment } from '@/lib/past-comments';
 import { normalize } from '@/lib/text';
 import { initI18n } from '@/lib/i18n/setup';
@@ -16,6 +16,7 @@ import { indexAll } from '@/lib/memory/rag';
 import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
 import { personKey } from '@/lib/relationships';
+import { buildInsights, type ProfileInsights } from '@/lib/insights';
 import { normalizeProfile } from '@/lib/profiles';
 
 const FLUSH_ALARM = 'tandem-flush';
@@ -103,7 +104,11 @@ export default defineBackground(() => {
       );
       return true;
     }
-    if (msg.type === 'profile:synthesize') {
+    if (msg.type === 'insights:get') {
+      void profileInsights().then(sendResponse, () => sendResponse(null));
+      return true;
+    }
+        if (msg.type === 'profile:synthesize') {
       void synthesizeProfile({ force: msg.force }).then(
         (snapshot) => sendResponse({ ok: true, updated: !!snapshot }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
@@ -353,4 +358,11 @@ async function tagPerson(url: string, name: string, kind: import('@/lib/relation
       return { ...p, relations: { ...p.relations, people } };
     }),
   );
+}
+
+/** Dati per la sezione sul proprio profilo LinkedIn: solo letture locali, nessuna chiamata al modello. */
+async function profileInsights(): Promise<ProfileInsights> {
+  const profile = await getActiveProfile();
+  const [list, snapshot] = await Promise.all([listInteractions(profile.id), getSnapshot(profile.id)]);
+  return buildInsights(profile, list, snapshot);
 }

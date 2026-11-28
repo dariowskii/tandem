@@ -29,6 +29,8 @@ export type BackgroundMessage =
   | { type: 'past:save'; commentUrns: string[] }
   | { type: 'past:ignore'; commentUrns: string[] }
   /** Etichetta a mano dell'autore di un post (null = torna alle regole). */
+  /** Riepilogo per la sezione sul proprio profilo LinkedIn (risponde con ProfileInsights | null). Sola lettura. */
+  | { type: 'insights:get' }
   | { type: 'person:tag'; url: string; name: string; kind: import('./relationships').PersonKind | null }
   | { type: 'draft:translate'; urn: string; revert?: boolean }
   | { type: 'embedder:progress'; model: string; loaded: number; total: number }

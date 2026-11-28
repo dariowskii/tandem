@@ -173,5 +173,58 @@
     "manual": "· scelto da te",
     "autoTitle": "Rilevato dalle regole del profilo: clicca per confermarlo",
     "none": "Nessuna"
+  },
+  "insights": {
+    "aria": "Tandem: il tuo engagement su LinkedIn",
+    "title": "Tandem · il tuo engagement",
+    "private": "Visibile solo a te",
+    "privateTitle": "La aggiunge Tandem nel tuo browser: non è su LinkedIn e nessun altro la vede.",
+    "expand": "Mostra statistiche",
+    "collapse": "Nascondi statistiche",
+    "metric": {
+      "comments": "Commenti e ricondivisioni",
+      "reactions": "Reazioni",
+      "acceptance": "Proposte usate",
+      "questions": "Commenti con domanda"
+    },
+    "activity": {
+      "title": "Ultime 2 settimane",
+      "empty": "Nessuna attività in questi giorni.",
+      "aria": {
+        "one": "{count} interazione negli ultimi 14 giorni",
+        "other": "{count} interazioni negli ultimi 14 giorni"
+      },
+      "day": {
+        "one": "{count} interazione",
+        "other": "{count} interazioni"
+      },
+      "from": "{days} giorni fa",
+      "today": "oggi"
+    },
+    "reactions": {
+      "title": "Le tue reazioni",
+      "empty": "Ancora nessuna reazione registrata."
+    },
+    "topics": {
+      "title": "Temi",
+      "empty": "I temi compaiono dopo qualche interazione.",
+      "up": "In crescita",
+      "down": "In calo"
+    },
+    "tone": {
+      "title": "Impronta di stile"
+    },
+    "tipLabel": "Suggerimento",
+    "tip": {
+      "start": "Reagisci o commenta qualche post dal feed: da lì Tandem impara come scrivi e cosa ti interessa.",
+      "quiet": "Questa settimana hai commentato {now} volte, la scorsa {before}: due commenti oggi bastano per non perdere il ritmo.",
+      "rising": "«{topic}» sta crescendo nelle tue interazioni: è il momento giusto per un post tuo su questo tema.",
+      "questions": "Solo il {pct}% dei tuoi commenti chiude con una domanda: provaci, le domande portano risposte e visibilità.",
+      "leads": "Non hai ancora interagito con nessun lead: passa sull'avatar di un autore nel feed per segnarlo.",
+      "persona": "Scrivi la tua user persona nelle impostazioni di Tandem: le proposte diventano più tue.",
+      "rule": "Dall'analisi AI: {rule}",
+      "long": "I tuoi commenti sono lunghi (circa {chars} caratteri): prova versioni più brevi, nel feed si leggono di più.",
+      "steady": "Bel ritmo: {count} interazioni nelle ultime due settimane. Continua così."
+    }
   }
 }

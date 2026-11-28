@@ -173,5 +173,58 @@
     "manual": "· set by you",
     "autoTitle": "Detected by your profile rules: click to confirm",
     "none": "None"
+  },
+  "insights": {
+    "aria": "Tandem: your LinkedIn engagement",
+    "title": "Tandem · your engagement",
+    "private": "Only you can see this",
+    "privateTitle": "Added by Tandem in your browser: it isn't on LinkedIn and nobody else sees it.",
+    "expand": "Show stats",
+    "collapse": "Hide stats",
+    "metric": {
+      "comments": "Comments and reshares",
+      "reactions": "Reactions",
+      "acceptance": "Drafts used",
+      "questions": "Comments with a question"
+    },
+    "activity": {
+      "title": "Last 2 weeks",
+      "empty": "No activity in these days.",
+      "aria": {
+        "one": "{count} interaction in the last 14 days",
+        "other": "{count} interactions in the last 14 days"
+      },
+      "day": {
+        "one": "{count} interaction",
+        "other": "{count} interactions"
+      },
+      "from": "{days} days ago",
+      "today": "today"
+    },
+    "reactions": {
+      "title": "Your reactions",
+      "empty": "No reactions recorded yet."
+    },
+    "topics": {
+      "title": "Topics",
+      "empty": "Topics show up after a few interactions.",
+      "up": "Rising",
+      "down": "Fading"
+    },
+    "tone": {
+      "title": "Style fingerprint"
+    },
+    "tipLabel": "Tip",
+    "tip": {
+      "start": "React to or comment on a few posts in your feed: that's how Tandem learns how you write and what you care about.",
+      "quiet": "You commented {now} times this week and {before} last week: two comments today are enough to keep the pace.",
+      "rising": "“{topic}” is rising in your interactions: it's a good moment for a post of your own on it.",
+      "questions": "Only {pct}% of your comments end with a question: try it, questions bring replies and reach.",
+      "leads": "You haven't engaged with any lead yet: hover over an author's avatar in the feed to tag them.",
+      "persona": "Write your user persona in Tandem's settings: drafts will sound more like you.",
+      "rule": "From the AI analysis: {rule}",
+      "long": "Your comments are long (about {chars} characters): try shorter ones, they get read more in the feed.",
+      "steady": "Nice pace: {count} interactions in the last two weeks. Keep it up."
+    }
   }
 }

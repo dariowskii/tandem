@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>Profilo demo</title><style>
+body{margin:0;background:#f4f2ee;font:14px system-ui;color:#191919}main{max-width:800px;margin:24px auto}
+section.top{background:#fff;border-radius:8px;border:1px solid #e0dfdc;overflow:hidden}
+.cover{height:120px;background:#e9e5df}.pad{padding:0 24px 24px}.avatar{width:120px;height:120px;border-radius:50%;background:#dbe4ee;border:4px solid #fff;margin-top:-60px}
+.col{display:flex;flex-direction:column;gap:8px}h1{margin:8px 0 0;font-size:24px}p{margin:0}a{color:#0a66c2;text-decoration:none;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{border-radius:999px;padding:6px 16px;border:1px solid #0a66c2;background:#fff;color:#0a66c2;font-weight:600}.row button:first-child{background:#0a66c2;color:#fff}
+.open{margin-top:12px;background:#dce6f1;border-radius:8px;padding:12px 16px;max-width:420px}
+@media (prefers-color-scheme: dark){body{background:#000;color:#eee}section.top{background:#1b1f23;border-color:#333}.avatar{border-color:#1b1f23}.cover{background:#2a2f35}.row button{background:#1b1f23;color:#71b7fb;border-color:#71b7fb}.row button:first-child{background:#71b7fb;color:#000}.open{background:#2a3a4c}a{color:#71b7fb}}
+</style><!-- Struttura ricalcata dall'intestazione reale del profilo (nov 2026): pulsanti in un wrapper display:contents, contenuti inventati. -->
+<main id="workspace"><section class="top"><div class="cover"></div><div class="pad">
+  <div class="avatar"></div>
+  <div class="col">
+    <div class="col">
+      <div><h1>Dario Demo</h1><a href="https://www.linkedin.com/in/dario-demo/edit/intro/" aria-label="Modifica presentazione">✎</a></div>
+      <p>spingo roba tech buona nelle aziende | SWE @ Webion</p>
+      <p style="color:#666">Modena, Emilia Romagna, Italia</p>
+      <div><a href="https://www.linkedin.com/mynetwork/network-manager/people-follow/followers/">1.736 follower</a> · <a href="https://www.linkedin.com/mynetwork/invite-connect/connections/">Più di 500 collegamenti</a></div>
+    </div>
+    <div style="display:contents"><div class="row"><button>Disponibile per</button><button>Aggiungi sezione</button><button>Aggiungi pulsante personalizzato</button><button>Risorse</button></div></div>
+  </div>
+  <div class="open"><b>Disponibile a lavorare</b> · Solo recruiter<br>Modena | Ibrido · Da remoto</div>
+</div></section>
+<div style="height:900px"></div></main>
+<script type="module" src="./profile.ts"></script>

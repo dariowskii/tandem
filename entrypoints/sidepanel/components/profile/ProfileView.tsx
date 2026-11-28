@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getLocale, t } from '@/lib/i18n';
 import { getSnapshot, type ProfileSnapshot } from '@/lib/db';
 import { preferenceItem, rulesFrom } from '@/lib/memory/preference';
-import { profileStats, type ProfileStats } from '@/lib/memory/profile';
+import { localSummary, profileStats, type ProfileStats } from '@/lib/memory/profile';
 import { listInteractions } from '@/lib/memory/store';
 import type { Interaction } from '@/lib/memory/types';
 import { RELATIONSHIP_LABELS, type Relationship } from '@/lib/relationships';
@@ -13,15 +13,8 @@ import { btn, btnPrimary, cx, useStorageItem } from '@/lib/ui';
 import { REACTION_LABELS } from '../reactions';
 import { Radar } from './Radar';
 
-/** Colori ufficiali delle icone di reazione di LinkedIn. */
-export const REACTION_COLORS: Record<Reaction, string> = {
-  like: '#378fe9',
-  celebrate: '#44712e',
-  support: '#715e86',
-  love: '#df704d',
-  insightful: '#c37d16',
-  funny: '#1a707e',
-};
+export { REACTION_COLORS } from '@/lib/insights';
+import { REACTION_COLORS } from '@/lib/insights';
 
 const RELATION_ORDER: Exclude<Relationship, 'other'>[] = ['lead', 'colleague', 'competitor', 'watch'];
 
@@ -35,22 +28,6 @@ function ago(at: number, now = Date.now()): string {
 }
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-
-/** Sintesi in una frase, calcolata in locale, finché non c'è quella dell'AI. */
-function localSummary(s: ProfileStats): string {
-  const parts: string[] = [];
-  const topRel = RELATION_ORDER.filter((r) => s.relations[r] > 0).sort((a, b) => s.relations[b] - s.relations[a])[0];
-  const topics = new Intl.ListFormat(getLocale(), { style: 'long', type: 'conjunction' }).format(s.topics.slice(0, 2).map((x) => x.label));
-  const who = topRel ? t(`profile.summary.who.${topRel}`) : '';
-  if (topRel && s.topics.length) parts.push(t('profile.summary.interactWithTopics', { who, topics }));
-  else if (topRel) parts.push(t('profile.summary.interactWith', { who }));
-  else if (s.topics.length) parts.push(t('profile.summary.interactTopics', { topics }));
-  if (s.avgLength != null) {
-    const len = s.avgLength < 110 ? 'short' : s.avgLength < 220 ? 'mid' : 'long';
-    parts.push(t(`profile.summary.${len}${s.questionRate && s.questionRate >= 0.4 ? 'Q' : ''}`));
-  }
-  return parts.join(' ') || t('profile.summary.fallback');
-}
 
 function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (

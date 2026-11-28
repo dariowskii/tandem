@@ -1,3 +1,4 @@
+import { getLocale, t } from '../i18n';
 import type { Relationship } from '../relationships';
 import { REACTIONS, type Reaction } from '../schema';
 import { interactionWeight } from './score';
@@ -158,4 +159,22 @@ export function synthesisSample(list: Interaction[], max = 60, now = Date.now())
   const stats = profileStats(list, now);
   const reactions = stats.reactionMix.map((r) => `${r.reaction}: ${r.count}`).join(', ');
   return { texts, reactions };
+}
+
+const SUMMARY_RELATIONS: Exclude<Relationship, 'other'>[] = ['lead', 'colleague', 'competitor', 'watch'];
+
+/** Sintesi in una frase, calcolata in locale, finché non c'è quella dell'AI. */
+export function localSummary(s: ProfileStats): string {
+  const parts: string[] = [];
+  const topRel = SUMMARY_RELATIONS.filter((r) => s.relations[r] > 0).sort((a, b) => s.relations[b] - s.relations[a])[0];
+  const topics = new Intl.ListFormat(getLocale(), { style: 'long', type: 'conjunction' }).format(s.topics.slice(0, 2).map((x) => x.label));
+  const who = topRel ? t(`profile.summary.who.${topRel}`) : '';
+  if (topRel && s.topics.length) parts.push(t('profile.summary.interactWithTopics', { who, topics }));
+  else if (topRel) parts.push(t('profile.summary.interactWith', { who }));
+  else if (s.topics.length) parts.push(t('profile.summary.interactTopics', { topics }));
+  if (s.avgLength != null) {
+    const len = s.avgLength < 110 ? 'short' : s.avgLength < 220 ? 'mid' : 'long';
+    parts.push(t(`profile.summary.${len}${s.questionRate && s.questionRate >= 0.4 ? 'Q' : ''}`));
+  }
+  return parts.join(' ') || t('profile.summary.fallback');
 }
