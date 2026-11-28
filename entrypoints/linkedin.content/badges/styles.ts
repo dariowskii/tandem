@@ -359,6 +359,20 @@ export const BADGE_CSS = `
 .av-ring.rel-watch { --rc: #715e86; }
 .av-ring.manual.on { opacity: 1; }
 
+/* Coriandoli dal bordo dell'anello quando arriva un segnale */
+.av-burst { position: absolute; pointer-events: none; z-index: 2; }
+.av-burst .cf {
+  position: absolute; left: var(--x); top: var(--y); width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--c);
+  opacity: 0;
+  /* Movimento veloce che rallenta; dissolvenza a parte, lineare: le particelle restano visibili finché si allontanano. */
+  animation: cfMove .9s cubic-bezier(.16,1,.3,1) var(--d) forwards, cfFade .9s linear var(--d) forwards;
+}
+.av-burst .cf.rect { width: 4px; height: 8px; margin: -4px 0 0 -2px; border-radius: 1px; }
+.av-ring.pulse { animation: ringPulse .6s cubic-bezier(.34,1.56,.64,1); }
+@keyframes cfMove { from { transform: translate(0, 0) rotate(0) scale(.5); } to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1); } }
+@keyframes cfFade { 0% { opacity: 0; } 10% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ringPulse { 0% { transform: scale(1); } 40% { transform: scale(1.09); } 100% { transform: scale(1); } }
+
 /* Toolbar della relazione, sopra l'avatar */
 .pbar {
   pointer-events: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 8px; border-radius: 12px;

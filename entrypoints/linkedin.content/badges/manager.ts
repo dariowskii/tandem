@@ -91,6 +91,10 @@ interface Entry {
   avRing: HTMLElement;
   /** La card è entrata in vista (almeno il 10%): da qui il badge si mostra e si anima. */
   revealed: boolean;
+  /** Ultimo stato dell'anello (relazione e segnale): i cambi fanno partire i coriandoli. */
+  ringState?: string;
+  /** Coriandoli in attesa che la card entri in vista. */
+  burstPending?: boolean;
 }
 
 /** Quota della card che deve entrare nella finestra perché il badge compaia (con la sua animazione). */
@@ -980,6 +984,47 @@ export class BadgeManager {
     entry.wrap.classList.remove('wait');
     if (entry.avatar) requestAnimationFrame(() => entry.avRing.classList.add('on'));
     else this.place(entry);
+    if (entry.burstPending) window.setTimeout(() => this.ringBurst(entry), 450);
+  }
+
+  /**
+   * Coriandoli dall'anello dell'avatar: piccole particelle che escono dal
+   * bordo, si allontanano di poco e sfumano subito. Per i cambi che contano
+   * (segnale lead, relazione riconosciuta), una volta sola.
+   */
+  private ringBurst(entry: Entry): void {
+    entry.burstPending = false;
+    const ring = entry.avRing;
+    if (!entry.revealed) {
+      entry.burstPending = true;
+      return;
+    }
+    if (!ring.classList.contains('on') || !ring.offsetWidth || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const burst = document.createElement('span');
+    burst.className = 'av-burst';
+    burst.setAttribute('aria-hidden', 'true');
+    for (const p of ['left', 'top', 'width', 'height', 'borderRadius'] as const) burst.style[p] = ring.style[p];
+    burst.style.setProperty('--rc', getComputedStyle(ring).getPropertyValue('--rc').trim() || '#0a66c2');
+    const N = 16;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const dist = 12 + Math.random() * 12;
+      const c = document.createElement('i');
+      c.className = i % 3 === 0 ? 'cf rect' : 'cf';
+      c.style.setProperty('--x', `${50 + Math.cos(a) * 50}%`);
+      c.style.setProperty('--y', `${50 + Math.sin(a) * 50}%`);
+      c.style.setProperty('--dx', `${Math.cos(a) * dist}px`);
+      c.style.setProperty('--dy', `${Math.sin(a) * dist}px`);
+      c.style.setProperty('--r', `${Math.round((Math.random() - 0.5) * 220)}deg`);
+      c.style.setProperty('--d', `${Math.round(Math.random() * 70)}ms`);
+      c.style.setProperty('--c', i % 4 === 1 ? '#f59e0b' : i % 4 === 3 ? '#fbbf24' : 'var(--rc)');
+      burst.append(c);
+    }
+    ring.after(burst);
+    ring.classList.remove('pulse');
+    void ring.offsetWidth;
+    ring.classList.add('pulse');
+    window.setTimeout(() => burst.remove(), 1100);
   }
 
   private paintRing(entry: Entry): void {
@@ -988,6 +1033,16 @@ export class BadgeManager {
     // Prefisso rel-: «.lead» è già il riquadro del segnale nel popover (sfondo e padding coprivano la foto).
     for (const k of ['lead', 'colleague', 'competitor', 'watch']) ring.classList.toggle(`rel-${k}`, relation === k);
     ring.classList.toggle('manual', !!manualRelation(entry.post, this.relations));
+    // Il primo stato arrivato dal background è il punto di partenza (pagina appena aperta, post già
+    // analizzati): i coriandoli solo per ciò che cambia dopo, mentre l'utente guarda.
+    if (!entry.status) return;
+    const signal = !!(entry.status?.state === 'analyzed' && entry.status.leadSignal);
+    const state = `${relation}|${signal}`;
+    const prev = entry.ringState;
+    entry.ringState = state;
+    if (prev === undefined || prev === state) return;
+    const [prevRel, prevSig] = prev.split('|');
+    if ((signal && prevSig !== 'true') || (relation !== 'other' && relation !== prevRel)) this.ringBurst(entry);
   }
 
   private onAvatarHover(e: PointerEvent): void {
