@@ -94,6 +94,10 @@ const ADVISOR_CSS = `
 `;
 
 const CSS = themed(BADGE_CSS + ADVISOR_CSS);
+/** Stili della chip, nel suo shadow root dentro il commento. */
+const CHIP_CSS = themed(`:host { all: initial; }\n.wrap { position: absolute; left: 0; top: 0; }\n${ADVISOR_CSS}`);
+/** Ogni quanto si riallineano le chip (i contatori del commento possono comparire dopo). */
+const REPLACE_MS = 1000;
 
 interface Item {
   root: Element;
@@ -102,10 +106,13 @@ interface Item {
   comment: FeedComment;
   reply: HTMLElement;
   chip: HTMLButtonElement;
+  /** Ancora a dimensione zero dentro il commento: la chip scorre con la pagina, senza ritardi. */
+  host: HTMLElement;
+  wrap: HTMLElement;
   state: 'idle' | 'busy' | 'error';
   error?: string;
   /** Fine della riga «Consiglia · Rispondi» (con i contatori) e spazio tra i gruppi: ricalcolati ogni tanto. */
-  row?: { after: number; gap: number; at: number };
+  row?: { after: number; gap: number };
 }
 
 /**
@@ -182,10 +189,31 @@ export class CommentAdvisor {
   private enabled = true;
   private pop: { el: HTMLElement; item: Item } | null = null;
   private unwatch: (() => void)[] = [];
+  private dark = false;
+  private timer: number | undefined;
+  private resize: ResizeObserver | null = null;
 
   async start(): Promise<void> {
     this.floating = new FloatingLayer(CSS);
-    this.unwatch.push(watchTheme((dark) => this.floating?.root.classList.toggle('li-dark', dark)));
+    this.unwatch.push(
+      watchTheme((dark) => {
+        this.dark = dark;
+        this.floating?.root.classList.toggle('li-dark', dark);
+        for (const item of this.items.values()) item.wrap.classList.toggle('li-dark', dark);
+      }),
+    );
+    // Commento espanso o finestra ridimensionata: si riallinea; i contatori arrivano anche dopo, quindi un controllo ogni secondo.
+    this.resize = new ResizeObserver((entries) => {
+      for (const e of entries) for (const item of this.items.values()) if (item.root === e.target) this.place(item);
+    });
+    this.timer = window.setInterval(() => {
+      const h = window.innerHeight;
+      for (const item of [...this.items.values()]) {
+        // Solo vicino alla parte visibile: i commenti lontani si riallineano quando ci si arriva.
+        const r = item.root.getBoundingClientRect();
+        if (!item.root.isConnected || (r.bottom > -h && r.top < 2 * h)) this.place(item);
+      }
+    }, REPLACE_MS);
     const load = async () => {
       const [settings, profiles, advice] = await Promise.all([settingsItem.getValue(), profilesItem.getValue(), commentAdviceItem.getValue()]);
       this.enabled = settings.pageBadges !== false;
@@ -217,6 +245,9 @@ export class CommentAdvisor {
   }
 
   stop(): void {
+    clearInterval(this.timer);
+    this.resize?.disconnect();
+    this.resize = null;
     this.unwatch.forEach((u) => u());
     this.unwatch = [];
     this.clear();
@@ -240,44 +271,64 @@ export class CommentAdvisor {
       const urn = commentUrnFromKey(root.getAttribute('componentkey'));
       if (!urn) continue;
       const existing = this.items.get(urn);
-      if (existing && existing.root === root && existing.reply.isConnected) continue;
+      if (existing && existing.root === root && existing.reply.isConnected && existing.host.isConnected) continue;
       const comment = readComment(root);
       const reply = replyButton(root);
       if (!comment || !reply) continue;
       if (existing) {
-        this.floating.remove(existing.chip);
-        this.items.delete(urn);
+        this.unmount(existing);
       }
-      this.mount({ root, card, post, comment, reply, chip: document.createElement('button'), state: 'idle' });
+      const host = document.createElement('div');
+      this.mount({ root, card, post, comment, reply, chip: document.createElement('button'), host, wrap: document.createElement('div'), state: 'idle' });
     }
   }
 
   private clear(): void {
     this.closePop();
-    for (const item of this.items.values()) this.floating?.remove(item.chip);
-    this.items.clear();
+    for (const item of [...this.items.values()]) this.unmount(item);
   }
 
   private mount(item: Item): void {
-    const chip = item.chip;
+    const { chip, host, wrap, root } = item;
     chip.type = 'button';
     chip.addEventListener('click', () => this.onChip(item));
+    // Posizionata in assoluto, a dimensione zero: non sposta niente nel layout del commento.
+    host.style.cssText =
+      'position:absolute!important;width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;z-index:2!important;pointer-events:none!important;';
+    const shadow = host.attachShadow({ mode: 'closed' });
+    const style = document.createElement('style');
+    style.textContent = CHIP_CSS;
+    wrap.className = this.dark ? 'wrap li-dark' : 'wrap';
+    wrap.append(chip);
+    shadow.append(style, wrap);
+    // I click sulla chip non devono arrivare a LinkedIn (aprirebbero il post).
+    for (const type of ['click', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown']) host.addEventListener(type, (e) => e.stopPropagation());
+    root.prepend(host);
     this.items.set(item.comment.urn, item);
+    this.resize?.observe(root);
     this.paint(item);
-    this.floating!.add(chip, {
-      anchor: item.reply,
-      place: (el, r) => {
-        const now = performance.now();
-        // La riga cambia di rado (contatori caricati dopo): misurarla a ogni frame non serve.
-        if (!item.row || now - item.row.at > 1000) item.row = { ...measureRow(item.root, item.reply), at: now };
-        el.style.left = `${Math.round(r.right + item.row.after + item.row.gap)}px`;
-        el.style.top = `${Math.round(r.top + r.height / 2 - 12)}px`;
-      },
-      onRemove: () => {
-        if (this.items.get(item.comment.urn) === item) this.items.delete(item.comment.urn);
-        if (this.pop?.item === item) this.closePop();
-      },
-    });
+    requestAnimationFrame(() => this.place(item));
+  }
+
+  private unmount(item: Item): void {
+    if (this.pop?.item === item) this.closePop();
+    this.resize?.unobserve(item.root);
+    item.host.remove();
+    if (this.items.get(item.comment.urn) === item) this.items.delete(item.comment.urn);
+  }
+
+  /** Allinea la chip dopo la riga «Consiglia · Rispondi», in coordinate relative all'ancora (scorre con il commento). */
+  private place(item: Item): void {
+    if (!item.reply.isConnected || !item.host.isConnected) {
+      this.unmount(item);
+      return;
+    }
+    const r = item.reply.getBoundingClientRect();
+    if (!r.width) return;
+    item.row = measureRow(item.root, item.reply);
+    const o = item.host.getBoundingClientRect();
+    item.chip.style.left = `${Math.round(r.right + item.row.after + item.row.gap - o.left)}px`;
+    item.chip.style.top = `${Math.round(r.top + r.height / 2 - 12 - o.top)}px`;
   }
 
   /** Aspetto del pulsante: da chiedere, in corso, o il verdetto già pronto. */
