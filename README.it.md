@@ -48,7 +48,7 @@ Tandem è giovane: tutto quello che segue si compila e passa i test automatici, 
 | API Anthropic | 🧪 |
 | OpenAI / OpenRouter | 🧪 |
 | Gemini | 🧪 |
-| Ollama (in locale, compatibile OpenAI) | ✅ |
+| Ollama (in locale, compatibile OpenAI): analisi, consigli sui commenti, persona, sintesi AI, idee per i post, CV | ✅ |
 | LM Studio (compatibile OpenAI) | 🧪 |
 
 **Funzioni opzionali**
@@ -141,6 +141,12 @@ sidepanel / options          Tu, Raccolti, Proposte, Allena, Storico; profili, p
 
   Tandem ricalcola i selettori, mostra quanti post riconosce con quelli nuovi e li salva. Per tornare ai selettori predefiniti vai in *Impostazioni → Privacy e dati*. Per provare l'overlay su un feed finto, lancia `npm run demo:picker` e servi `dev/picker-demo/`.
 - **Badge in pagina.** Su ogni post catturato compare un badge animato, collegato all'id del post, che segue lo stato: *Raccolto*, *Analisi…* (bordo rotante), poi l'azione proposta con il punteggio e il colore della relazione (Lead, Collega, Competitor). Cliccandolo si apre un popover con la motivazione, il segnale lead, la bozza da copiare e, per i post raccolti, il pulsante *Analizza*. È un host con shadow root chiuso, inserito come primo figlio della card: gli stili restano isolati e i click non arrivano a LinkedIn. Si disattiva in *Impostazioni → Privacy e dati*. Demo: `npm run demo:badges`.
+- **Anello sull'avatar e toolbar delle relazioni.** I post agganciati hanno un anello attorno all'avatar dell'autore, colorato secondo la relazione; quando viene rilevato un segnale lead o una relazione mentre guardi, ne escono dei coriandoli. Passando sull'avatar compare una toolbar per segnarlo come lead, collega, competitor, da seguire o nessuna: le etichette sono salvate per URL del profilo e vincono sulle regole per nome e headline.
+- **Consigli sui commenti.** I commenti mostrati sotto i post del feed hanno un pulsante *Che faccio?* accanto a *Rispondi*. Un clic chiede al provider se rispondere (con una bozza breve nel tuo stile), reagire (con quale reazione) o lasciar stare, con il motivo. *Copia e rispondi* copia la bozza e apre il box di risposta di LinkedIn; la risposta che ne nasce viene salvata come derivata dall'AI.
+- **La pagina del tuo profilo.** Sul tuo profilo LinkedIn Tandem aggiunge una sezione, visibile solo a te, tra i follower e i pulsanti: numeri, grafico delle ultime 2 settimane, reazioni, temi, radar dello stile e un consiglio, più *Aggiorna sintesi*, *Importa profilo* (legge intestazione e pagine di dettaglio: esperienze, formazione, competenze, certificazioni…) e *Genera CV*. La pagina del CV lo scrive con il tuo provider dal profilo importato, nello stile scelto in *Impostazioni → Curriculum*, su un foglio A4 modificabile che salvi con *Salva PDF*.
+- **Colonna destra di LinkedIn.** *Impostazioni → Privacy e dati* può nasconderla, con un'animazione, quando il pannello di Tandem è aperto (o sempre), così il feed torna largo.
+- **Timeline della sessione.** *Impostazioni → Privacy e dati* si apre con le attività della sessione, a blocchi: post raccolti e scartati, ogni analisi (memoria o ricerca semantica con la ricerca fatta e gli esempi trovati, le risposte del modello), consigli sui commenti, persona, CV. Si copia o si scarica; il browser la azzera quando si chiude.
+- **Ollama.** Funziona così com'è, senza `OLLAMA_ORIGINS`: una regola di sessione toglie l'header `Origin` solo dalle richieste di Tandem verso `localhost`. I campi del modello mostrano i modelli installati in Ollama (di chat per il provider, di embedding per la ricerca semantica) e avvisano se uno non è scaricato.
 - **Immagini.** Delle immagini del post si leggono URL e testo alternativo, scartando avatar e loghi. Le descrizioni entrano sempre nel prompt. Con *Impostazioni → Provider AI → Analizza anche le immagini* si attiva anche l'invio delle immagini vere:
   - vengono scaricate da `media.licdn.com` (permesso richiesto all'attivazione);
   - sono ridotte a 1024 px in JPEG;
@@ -198,6 +204,13 @@ Tandem impara dal tuo modo di interagire. Tutto resta in IndexedDB, in questo br
   - quota di proposte accettate, settimana per settimana.
 
   La *Sintesi AI* (un pulsante, oppure in automatico al massimo una volta al giorno se lo attivi) chiede al tuo provider un ritratto con regole e divieti. Il ritratto entra nel prompt di analisi.
+- **Altri modi per insegnargli.** Nella tab *Allena*:
+  - **Perché no?** Dopo un «no» tocchi i motivi (troppo lunga, troppo formale, generica, troppo commerciale…). I motivi che si ripetono diventano regole nel prompt.
+  - **Correggila tu.** Riscrivi la proposta nella carta: la tua versione diventa un esempio da 5 stelle e l'originale un «no».
+  - **A/B.** Scegli quale di due risposte allo stesso post scriveresti.
+  - **Livelli e badge.** Punti per tutto ciò che insegna a Tandem, dieci livelli, dodici badge e un indice di *sintonia*.
+- **Come scrivi.** In *Impostazioni → Profili* imposti il tono per ciascuna relazione (lead, colleghi, competitor, chi segui) e le frasi che usi o non usi mai. Entrano nei prompt dell'analisi e dei consigli sui commenti.
+- **Com'è andata?** Nello *Storico* segni i commenti pubblicati come *ha avuto risposte*, *nuovo contatto o lead* o *nessun effetto*: ciò che funziona pesa di più negli esempi futuri e il modello lo sa.
 - **Ricerca semantica (opzionale).** È spenta di default e si attiva in *Impostazioni → Memoria*. Affianca alla ricerca per parole quella per significato: 70% semantica, 30% BM25. I vettori sono quantizzati int8. Gli embedding si calcolano in due modi:
   - **nel browser**, con [transformers.js](https://huggingface.co/docs/transformers.js):
     - su Chromium in un documento offscreen, su Firefox nella pagina di background;

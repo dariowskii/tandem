@@ -53,6 +53,10 @@ Built for Chrome, Edge, Brave, Arc, Dia (Chromium) and Firefox 128+, from a sing
 | 💡 **Post ideas** | An *Ideas* button in LinkedIn's *Start a post* box drafts posts from your recent activity, with an image idea. |
 | 🖼️ **Sees images** | Image descriptions always, and optionally the images themselves for multimodal models. |
 | 🔒 **Local-first** | Posts, memory and keys stay in your browser. Post text only goes to the AI provider you pick, with your key. |
+| 💬 **Advice on comments** | Under feed posts, a *What should I do?* chip next to *Reply* tells you whether to reply (with a draft), react or let it go. |
+| 📄 **CV from your profile** | Import your LinkedIn profile from your own page and get an AI-written, editable CV in the style you describe. |
+| 🎯 **Training that sticks** | Swipe, star, fix drafts, pick A/B, say *why not*: levels, badges and an attunement meter keep it going. |
+| 🕒 **See what happens** | A per-session timeline shows every step: posts collected, examples found in memory, model answers. |
 | 🌍 **Bring your own model** | Anthropic, OpenAI, Gemini, OpenRouter, any OpenAI-compatible endpoint (Ollama, LM Studio) or the Claude Code CLI. |
 
 ## Tested so far
@@ -77,7 +81,7 @@ Tandem is young: everything below builds and passes the automated tests, but onl
 | Anthropic API | 🧪 |
 | OpenAI / OpenRouter | 🧪 |
 | Gemini | 🧪 |
-| Ollama (local, OpenAI-compatible) | ✅ |
+| Ollama (local, OpenAI-compatible): analysis, comment advice, persona, AI summary, post ideas, CV | ✅ |
 | LM Studio (OpenAI-compatible) | 🧪 |
 
 **Optional features**
@@ -172,6 +176,12 @@ sidepanel / options          You, Collected, Suggestions, Train, History; profil
 
   Tandem recomputes the selectors, shows how many posts the new ones recognize and saves them. To go back to the defaults, see *Settings → Privacy & data*. To try the overlay on a fake feed, run `npm run demo:picker` and serve `dev/picker-demo/`.
 - **In-page badges.** Each captured post gets an animated badge tied to the post id, following its state: *Collected*, *Queued*, then the analysis phases (*Checking memory* or *Semantic search*, *Looking at images*, *Analyzing…*, *Almost done*) and finally the suggested action with its score and the relationship color. Clicking it opens a popover with the reason, the lead signal, the draft to copy (and translate to the post's language) and, for collected posts, an *Analyze* button. It's a closed shadow-root host inserted as the card's first child: styles stay isolated and clicks never reach LinkedIn. It follows LinkedIn's own light/dark theme and can be turned off in *Settings → Privacy & data*. Demo: `npm run demo:badges`.
+- **Avatar ring and relationship toolbar.** Captured posts get a ring around the author's avatar, colored by relationship; it bursts into confetti when a lead signal or relationship is detected while you watch. Hovering the avatar opens a toolbar to tag the author as lead, colleague, competitor, following or none: tags are stored per profile URL and beat the name/headline rules.
+- **Advice on comments.** Comments shown under feed posts get a *What should I do?* chip next to *Reply*. One click asks your provider whether to reply (with a short draft in your voice), react (which reaction) or let it go, with a one-line reason. *Copy and reply* copies the draft and opens LinkedIn's reply box; a reply that starts from it is stored as AI-derived.
+- **Your profile page.** On your own LinkedIn profile Tandem adds a section, visible only to you, between the follower count and the buttons: metrics, a 14-day activity chart, reaction mix, topics, style radar and one tip, plus *Update summary*, *Import profile* (reads your intro and the details pages: experience, education, skills, certifications…) and *Generate CV*. The CV page writes the CV with your provider from the imported profile, in the style set in *Settings → CV*, as an editable A4 sheet you save with *Save PDF*.
+- **LinkedIn's right column.** *Settings → Privacy & data* can hide it, with an animation, while the Tandem panel is open (or always), so the feed gets its width back.
+- **Session timeline.** *Settings → Privacy & data* starts with this session's activity as blocks: posts collected and filtered, each analysis (memory or semantic search with the query and the examples found, the model's answers), comment advice, persona, CV. Copy or download it: the browser clears it when it closes.
+- **Ollama.** Works as is, no `OLLAMA_ORIGINS`: a session rule removes the `Origin` header from Tandem's own requests to `localhost` only. Model fields list the models installed in Ollama (chat for the provider, embedding for semantic search) and warn when one isn't pulled.
 - **Images.** For post images Tandem reads the URL and alt text, skipping avatars and logos. Descriptions always go into the prompt. *Settings → AI providers → Also analyze post images* sends the images too:
   - downloaded from `media.licdn.com` (permission requested when you turn it on);
   - resized to 1024 px JPEG;
@@ -229,6 +239,13 @@ Tandem learns from how you engage. Everything stays in IndexedDB, in this browse
   - share of accepted suggestions, week by week.
 
   *AI summary* (a button, or automatically at most once a day if you turn it on) asks your provider for a portrait with rules and things to avoid. The portrait goes into the analysis prompt.
+- **More ways to teach it.** In *Train*:
+  - **Why not?** After a "no", tap the reasons (too long, too formal, generic, salesy…). Reasons that repeat become rules in the prompt.
+  - **Fix it.** Rewrite a suggestion in the card: your version becomes a 5-star example and the original a "no".
+  - **A/B.** Pick which of two replies to the same post you'd write.
+  - **Levels and badges.** XP for everything that teaches Tandem, ten levels, twelve badges and an *attunement* meter.
+- **How you write.** *Settings → Profiles* takes a tone per relationship (leads, colleagues, competitors, people you follow) and phrases you use or never use. They go into the analysis and comment-advice prompts.
+- **How did it go?** In *History*, mark comments you published as *got replies*, *new contact or lead* or *no effect*: what works weighs more in future examples and the model is told.
 - **Semantic search (optional).** Off by default, turned on in *Settings → Memory*. It adds meaning-based search to keyword search: 70% semantic, 30% BM25, with int8-quantized vectors. Embeddings are computed:
   - **in the browser**, with [transformers.js](https://huggingface.co/docs/transformers.js):
     - in an offscreen document on Chromium, in the background page on Firefox;
