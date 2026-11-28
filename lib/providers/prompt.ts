@@ -100,13 +100,25 @@ ${LANGUAGE_RULE[profile.language] ?? LANGUAGE_RULE.it}
 ${relationsSection(profile)}
 ${examples.length ? `\nExamples of comments the user has written (match this style):\n${examples.map((e) => `- ${e}`).join('\n')}` : ''}
 
-${personaSection(profile.persona)}${portraitSection(profile.portrait)}${profile.styleRules?.length ? `## What the user likes (learned from their feedback)\n${profile.styleRules.map((r) => `- ${r}`).join('\n')}\n\n` : ''}Some posts include <past_replies>: replies the user gave to similar posts in the past, most relevant first. Learn the user's voice, length and angle from them and adapt to the new post; never copy them.
+${voiceSection(profile)}${personaSection(profile.persona)}${portraitSection(profile.portrait)}${profile.styleRules?.length ? `## What the user likes (learned from their feedback)\n${profile.styleRules.map((r) => `- ${r}`).join('\n')}\n\n` : ''}Some posts include <past_replies>: replies the user gave to similar posts in the past, most relevant first. Learn the user's voice, length and angle from them and adapt to the new post; never copy them.
 
 Some posts include images (photos, charts, slides, screenshots), listed with their alt-text description; some are also attached to the request, labelled with their id. Use them to understand the post, but never claim details of an image you cannot see.
 
 Some posts are reposts: someone shares another author's post, optionally with their own comment. The suggestion applies to the repost (engaging there reaches the sharer's network). Consider both the sharer and the original author: a repost by a colleague of a lead's post is a great opportunity; a repost of a competitor's post should not be amplified.
 
 Return one suggestion per post, using the post's id attribute as postId.`;
+}
+
+/** Tono per relazione e frasi tipiche (o vietate), impostati dall'utente nel profilo. */
+export function voiceSection(profile: Pick<Profile, 'toneByRelation' | 'phrasesUse' | 'phrasesAvoid'>): string {
+  const tone = Object.entries(profile.toneByRelation ?? {}).filter(([, v]) => v?.trim());
+  const use = (profile.phrasesUse ?? []).map((p) => p.trim()).filter(Boolean);
+  const avoid = (profile.phrasesAvoid ?? []).map((p) => p.trim()).filter(Boolean);
+  const parts: string[] = [];
+  if (tone.length) parts.push(`## How the user talks to each relationship (set by the user)\n${tone.map(([k, v]) => `- ${k}: ${v.trim().slice(0, 300)}`).join('\n')}`);
+  if (use.length) parts.push(`## Expressions the user often uses (use one only when it fits naturally, never force it)\n${use.slice(0, 20).map((p) => `- "${p.slice(0, 120)}"`).join('\n')}`);
+  if (avoid.length) parts.push(`## Expressions the user never uses (never write these)\n${avoid.slice(0, 30).map((p) => `- "${p.slice(0, 120)}"`).join('\n')}`);
+  return parts.length ? `${parts.join('\n\n')}\n\n` : '';
 }
 
 /** User persona scritta dall'utente e rifinita dall'AI: il contesto più diretto su chi è. */

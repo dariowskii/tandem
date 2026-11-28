@@ -24,3 +24,18 @@ describe('perché no', () => {
     expect(rules[0]!.prompt).toMatch(/shorter/);
   });
 });
+
+import { voiceSection } from '@/lib/providers/prompt';
+import { normalizeProfile } from '@/lib/profiles';
+
+describe('come scrivi', () => {
+  it('tono per relazione e frasi entrano nel prompt solo se impostati', () => {
+    expect(voiceSection(normalizeProfile({ id: 'p', name: 'Io' }))).toBe('');
+    const p = normalizeProfile({ id: 'p', name: 'Io', toneByRelation: { lead: 'domande tecniche' }, phrasesUse: ['Curioso di sapere'], phrasesAvoid: ['Grande post!'] });
+    expect(p.toneByRelation).toEqual({ lead: 'domande tecniche', colleague: '', competitor: '', watch: '' });
+    const s = voiceSection(p);
+    expect(s).toContain('- lead: domande tecniche');
+    expect(s).toContain('"Curioso di sapere"');
+    expect(s).toContain('never write these');
+  });
+});

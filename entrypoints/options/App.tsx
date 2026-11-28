@@ -466,6 +466,43 @@ function ClaudeCodeSetup() {
   );
 }
 
+/** Come scrivi: tono per ciascuna relazione e frasi tue (da usare o da evitare). */
+function VoiceEditor({ profile, update }: { profile: Profile; update: (patch: Partial<Profile>) => Promise<void> }) {
+  const tone = profile.toneByRelation ?? { lead: '', colleague: '', competitor: '', watch: '' };
+  const dots: Record<string, string> = { lead: 'bg-sky-600', colleague: 'bg-emerald-600', competitor: 'bg-rose-600', watch: 'bg-violet-600' };
+  return (
+    <div className="flex flex-col gap-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
+      <div>
+        <div className="text-[13px] font-medium">{t('options.voice.title')}</div>
+        <p className="mt-0.5 text-xs text-neutral-500">{t('options.voice.desc')}</p>
+      </div>
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        {(['lead', 'colleague', 'competitor', 'watch'] as const).map((k) => (
+          <label key={k} className={label}>
+            <span className={`${hint} flex items-center gap-1.5`}>
+              <span className={`size-2 rounded-full ${dots[k]}`} /> {t(`options.voice.toward.${k}`)}
+            </span>
+            <input
+              className={input}
+              value={tone[k]}
+              placeholder={t(`options.voice.ph.${k}`)}
+              onChange={(e) => void update({ toneByRelation: { ...tone, [k]: e.target.value } })}
+            />
+          </label>
+        ))}
+      </div>
+      <div className={label}>
+        <span className={hint}>{t('options.voice.use')}</span>
+        <ChipInput values={profile.phrasesUse ?? []} onChange={(v) => void update({ phrasesUse: v })} placeholder={t('options.voice.usePh')} tint="bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300" />
+      </div>
+      <div className={label}>
+        <span className={hint}>{t('options.voice.avoid')}</span>
+        <ChipInput values={profile.phrasesAvoid ?? []} onChange={(v) => void update({ phrasesAvoid: v })} placeholder={t('options.voice.avoidPh')} tint="bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300" />
+      </div>
+    </div>
+  );
+}
+
 function ChipInput({
   values,
   onChange,
@@ -713,6 +750,7 @@ function Profiles({
             onChange={(e) => void update({ examples: e.target.value.split('\n') })}
           />
         </label>
+        <VoiceEditor profile={profile} update={update} />
         <div className="flex items-center gap-3 text-[13px]">
           <span className={`${hint} w-48`}>{t('options.profiles.minRelevance')}</span>
           <input type="range" min={0} max={100} step={1} className="flex-1" value={profile.minRelevance} onChange={(e) => void update({ minRelevance: Number(e.target.value) })} />

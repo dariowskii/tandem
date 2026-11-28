@@ -390,5 +390,25 @@
       "filtered": "Filtered out",
       "reply": "Suggested reply"
     }
+  },
+  "voice": {
+    "title": "How you write",
+    "desc": "Teach Tandem the way you talk: it applies to suggestions, variants and comment advice.",
+    "toward": {
+      "lead": "With leads",
+      "colleague": "With colleagues",
+      "competitor": "With competitors",
+      "watch": "With people you follow closely"
+    },
+    "ph": {
+      "lead": "E.g.: concrete technical questions, never pitch services",
+      "colleague": "E.g.: warm, a bit of irony is fine",
+      "competitor": "E.g.: technical substance only, no compliments",
+      "watch": "E.g.: short, respectful, build on their point"
+    },
+    "use": "Phrases you often use",
+    "usePh": "E.g.: “Curious to know…” and Enter",
+    "avoid": "Phrases you never use",
+    "avoidPh": "E.g.: “Great post!” and Enter"
   }
 }

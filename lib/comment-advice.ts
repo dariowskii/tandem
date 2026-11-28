@@ -4,6 +4,7 @@ import { getSnapshot } from './db';
 import { getLanguage, t } from './i18n';
 import { styleRulesFor } from './memory/training';
 import { currentLinkedInProfile, profileDigest } from './linkedin-profile';
+import { voiceSection } from './providers/prompt';
 import { createProvider } from './providers';
 import { logEvent } from './queue';
 import { classifyAuthor } from './relationships';
@@ -91,7 +92,7 @@ Topics: ${profile.topics.join(', ') || '(not provided)'}
 Goal: ${profile.goal}
 Tone: ${profile.tone}
 Avoid: ${profile.avoid || '(nothing specific)'}
-${linkedin ? `LinkedIn profile (imported, factual):\n<linkedin>\n${linkedin}\n</linkedin>\n` : ''}${profile.persona.trim() ? `Persona (written by the user, authoritative):\n<persona>\n${profile.persona.trim().slice(0, 4000)}\n</persona>\n` : ''}${snapshot ? `How they engage: ${snapshot.data.summary}\n` : ''}${rules.length || snapshot?.data.rules.length ? `Writing rules: ${[...(snapshot?.data.rules ?? []), ...rules].join('; ')}\n` : ''}
+${voiceSection(profile)}${linkedin ? `LinkedIn profile (imported, factual):\n<linkedin>\n${linkedin}\n</linkedin>\n` : ''}${profile.persona.trim() ? `Persona (written by the user, authoritative):\n<persona>\n${profile.persona.trim().slice(0, 4000)}\n</persona>\n` : ''}${snapshot ? `How they engage: ${snapshot.data.summary}\n` : ''}${rules.length || snapshot?.data.rules.length ? `Writing rules: ${[...(snapshot?.data.rules ?? []), ...rules].join('; ')}\n` : ''}
 ## The post
 Author: ${post.authorName}${post.authorHeadline ? ` (${post.authorHeadline})` : ''}
 <post>

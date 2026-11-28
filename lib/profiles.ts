@@ -49,6 +49,13 @@ export const ProfileSchema = z.object({
   personaAuto: z.boolean().default(true),
   personaUpdatedAt: z.number().default(0),
   personaUpdatedBy: z.enum(['user', 'ai']).nullable().default(null),
+  /** Come parlare a ciascuna relazione (es. lead: «domande tecniche, mai vendere»). Vuoto = tono generale. */
+  toneByRelation: z
+    .object({ lead: z.string().default(''), colleague: z.string().default(''), competitor: z.string().default(''), watch: z.string().default('') })
+    .default({ lead: '', colleague: '', competitor: '', watch: '' }),
+  /** Frasi ed espressioni tipiche dell'utente (da usare quando vengono naturali) e da non usare mai. */
+  phrasesUse: z.array(z.string()).default([]),
+  phrasesAvoid: z.array(z.string()).default([]),
 });
 
 export type Profile = z.infer<typeof ProfileSchema>;
@@ -60,7 +67,7 @@ export function normalizeProfile(p: unknown): Profile {
   // Dati parziali o non validi (es. nome vuoto): mai bloccare l'analisi, si completano i default.
   const raw = (p ?? {}) as Partial<Profile>;
   const base = ProfileSchema.parse({ id: raw.id || 'default', name: raw.name || 'Profilo' });
-  return { ...base, ...raw, name: raw.name || base.name, relations: { ...base.relations, ...(raw.relations ?? {}) } } as Profile;
+  return { ...base, ...raw, name: raw.name || base.name, relations: { ...base.relations, ...(raw.relations ?? {}) }, toneByRelation: { ...base.toneByRelation, ...(raw.toneByRelation ?? {}) } } as Profile;
 }
 
 export function newProfile(name: string): Profile {

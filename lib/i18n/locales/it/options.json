@@ -390,5 +390,25 @@
       "filtered": "Scartati dai filtri",
       "reply": "Risposta suggerita"
     }
+  },
+  "voice": {
+    "title": "Come scrivi",
+    "desc": "Insegna a Tandem il tuo modo di parlare: vale per proposte, varianti e consigli sui commenti.",
+    "toward": {
+      "lead": "Con i lead",
+      "colleague": "Con i colleghi",
+      "competitor": "Con i competitor",
+      "watch": "Con chi segui da vicino"
+    },
+    "ph": {
+      "lead": "Es.: domande tecniche e concrete, mai proporre servizi",
+      "colleague": "Es.: caloroso, ok un po' di ironia",
+      "competitor": "Es.: solo contenuto tecnico, niente complimenti",
+      "watch": "Es.: brevi, rispettosi, valorizza il loro punto"
+    },
+    "use": "Frasi che usi spesso",
+    "usePh": "Es.: «Curioso di sapere…» e Invio",
+    "avoid": "Frasi da non usare mai",
+    "avoidPh": "Es.: «Grande post!» e Invio"
   }
 }
