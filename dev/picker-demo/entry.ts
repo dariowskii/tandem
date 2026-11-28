@@ -1,3 +1,4 @@
+import '@/lib/i18n/all';
 import { SelectorPicker } from '@/entrypoints/linkedin.content/picker/overlay';
 
 const start = () => {

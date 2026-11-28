@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adviceDraftsFor, commentUrnFromKey, type CommentAdvice } from '@/lib/comment-advice';
+import { adviceDraftsFor, commentUrnFromKey, type CommentAdvice } from '@/lib/comment-advice-store';
 import { readComment } from '@/entrypoints/linkedin.content/comment-advisor';
 
 // Struttura ricalcata da un commento in anteprima reale (nov 2026), contenuti inventati.

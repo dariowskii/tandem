@@ -1,3 +1,4 @@
+import '@/lib/i18n/all';
 // Demo dei badge in pagina sul feed finto: npm run demo:badges
 import { browserStub } from '../panel-preview/browser-stub';
 import type { PostBadgeStatus } from '@/lib/messaging';

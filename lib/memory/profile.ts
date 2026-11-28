@@ -1,6 +1,6 @@
 import { getLocale, t } from '../i18n';
 import type { Relationship } from '../relationships';
-import { REACTIONS, type Reaction } from '../schema';
+import { REACTIONS, type Reaction } from '../constants';
 import { interactionWeight } from './score';
 import type { Interaction } from './types';
 

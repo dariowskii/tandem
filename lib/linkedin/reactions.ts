@@ -1,5 +1,5 @@
 import { storage } from 'wxt/utils/storage';
-import { REACTIONS, type Reaction } from '../schema';
+import { REACTIONS, type Reaction } from '../constants';
 
 /**
  * Ordine delle voci nel menu reazioni di LinkedIn: è lo stesso in ogni lingua

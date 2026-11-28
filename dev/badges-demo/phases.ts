@@ -1,3 +1,4 @@
+import '@/lib/i18n/all';
 // Galleria statica delle fasi del badge (chiaro e scuro): /phases.html
 import { browserStub } from '../panel-preview/browser-stub';
 

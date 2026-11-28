@@ -1,3 +1,4 @@
+import '@/lib/i18n/content';
 import type { ContentMessage } from '@/lib/messaging';
 import { initI18n } from '@/lib/i18n/setup';
 import { autoscrollStateItem, selectorHealthItem, selectorOverridesItem } from '@/lib/settings';

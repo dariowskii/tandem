@@ -1,3 +1,4 @@
+import '@/lib/i18n/all';
 // Demo della sezione Tandem sul proprio profilo: /profile.html (?empty per lo stato senza dati)
 import { browserStub } from '../panel-preview/browser-stub';
 import type { ProfileInsights } from '@/lib/insights';

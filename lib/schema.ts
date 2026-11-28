@@ -1,15 +1,9 @@
 import { z } from 'zod';
 
-export const ACTIONS = ['comment', 'repost', 'react', 'skip'] as const;
-/** Chi è l'autore rispetto all'utente, secondo il modello. */
-export const AUDIENCES = ['colleague', 'competitor', 'lead', 'peer', 'other'] as const;
-/** Stile della risposta proposta: alimenta il modello di preferenze. */
-export const STYLES = ['question', 'insight', 'praise', 'story', 'humor', 'support'] as const;
-export type ReplyStyle = (typeof STYLES)[number];
-export const REACTIONS = ['like', 'celebrate', 'support', 'love', 'insightful', 'funny'] as const;
-
-export type Action = (typeof ACTIONS)[number];
-export type Reaction = (typeof REACTIONS)[number];
+import { ACTIONS, AUDIENCES, REACTIONS, STYLES } from './constants';
+export { ACTIONS, AUDIENCES, REACTIONS, STYLES };
+import type { Action, Reaction, ReplyStyle } from './constants';
+export type { Action, Reaction, ReplyStyle };
 
 /**
  * Schema dell'output del modello. Tutti i campi sono obbligatori (nullable dove

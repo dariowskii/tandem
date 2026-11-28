@@ -1,3 +1,4 @@
+import '@/lib/i18n/all';
 /**
  * Offscreen document (solo Chromium): calcola gli embedding con transformers.js
  * per conto del service worker, che non può eseguire WebAssembly di questo tipo.

@@ -1,3 +1,4 @@
+import '@/lib/i18n/all';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@/assets/tailwind.css';

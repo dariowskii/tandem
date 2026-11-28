@@ -1,4 +1,4 @@
-import { commentAdviceItem, commentUrnFromKey, type CommentAdvice, type FeedComment } from '@/lib/comment-advice';
+import { commentAdviceItem, commentUrnFromKey, type CommentAdvice, type FeedComment } from '@/lib/comment-advice-store';
 import { t } from '@/lib/i18n';
 import { sendToBackground } from '@/lib/messaging';
 import { classifyAuthor, RELATIONSHIP_LABELS } from '@/lib/relationships';

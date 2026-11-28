@@ -1,3 +1,4 @@
+import '@/lib/i18n/all';
 import './preview.css';
 import { browserStub } from './browser-stub';
 

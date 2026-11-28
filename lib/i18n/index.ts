@@ -28,25 +28,38 @@ function flatten(prefix: string, value: unknown, out: Catalog): void {
   if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) flatten(prefix ? `${prefix}.${k}` : k, v, out);
 }
 
-const modules = import.meta.glob('./locales/*/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
-
 const catalogs = new Map<string, Catalog>();
 const names = new Map<string, string>();
-for (const [path, data] of Object.entries(modules)) {
-  const m = /\.\/locales\/([^/]+)\/([^/]+)\.json$/.exec(path);
-  if (!m) continue;
-  const [, lang, area] = m as unknown as [string, string, string];
-  if (area === 'meta') {
-    names.set(lang, (data as { name?: string }).name ?? lang);
-    continue;
-  }
-  const catalog = catalogs.get(lang) ?? new Map();
-  flatten(area, data, catalog);
-  catalogs.set(lang, catalog);
-}
 
-/** Lingue disponibili, con il nome nella lingua stessa. */
-export const LANGUAGES: { code: string; name: string }[] = [...catalogs.keys()].sort().map((code) => ({ code, name: names.get(code) ?? code }));
+/** Lingue disponibili, con il nome nella lingua stessa (si riempie con registerLocales). */
+export const LANGUAGES: { code: string; name: string }[] = [];
+
+/**
+ * Registra i testi (moduli di locales/<lingua>/<area>.json). Ogni contesto carica
+ * solo le aree che usa: il content script di LinkedIn non si porta dietro i testi
+ * delle impostazioni. Vedi i18n/all.ts e i18n/content.ts.
+ */
+export function registerLocales(modules: Record<string, unknown>): void {
+  for (const [path, data] of Object.entries(modules)) {
+    const m = /locales\/([^/]+)\/([^/]+)\.json$/.exec(path);
+    if (!m) continue;
+    const [, lang, area] = m as unknown as [string, string, string];
+    if (area === 'meta') {
+      names.set(lang, (data as { name?: string }).name ?? lang);
+    } else {
+      const catalog = catalogs.get(lang) ?? new Map();
+      flatten(area, data, catalog);
+      catalogs.set(lang, catalog);
+    }
+  }
+  LANGUAGES.splice(0, LANGUAGES.length, ...[...catalogs.keys()].sort().map((code) => ({ code, name: names.get(code) ?? code })));
+  // La lingua scelta prima della registrazione non poteva vedere le lingue disponibili: si ricalcola.
+  const next = chosen && catalogs.has(chosen) ? chosen : detectLanguage();
+  if (next !== current) {
+    current = next;
+    for (const l of listeners) l(current);
+  }
+}
 
 export const FALLBACKS = ['en', 'it'];
 
@@ -64,10 +77,13 @@ export function detectLanguage(): string {
 }
 
 let current = detectLanguage();
+/** Preferenza esplicita dell'utente (non "auto"), anche se arriva prima dei testi. */
+let chosen: string | undefined;
 const listeners = new Set<(lang: string) => void>();
 
 /** "auto" segue il browser. */
 export function setLanguage(pref: string | undefined): void {
+  chosen = pref && pref !== 'auto' ? pref : undefined;
   const next = !pref || pref === 'auto' || !catalogs.has(pref) ? detectLanguage() : pref;
   if (next === current) return;
   current = next;

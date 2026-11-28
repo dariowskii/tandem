@@ -1,3 +1,4 @@
+import '@/lib/i18n/all';
 import { getPost, getSnapshot, insertNewPosts, purgeCollected, updatePosts, type PostRecord } from '@/lib/db';
 import { mergePast, pastCommentsItem, type PastComment } from '@/lib/past-comments';
 import { normalize } from '@/lib/text';

@@ -1,4 +1,3 @@
-import { storage } from 'wxt/utils/storage';
 import { z } from 'zod';
 import { getSnapshot } from './db';
 import { getLanguage, t } from './i18n';
@@ -8,35 +7,10 @@ import { voiceSection } from './providers/prompt';
 import { createProvider } from './providers';
 import { logEvent } from './queue';
 import { classifyAuthor } from './relationships';
-import { REACTIONS, type Reaction } from './schema';
+import { REACTIONS } from './schema';
+import { commentAdviceItem, type CommentAdvice, type CommentPostContext, type FeedComment } from './comment-advice-store';
+export * from './comment-advice-store';
 import { getActiveProfile, getProviderConfig, settingsItem } from './settings';
-
-/** Un commento visto in anteprima sotto un post del feed. */
-export interface FeedComment {
-  /** urn:li:comment:(activity:…,…) */
-  urn: string;
-  authorName: string;
-  authorHeadline?: string;
-  authorUrl?: string;
-  text: string;
-}
-
-/** Il post a cui il commento risponde (solo ciò che serve al contesto). */
-export interface CommentPostContext {
-  urn: string;
-  authorName: string;
-  authorHeadline?: string;
-  text: string;
-}
-
-export interface CommentAdvice {
-  action: 'reply' | 'react' | 'skip';
-  reaction: Reaction | null;
-  reason: string;
-  /** Risposta pronta (solo per action reply). */
-  reply: string;
-  at: number;
-}
 
 const AdviceSchema = z.object({
   action: z.enum(['reply', 'react', 'skip']),
@@ -59,9 +33,6 @@ const ADVICE_JSON_SCHEMA = {
 
 const LANGUAGE_NAMES: Record<string, string> = { it: 'Italian', en: 'English', es: 'Spanish', fr: 'French', de: 'German', pt: 'Portuguese' };
 const MAX_CACHED = 200;
-
-/** Consigli già chiesti, per commento: tornando sul post si rivedono senza una nuova richiesta. */
-export const commentAdviceItem = storage.defineItem<Record<string, CommentAdvice>>('local:commentAdvice', { fallback: {} });
 
 function system(lang: string): string {
   return `You help one LinkedIn user decide, in a few seconds, what to do with a comment they see under a post in their feed (often written by one of their connections).
@@ -127,19 +98,3 @@ What should the user do with this comment?`;
   return advice;
 }
 
-/**
- * Risposte consigliate da Tandem per i commenti di un post: quella del
- * commento indicato e quelle dei commenti dello stesso post (stesso ID attività).
- */
-export function adviceDraftsFor(postUrn: string, commentUrn: string | undefined, all: Record<string, CommentAdvice>): string[] {
-  const activity = /^urn:li:(?:activity|ugcPost|share):(\d+)$/.exec(postUrn)?.[1];
-  return Object.entries(all)
-    .filter(([key, a]) => a.reply.trim() && (key === commentUrn || (activity && key.includes(`:${activity},`))))
-    .map(([, a]) => a.reply);
-}
-
-/** URN del commento dal componentkey di LinkedIn (replaceableComment_urn:li:comment:(activity:…,…)). */
-export function commentUrnFromKey(key: string | null | undefined): string | null {
-  const m = /urn:li:comment:\((?:activity|ugcPost):\d+,\d+\)/.exec(key ?? '');
-  return m ? m[0] : null;
-}
