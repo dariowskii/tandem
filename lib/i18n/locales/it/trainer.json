@@ -87,5 +87,77 @@
     "noResponse": "Nessuna risposta dal background.",
     "unknown": "Errore sconosciuto."
   },
-  "understoodPrefix": "Finora ho capito che:"
+  "understoodPrefix": "Finora ho capito che:",
+  "levels": {
+    "aria": "Livello e badge dell'allenamento",
+    "xp": "{xp} / {next} XP",
+    "max": "{xp} XP · livello massimo",
+    "attunement": "Sintonia",
+    "attunementHint": "Quanto Tandem ti conosce: quantità di insegnamenti, regole apprese, varietà di stili valutati e risposte scritte da te.",
+    "badges": "Badge {earned}/{total}",
+    "newBadge": "Nuovo badge: {badge}!",
+    "levelUp": "Livello {level}: {name}!",
+    "names": {
+      "1": "Primo passo",
+      "2": "Apprendista",
+      "3": "Allievo attento",
+      "4": "Affiatato",
+      "5": "In sintonia",
+      "6": "Voce riconoscibile",
+      "7": "Complice",
+      "8": "Gemello di penna",
+      "9": "Tandem perfetto",
+      "10": "Leggenda del feed"
+    }
+  },
+  "badges": {
+    "firstSwipe": {
+      "name": "Primo swipe",
+      "desc": "Valuta la tua prima proposta."
+    },
+    "dailyGoal": {
+      "name": "Obiettivo del giorno",
+      "desc": "Valuta {goal} proposte in un giorno."
+    },
+    "streak3": {
+      "name": "Tre di fila",
+      "desc": "Allenati 3 giorni di fila."
+    },
+    "streak7": {
+      "name": "Una settimana",
+      "desc": "Allenati 7 giorni di fila."
+    },
+    "streak30": {
+      "name": "Un mese intero",
+      "desc": "Allenati 30 giorni di fila."
+    },
+    "stars50": {
+      "name": "Intenditore",
+      "desc": "Dai le stelle a {goal} proposte."
+    },
+    "critic": {
+      "name": "Critico",
+      "desc": "Scarta {goal} proposte: anche i «no» insegnano."
+    },
+    "stylist": {
+      "name": "Tutti gli stili",
+      "desc": "Valuta proposte di {goal} stili diversi."
+    },
+    "firstRule": {
+      "name": "Prima regola",
+      "desc": "Tandem impara la sua prima regola su di te."
+    },
+    "fiveRules": {
+      "name": "Cinque regole",
+      "desc": "Tandem impara {goal} regole su di te."
+    },
+    "ownVoice": {
+      "name": "Voce tua",
+      "desc": "Pubblica {goal} risposte scritte o ritoccate da te."
+    },
+    "curator": {
+      "name": "Curatore",
+      "desc": "Salva {goal} risposte come esempio."
+    }
+  }
 }

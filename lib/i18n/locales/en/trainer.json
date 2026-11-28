@@ -87,5 +87,77 @@
     "noResponse": "No response from the background.",
     "unknown": "Unknown error."
   },
-  "understoodPrefix": "So far I've learned that:"
+  "understoodPrefix": "So far I've learned that:",
+  "levels": {
+    "aria": "Training level and badges",
+    "xp": "{xp} / {next} XP",
+    "max": "{xp} XP · max level",
+    "attunement": "Attunement",
+    "attunementHint": "How well Tandem knows you: amount of teaching, learned rules, variety of styles rated and replies written by you.",
+    "badges": "Badges {earned}/{total}",
+    "newBadge": "New badge: {badge}!",
+    "levelUp": "Level {level}: {name}!",
+    "names": {
+      "1": "First step",
+      "2": "Apprentice",
+      "3": "Keen learner",
+      "4": "Getting along",
+      "5": "In tune",
+      "6": "Recognizable voice",
+      "7": "Partner in crime",
+      "8": "Pen twin",
+      "9": "Perfect tandem",
+      "10": "Feed legend"
+    }
+  },
+  "badges": {
+    "firstSwipe": {
+      "name": "First swipe",
+      "desc": "Rate your first suggestion."
+    },
+    "dailyGoal": {
+      "name": "Daily goal",
+      "desc": "Rate {goal} suggestions in one day."
+    },
+    "streak3": {
+      "name": "Three in a row",
+      "desc": "Train 3 days in a row."
+    },
+    "streak7": {
+      "name": "A full week",
+      "desc": "Train 7 days in a row."
+    },
+    "streak30": {
+      "name": "A whole month",
+      "desc": "Train 30 days in a row."
+    },
+    "stars50": {
+      "name": "Connoisseur",
+      "desc": "Give stars to {goal} suggestions."
+    },
+    "critic": {
+      "name": "Critic",
+      "desc": "Turn down {goal} suggestions: a 'no' teaches too."
+    },
+    "stylist": {
+      "name": "Every style",
+      "desc": "Rate suggestions in {goal} different styles."
+    },
+    "firstRule": {
+      "name": "First rule",
+      "desc": "Tandem learns its first rule about you."
+    },
+    "fiveRules": {
+      "name": "Five rules",
+      "desc": "Tandem learns {goal} rules about you."
+    },
+    "ownVoice": {
+      "name": "Your own voice",
+      "desc": "Post {goal} replies you wrote or edited."
+    },
+    "curator": {
+      "name": "Curator",
+      "desc": "Save {goal} replies as examples."
+    }
+  }
 }

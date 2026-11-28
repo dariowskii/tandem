@@ -10,6 +10,8 @@ import { sendToBackground } from '@/lib/messaging';
 import { dbVersionItem } from '@/lib/settings';
 import { btn, btnPrimary, cx, useStorageItem } from '@/lib/ui';
 import { SwipeCard, type StarValue, type SwipeCardHandle } from './SwipeCard';
+import { LevelCard } from './LevelCard';
+import { progressFor } from '@/lib/memory/gamification';
 
 /** Obiettivo giornaliero: abbastanza per insegnare qualcosa, poco per stancare. */
 const DAILY_GOAL = 10;
@@ -28,8 +30,13 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
   const [freshRule, setFreshRule] = useState<string | null>(null);
   const topRef = useRef<SwipeCardHandle>(null);
 
+  // Tutto ciò che insegna a Tandem (non solo le valutazioni) conta per livello e badge.
+  const [all, setAll] = useState<Interaction[] | null>(null);
   useEffect(() => {
-    void listInteractions(profileId, ['rating']).then(setRatings);
+    void listInteractions(profileId).then((list) => {
+      setAll(list);
+      setRatings(list.filter((i) => i.type === 'rating'));
+    });
   }, [profileId, dbVersion]);
 
   const queue = useMemo(() => {
@@ -45,6 +52,14 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
     const extra = session.filter((s) => !dbKeys.has(s.key)).map((s) => ({ type: 'rating' as const, at: s.at, updatedAt: s.at }));
     return trainingStreak([...ratings, ...extra]);
   }, [ratings, session]);
+
+  const rulesCount = rulesFrom(models?.[profileId] ?? { bias: 0, weights: {}, samples: 0, likes: 0, updatedAt: 0 }).length;
+  const progress = useMemo(() => {
+    // Le valutazioni appena date contano subito, prima che arrivino dal database.
+    const dbKeys = ratedKeys(ratings);
+    const extra = session.filter((s) => !dbKeys.has(s.key)).map((s) => ({ type: 'rating', at: s.at, updatedAt: s.at, rating: { liked: true } }) as Interaction);
+    return progressFor([...(all ?? []), ...extra], rulesCount, DAILY_GOAL);
+  }, [all, ratings, session, rulesCount]);
 
   const rules = useMemo(() => rulesFrom(models?.[profileId] ?? { bias: 0, weights: {}, samples: 0, likes: 0, updatedAt: 0 }), [models, profileId]);
   const samples = models?.[profileId]?.samples ?? 0;
@@ -119,6 +134,7 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
 
   return (
     <div className="flex flex-col gap-3">
+      <LevelCard progress={progress} profileId={profileId} ready={all !== null && !!models} />
       <section className="flex flex-col gap-2" aria-label={t('trainer.progress')}>
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-[14px] font-semibold">{t('trainer.title')}</h2>
