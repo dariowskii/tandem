@@ -227,7 +227,7 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
             <span className={hint}>{t('options.providers.baseUrl')}</span>
             <input className={input} value={config.baseUrl ?? ''} onChange={(e) => void update({ baseUrl: e.target.value })} placeholder="http://localhost:11434/v1" />
             <span className={`${hint} text-xs`}>
-              {rich('options.providers.ollamaHint', { cmd: <code>OLLAMA_ORIGINS=chrome-extension://*,moz-extension://*</code> })}
+              {t('options.providers.ollamaHint')}
             </span>
           </label>
         )}

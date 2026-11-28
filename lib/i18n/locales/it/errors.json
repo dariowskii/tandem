@@ -40,7 +40,7 @@
   },
   "embedders": {
     "ollamaUnreachable": "Ollama non raggiungibile su {root}. È avviato?",
-    "ollamaForbidden": "Ollama rifiuta l’estensione: avvialo con {env}.",
+    "ollamaForbidden": "Ollama ha rifiutato la richiesta (403). Concedi a Tandem l’accesso a localhost quando te lo chiede; se continua, avvia Ollama con {env}.",
     "ollamaModelMissing": "Modello {model} non trovato: esegui \"{command}\".",
     "ollamaHttp": "Ollama: HTTP {status}",
     "ollamaNoEmbedding": "Ollama: risposta senza embedding",

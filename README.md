@@ -130,17 +130,7 @@ Collected posts you don't analyze are cleaned up automatically after 24 hours (c
 
 ### Ollama (local)
 
-```bash
-OLLAMA_ORIGINS="chrome-extension://*,moz-extension://*" ollama serve
-```
-
-If you use the Ollama app on macOS instead, set the variable for apps and restart Ollama (it lasts until the next reboot):
-
-```bash
-launchctl setenv OLLAMA_ORIGINS "chrome-extension://*,moz-extension://*"
-```
-
-Without it Ollama answers the extension with *403 Forbidden*.
+Start Ollama as you normally do (the app or `ollama serve`): no `OLLAMA_ORIGINS` needed. Tandem removes the `Origin` header from its own requests to `localhost` (only those: web pages' requests are untouched), so Ollama doesn't answer *403*.
 
 In Tandem pick *Local / compatible*, with base URL `http://localhost:11434/v1` and the model name. For semantic search with Ollama, pull an embedding model (e.g. `ollama pull embeddinggemma`, multilingual, or `nomic-embed-text`) and pick it in *Settings → Memory*.
 

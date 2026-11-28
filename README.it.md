@@ -99,17 +99,7 @@ Con l'interruttore **Analisi automatica** ogni post letto viene invece analizzat
 
 ### Ollama in locale
 
-```bash
-OLLAMA_ORIGINS="chrome-extension://*,moz-extension://*" ollama serve
-```
-
-Se usi l'app Ollama su macOS, imposta la variabile per le app e riavvia Ollama (vale fino al prossimo riavvio del Mac):
-
-```bash
-launchctl setenv OLLAMA_ORIGINS "chrome-extension://*,moz-extension://*"
-```
-
-Senza, Ollama risponde all'estensione con *403 Forbidden*.
+Avvia Ollama come al solito (l'app o `ollama serve`): non serve `OLLAMA_ORIGINS`. Tandem toglie l'header `Origin` dalle sue richieste verso `localhost` (solo quelle: le richieste delle pagine web restano intatte), così Ollama non risponde *403*.
 
 In Tandem scegli *Locale / compatibile*, con base URL `http://localhost:11434/v1` e il nome del modello. Per la ricerca semantica con Ollama scarica un modello di embedding (ad esempio `ollama pull embeddinggemma`, multilingue, o `nomic-embed-text`) e sceglilo in *Impostazioni → Memoria*.
 

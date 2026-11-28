@@ -36,7 +36,7 @@
     "configured": "Configured",
     "notConfigured": "Not configured",
     "baseUrl": "Base URL (OpenAI-compatible)",
-    "ollamaHint": "For Ollama, start it with {cmd}.",
+    "ollamaHint": "Ollama and LM Studio work as they are: nothing to set up (Tandem handles access to localhost).",
     "apiKey": "API key",
     "apiKeyOptional": "API key (optional)",
     "model": "Model",
