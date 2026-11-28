@@ -32,7 +32,8 @@ const ORIGIN_NOTE: Record<string, string> = {
 function pastReplies(list: Interaction[] | undefined): string {
   if (!list?.length) return '';
   const lines = list.map((a) => {
-    const note = a.rating?.stars ? `rated ${a.rating.stars}/5 by the user` : (ORIGIN_NOTE[a.origin ?? 'ai_used'] ?? 'used by the user');
+    const base = a.rating?.stars ? `rated ${a.rating.stars}/5 by the user` : (ORIGIN_NOTE[a.origin ?? 'ai_used'] ?? 'used by the user');
+    const note = a.outcome === 'connection' ? `${base}; it led to a new contact or lead` : a.outcome === 'replies' ? `${base}; it got replies` : a.outcome === 'none' ? `${base}; it got no response` : base;
     const who = `${a.context.author}${a.context.relation !== 'other' ? ` [${a.context.relation}]` : ''}`;
     const ctx = a.context.excerpt.replace(/\s+/g, ' ').slice(0, 120);
     return `- ${a.type === 'repost' ? 'repost text' : 'comment'} to ${who} on "${ctx}" (${note}): "${(a.text ?? '').replace(/\s+/g, ' ').slice(0, 280)}"`;

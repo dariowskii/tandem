@@ -32,6 +32,7 @@ import { ProfileView } from './components/profile/ProfileView';
 import { PastComments } from './components/profile/PastComments';
 import { PostIdeas } from './components/profile/PostIdeas';
 import { pastCommentsItem } from '@/lib/past-comments';
+import { OutcomeCard } from './components/OutcomeCard';
 
 type Tab = 'me' | 'collected' | 'proposals' | 'train' | 'history';
 type ActionFilter = 'all' | 'comment' | 'repost' | 'react';
@@ -337,6 +338,7 @@ export default function App() {
             profile ? <Trainer records={records} profileId={profile.id} /> : null
           ) : activeView === 'history' ? (
             <>
+              {profile && <OutcomeCard profileId={profile.id} />}
               <div className="flex flex-wrap gap-1">
                 {HISTORY_FILTERS.map((f) => (
                   <button

@@ -197,3 +197,19 @@ export async function migrateLegacyAnswers(): Promise<number> {
   await bump();
   return legacy.length;
 }
+
+/** «Com'è andata?»: esito reale di un commento pubblicato (null lo toglie). */
+export async function setOutcome(profileId: string, id: string, outcome: Interaction['outcome'] | null): Promise<Interaction | null> {
+  const found = (await listInteractions(profileId, ['comment', 'repost'])).find((i) => i.id === id);
+  if (!found) return null;
+  const next: Interaction = { ...found, outcome: outcome ?? undefined, outcomeAt: outcome ? Date.now() : undefined, updatedAt: Date.now() };
+  await putInteraction(next);
+  return next;
+}
+
+/** Commenti pubblicati da almeno `minAgeMs` senza esito, i più recenti prima. */
+export function pendingOutcomes(list: Interaction[], now = Date.now(), minAgeMs = 12 * 3_600_000, maxAgeMs = 21 * 86_400_000): Interaction[] {
+  return list
+    .filter((i) => (i.type === 'comment' || i.type === 'repost') && i.origin !== 'curated' && !i.outcome && i.text && now - i.at >= minAgeMs && now - i.at <= maxAgeMs)
+    .sort((a, b) => b.at - a.at);
+}

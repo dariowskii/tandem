@@ -264,5 +264,13 @@
     "prev": "Idea precedente",
     "next": "Idea successiva",
     "writing": "Scrivo le tue idee…"
+  },
+  "outcome": {
+    "title": "Com'è andata?",
+    "hint": "Dimmi cosa è successo dopo i tuoi commenti: imparo cosa funziona davvero.",
+    "to": "A {author}",
+    "replies": "Ha avuto risposte",
+    "connection": "Nuovo contatto o lead",
+    "none": "Nessun effetto"
   }
 }

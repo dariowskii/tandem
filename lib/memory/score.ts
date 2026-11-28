@@ -46,7 +46,12 @@ export function recencyWeight(i: Interaction, now = Date.now()): number {
 export function interactionWeight(i: Interaction, now = Date.now()): number {
   if (i.rating && !i.rating.liked) return 0;
   const base = originWeight(i.origin, i.editRatio) * (i.rating?.stars ? starWeight(i.rating.stars) : 1);
-  return base * usageWeight(i.usedCount) * recencyWeight(i, now);
+  return base * usageWeight(i.usedCount) * recencyWeight(i, now) * outcomeWeight(i.outcome);
+}
+
+/** L'esito reale pesa sugli esempi: ciò che ha portato risposte o contatti si imita di più. */
+export function outcomeWeight(outcome: Interaction['outcome']): number {
+  return outcome === 'connection' ? 1.6 : outcome === 'replies' ? 1.3 : outcome === 'none' ? 0.8 : 1;
 }
 
 /** Bonus di contesto in fase di retrieval. */

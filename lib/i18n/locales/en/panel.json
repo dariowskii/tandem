@@ -264,5 +264,13 @@
     "prev": "Previous idea",
     "next": "Next idea",
     "writing": "Writing your ideas…"
+  },
+  "outcome": {
+    "title": "How did it go?",
+    "hint": "Tell me what happened after your comments: I'll learn what actually works.",
+    "to": "To {author}",
+    "replies": "Got replies",
+    "connection": "New contact or lead",
+    "none": "No effect"
   }
 }

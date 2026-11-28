@@ -9,7 +9,12 @@ import type { Interaction } from './types';
  */
 
 /** Punti per tipo di insegnamento: vale di più ciò che dice di più su di te. */
-export function xpOf(i: Pick<Interaction, 'type' | 'origin' | 'rating'>): number {
+export function xpOf(i: Pick<Interaction, 'type' | 'origin' | 'rating' | 'outcome'>): number {
+  // Dire com'è andato un commento pubblicato è un insegnamento in più.
+  return baseXp(i) + (i.outcome ? 2 : 0);
+}
+
+function baseXp(i: Pick<Interaction, 'type' | 'origin' | 'rating'>): number {
   switch (i.type) {
     case 'rating':
       // «Correggila tu»: una proposta riscritta vale quanto una risposta scritta.

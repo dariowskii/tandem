@@ -9,7 +9,7 @@ import { prefilter } from '@/lib/filters';
 import type { BackgroundMessage, PostBadgeStatus } from '@/lib/messaging';
 import { backoffItem, enqueue, flush, isPaused, logEvent, pipelineItem, reconcile, resetBackoff, retryAll, unblockQueue } from '@/lib/queue';
 import { getActiveProfile, getProviderConfig, profilesItem, secretsItem, selectorHealthItem, settingsItem, statusItem } from '@/lib/settings';
-import { listInteractions, migrateLegacyAnswers, putInteraction, recordReaction, recordText, removeReaction } from '@/lib/memory/store';
+import { listInteractions, migrateLegacyAnswers, putInteraction, recordReaction, recordText, removeReaction, setOutcome } from '@/lib/memory/store';
 import { compareReplies, correctReply, generateVariants, rateReply, setRejectReasons } from '@/lib/memory/training';
 import { synthesizeProfile } from '@/lib/memory/synthesis';
 import { indexAll } from '@/lib/memory/rag';
@@ -215,6 +215,9 @@ export default defineBackground(() => {
         break;
       case 'embedder:progress':
         void reportProgress(msg.model, msg.loaded, msg.total);
+        break;
+      case 'interaction:outcome':
+        void getActiveProfile().then((p) => setOutcome(p.id, msg.id, msg.outcome)).then(afterInteraction);
         break;
       case 'interaction:unreact':
         void getActiveProfile().then((p) => removeReaction(msg.urn, p.id));

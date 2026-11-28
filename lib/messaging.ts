@@ -19,6 +19,8 @@ export type BackgroundMessage =
   /** Reazione lasciata (o cambiata) su LinkedIn su un post tracciato. */
   | { type: 'interaction:reaction'; urn: string; reaction: import('./schema').Reaction }
   | { type: 'interaction:unreact'; urn: string }
+  /** «Com'è andata?»: esito reale di un commento pubblicato. */
+  | { type: 'interaction:outcome'; id: string; outcome: import('./memory/types').Outcome | null }
   /** Allenamento: genera varianti (risponde con { ok, count } o { ok: false, error }). */
   | { type: 'train:variants'; limit?: number }
   | { type: 'profile:synthesize'; force?: boolean }

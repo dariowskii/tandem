@@ -24,6 +24,9 @@ export type Origin = 'curated' | 'handwritten' | 'ai_edited' | 'ai_used';
 
 export type InteractionType = 'reaction' | 'comment' | 'repost' | 'rating';
 
+/** Cosa è successo dopo aver pubblicato: risposte, un nuovo contatto o lead, niente. */
+export type Outcome = 'replies' | 'connection' | 'none';
+
 export interface Interaction {
   id: string;
   urn: string;
@@ -49,6 +52,9 @@ export interface Interaction {
   rating?: { liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; /** Perché no: motivi scelti dopo uno scarto (vedi REJECT_REASONS). */ reasons?: string[] };
   /** Stile dichiarato dal modello per la risposta (question, insight, praise…). */
   style?: string;
+  /** Esito reale di un commento pubblicato, segnato dall'utente («Com'è andata?»). */
+  outcome?: Outcome;
+  outcomeAt?: number;
   /** Azione proposta per il post (comment/repost), utile al contesto. */
   action?: 'comment' | 'repost';
 }

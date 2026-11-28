@@ -39,3 +39,24 @@ describe('come scrivi', () => {
     expect(s).toContain('never write these');
   });
 });
+
+import { outcomeWeight } from '@/lib/memory/score';
+import { pendingOutcomes } from '@/lib/memory/store';
+import { xpOf } from '@/lib/memory/gamification';
+import type { Interaction } from '@/lib/memory/types';
+
+describe('esito reale', () => {
+  const H = 3_600_000;
+  const now = 1_000 * H;
+  const c = (p: Partial<Interaction>) => ({ id: Math.random().toString(), type: 'comment', origin: 'handwritten', text: 'ciao', at: now - 20 * H, ...p }) as Interaction;
+  it('chiede l’esito dei commenti pubblicati da almeno 12 ore, non di quelli già segnati o salvati come esempio', () => {
+    const list = [c({ id: 'ok' }), c({ id: 'fresh', at: now - 2 * H }), c({ id: 'done', outcome: 'replies' }), c({ id: 'cur', origin: 'curated' }), c({ id: 'old', at: now - 30 * 24 * H })];
+    expect(pendingOutcomes(list, now).map((i) => i.id)).toEqual(['ok']);
+  });
+  it('ciò che funziona pesa di più e vale punti', () => {
+    expect(outcomeWeight('connection')).toBeGreaterThan(outcomeWeight('replies'));
+    expect(outcomeWeight('none')).toBeLessThan(1);
+    expect(outcomeWeight(undefined)).toBe(1);
+    expect(xpOf(c({ outcome: 'replies' }))).toBe(xpOf(c({})) + 2);
+  });
+});
