@@ -104,6 +104,32 @@ interface Item {
   chip: HTMLButtonElement;
   state: 'idle' | 'busy' | 'error';
   error?: string;
+  /** Fine della riga «Consiglia · Rispondi» (con i contatori) e spazio tra i gruppi: ricalcolati ogni tanto. */
+  row?: { after: number; gap: number; at: number };
+}
+
+/**
+ * Misura la riga delle azioni del commento: dove finisce (dopo «Rispondi» e il
+ * suo eventuale contatore) e lo spazio che LinkedIn lascia tra un gruppo e
+ * l'altro, così il pulsante di Tandem si allinea con lo stesso respiro.
+ */
+export function measureRow(root: Element, reply: Element): { after: number; gap: number } {
+  const r = reply.getBoundingClientRect();
+  const box = root.getBoundingClientRect();
+  const mid = r.top + r.height / 2;
+  const onRow = [...root.querySelectorAll('button, span, p, a')]
+    .filter((el) => !el.contains(reply) && !reply.contains(el))
+    .map((el) => el.getBoundingClientRect())
+    .filter((b) => b.width > 0 && Math.abs(b.top + b.height / 2 - mid) < 14 && b.right <= box.left + box.width * 0.6);
+  // Dopo «Rispondi»: il contatore delle risposte, se c'è.
+  const end = Math.max(r.right, ...onRow.filter((b) => b.left >= r.left - 1).map((b) => b.right));
+  // Prima di «Rispondi»: il gruppo «Consiglia» col suo contatore; lo spazio fino a «Rispondi» è il respiro di LinkedIn.
+  // Spazio visivo: dal contatore di «Consiglia» all'icona di «Rispondi» (il pulsante ha del padding).
+  const iconLeft = reply.querySelector('svg')?.getBoundingClientRect().left || r.left;
+  const before = onRow.filter((b) => b.right <= r.left + 1).map((b) => b.right);
+  const gap = before.length ? iconLeft - Math.max(...before) : 14;
+  // Distanza da «Rispondi» (non coordinate assolute): resta valida mentre la pagina scorre.
+  return { after: Math.round(end - r.right), gap: Math.min(24, Math.max(10, Math.round(gap))) };
 }
 
 const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
@@ -241,7 +267,10 @@ export class CommentAdvisor {
     this.floating!.add(chip, {
       anchor: item.reply,
       place: (el, r) => {
-        el.style.left = `${Math.round(r.right + 8)}px`;
+        const now = performance.now();
+        // La riga cambia di rado (contatori caricati dopo): misurarla a ogni frame non serve.
+        if (!item.row || now - item.row.at > 1000) item.row = { ...measureRow(item.root, item.reply), at: now };
+        el.style.left = `${Math.round(r.right + item.row.after + item.row.gap)}px`;
         el.style.top = `${Math.round(r.top + r.height / 2 - 12)}px`;
       },
       onRemove: () => {
