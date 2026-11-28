@@ -6,7 +6,7 @@ import { classifyAuthor, manualRelation, personKey, RELATIONSHIP_LABELS, type Pe
 import { dbVersionItem, profilesItem, settingsItem } from '@/lib/settings';
 import { pipelineItem } from '@/lib/pipeline';
 import { commentUrnFromKey } from '@/lib/comment-advice';
-import { reactionFromLabel } from '@/lib/linkedin/reactions';
+import { learnMenuLabels, MENU_ORDER, reactionFromLabel, reactionLabelsItem } from '@/lib/linkedin/reactions';
 import type { RawPost } from '@/lib/types';
 import type { Reaction } from '@/lib/schema';
 import { cardToken } from '../extract';
@@ -168,6 +168,8 @@ export class BadgeManager {
       }),
     );
     await loadRelations();
+    this.learned = (await reactionLabelsItem.getValue()) ?? {};
+    this.unwatch.push(reactionLabelsItem.watch((m) => (this.learned = m ?? {})));
     this.unwatch.push(settingsItem.watch(() => void loadRelations()), profilesItem.watch(() => void loadRelations()));
     this.unwatch.push(dbVersionItem.watch(() => this.scheduleRefresh()));
     // Fasi del batch in corso (memoria, ricerca semantica, immagini, modello, salvataggio).
@@ -236,8 +238,42 @@ export class BadgeManager {
   /** Card su cui l'utente ha aperto (o sta aprendo) il menu reazioni: il menu può vivere fuori dalla card. */
   private reactionEntry: { entry: Entry; at: number } | null = null;
 
+  /** Etichette del menu reazioni imparate nella lingua dell'utente. */
+  private learned: Record<string, Reaction> = {};
+
   private reactionFromLabel(label: string): Reaction | null {
-    return reactionFromLabel(label);
+    return reactionFromLabel(label, this.learned);
+  }
+
+  /**
+   * Menu reazioni del post appena sorvolato: il gruppo di sei pulsanti che
+   * contiene `btn`, vicino al pulsante «Consiglia» di quel post. Null altrimenti
+   * (per esempio il menu di un commento, o un altro gruppo di pulsanti).
+   */
+  private reactionMenu(btn: Element): HTMLElement[] | null {
+    const hovered = this.reactionEntry;
+    if (!hovered || Date.now() - hovered.at > 15_000) return null;
+    let node: Element | null = btn.parentElement;
+    for (let depth = 0; node && depth < 5; depth++, node = node.parentElement) {
+      const buttons = [...node.querySelectorAll<HTMLElement>('button[aria-label]')].filter((b) => b.getBoundingClientRect().width > 0);
+      if (buttons.length > MENU_ORDER.length) return null;
+      if (buttons.length < MENU_ORDER.length || !buttons.includes(btn as HTMLElement)) continue;
+      const like = this.likeButtonOf(hovered.entry)?.getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      if (!like || box.bottom < like.top - 160 || box.top > like.bottom + 160) return null;
+      return buttons;
+    }
+    return null;
+  }
+
+  /** Impara le etichette del menu nella lingua corrente (e le salva se sono cambiate). */
+  private learnMenu(buttons: HTMLElement[]): void {
+    const map = learnMenuLabels(buttons.map((b) => b.getAttribute('aria-label') ?? ''));
+    if (!map) return;
+    const same = Object.keys(map).length === Object.keys(this.learned).length && Object.entries(map).every(([k, v]) => this.learned[k] === v);
+    if (same) return;
+    this.learned = map;
+    void reactionLabelsItem.setValue(map);
   }
 
   private likeButtonOf(entry: Entry): HTMLElement | null {
@@ -250,6 +286,11 @@ export class BadgeManager {
     if (!btn) return;
     const entry = this.entryForElement(btn);
     if (entry && btn === this.likeButtonOf(entry)) this.reactionEntry = { entry, at: Date.now() };
+    else {
+      // Il menu reazioni è comparso: se ne leggono le etichette, nella lingua in uso.
+      const menu = this.reactionMenu(btn);
+      if (menu) this.learnMenu(menu);
+    }
   }
 
   /** Stato attuale del pulsante reazione: tipo, "nessuna" o sconosciuto. */
@@ -275,8 +316,10 @@ export class BadgeManager {
     let entry = this.entryForElement(btn);
     const label = (btn.getAttribute('aria-label') || btn.textContent || '').trim();
     const isLike = entry ? btn === this.likeButtonOf(entry) : false;
-    // Voce del menu reazioni (spesso fuori dalla card): si usa la card del pulsante appena sorvolato.
-    const menuReaction = !isLike ? this.reactionFromLabel(label) : null;
+    // Voce del menu reazioni (spesso fuori dalla card): la posizione nel menu dice quale reazione è, in ogni lingua.
+    const menu = !isLike ? this.reactionMenu(btn) : null;
+    if (menu) this.learnMenu(menu);
+    const menuReaction = menu ? MENU_ORDER[menu.indexOf(btn as HTMLElement)]! : !isLike ? this.reactionFromLabel(label) : null;
     if (!isLike && !menuReaction) return;
     if (!isLike && label.length > 24) return; // evita falsi positivi su testi lunghi
     if (!entry && this.reactionEntry && Date.now() - this.reactionEntry.at < 15_000) entry = this.reactionEntry.entry;
