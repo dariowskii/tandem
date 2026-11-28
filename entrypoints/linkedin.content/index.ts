@@ -141,6 +141,7 @@ export default defineContentScript({
 
     sync();
     syncActivity();
+    syncProfile();
     // Con la Navigation API l'evento arriva prima che l'URL cambi: si usa la
     // destinazione, poi si ricontrolla l'URL reale (navigazione annullata o reindirizzata).
     let recheck: number | undefined;
