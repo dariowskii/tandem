@@ -324,5 +324,71 @@
     "noneEmbedding": "Nessun modello di embedding installato in Ollama.",
     "noneChat": "Nessun modello di chat installato in Ollama.",
     "missing": "Non è installato. Scaricalo con"
+  },
+  "trace": {
+    "heading": "Attività di questa sessione",
+    "sub": "Cosa ha fatto Tandem, passo per passo: post raccolti, esempi cercati in memoria (con la ricerca e i risultati), richieste al modello ed esiti. Si azzera quando chiudi il browser: copiala o scaricala se vuoi conservarla.",
+    "copy": "Copia",
+    "copied": "Copiata",
+    "download": "Scarica",
+    "clear": "Svuota la timeline",
+    "filterLabel": "Filtra le attività",
+    "empty": "Ancora niente in questa sessione. Scorri il feed o analizza qualche post.",
+    "query": "Ricerca:",
+    "noItems": "Nessun risultato.",
+    "filter": {
+      "all": "Tutto",
+      "batch": "Analisi",
+      "capture": "Raccolta",
+      "comment": "Commenti",
+      "other": "Altro"
+    },
+    "status": {
+      "running": "in corso",
+      "ok": "ok",
+      "warn": "con avvisi",
+      "error": "errore"
+    },
+    "title": {
+      "batch": {
+        "one": "Analisi di {count} post",
+        "other": "Analisi di {count} post"
+      },
+      "capture": {
+        "one": "{count} post raccolto",
+        "other": "{count} post raccolti"
+      },
+      "comment": "Consiglio sul commento di {name}",
+      "persona": "Aggiornamento della persona",
+      "synthesis": "Sintesi AI del profilo",
+      "cv": "Curriculum",
+      "ideas": "Idee per un post",
+      "ideasOn": "Idee per un post: {hint}",
+      "translate": "Traduzione della bozza",
+      "interaction": {
+        "comment": "Commento salvato in memoria",
+        "repost": "Ricondivisione salvata in memoria",
+        "reaction": "Reazione salvata in memoria"
+      }
+    },
+    "step": {
+      "posts": "Post",
+      "memory": "Memoria (per parole)",
+      "semantic": "Ricerca semantica",
+      "images": "Immagini",
+      "model": "Modello",
+      "saving": "Salvataggio",
+      "capture": "Raccolta",
+      "input": "Richiesta",
+      "result": "Risultato",
+      "saved": "Salvato"
+    },
+    "group": {
+      "posts": "Post inviati",
+      "results": "Risposte del modello",
+      "captured": "Raccolti",
+      "filtered": "Scartati dai filtri",
+      "reply": "Risposta suggerita"
+    }
   }
 }

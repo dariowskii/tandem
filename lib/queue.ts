@@ -3,6 +3,8 @@ import { retrieveExamples } from './memory';
 import { listInteractions } from './memory/store';
 import { styleRulesFor } from './memory/training';
 import { exampleCandidates, ragSimilarity } from './memory/rag';
+import { addStep, clip, endRun, startRun, type TraceItem } from './trace';
+import { queryText } from './memory/index';
 import { attachmentsFor } from './images';
 import { pipelineItem, type PipelinePhase } from './pipeline';
 export { pipelineItem };
@@ -171,17 +173,38 @@ async function processOne(now: () => number): Promise<boolean> {
     return true;
   }
 
+  // Timeline della sessione: un blocco per batch, con i suoi passaggi.
+  const run = startRun('batch', String(posts.length));
+  void addStep(run, { key: 'posts', status: 'ok', groups: [{ title: 'posts', items: posts.map((p) => ({ text: clip(p.text, 160), meta: p.authorName })) }] });
   try {
     const base = await getActiveProfile();
     // Le risposte usate o salvate dall'utente diventano esempi di stile per il modello.
     // Esempi per post dalla memoria personale (le risposte passate più simili, pesate per origine).
     // Con la RAG attiva la similarità è ibrida (semantica + lessicale), con ripiego automatico.
     await setPhase(batchUrns, settings.memory?.rag ? 'semantic' : 'memory');
+    const tMem = now();
     const interactions = await listInteractions(base.id);
     const similarity = await ragSimilarity(exampleCandidates(interactions));
     // Ricerca semantica non disponibile (indice incompleto, errore): si torna agli esempi per parole.
     if (settings.memory?.rag && !similarity) await setPhase(batchUrns, 'memory');
-    const examples = await retrieveExamples(posts, base, interactions, { k: settings.examplesPerPost ?? 3, similarity });
+    const found: { title: string; items: TraceItem[] }[] = [];
+    const examples = await retrieveExamples(posts, base, interactions, {
+      k: settings.examplesPerPost ?? 3,
+      similarity,
+      report: (post, picked) =>
+        found.push({
+          title: clip(queryText(post), 200),
+          items: picked.map((p) => ({ text: clip(p.interaction.text, 200), meta: `${p.score.toFixed(3)} · ${p.interaction.origin ?? p.interaction.type}` })),
+        }),
+    });
+    const usedExamples = [...examples.values()].reduce((a, l) => a + l.length, 0);
+    void addStep(run, {
+      key: similarity ? 'semantic' : 'memory',
+      status: settings.memory?.rag && !similarity ? 'warn' : 'ok',
+      ms: now() - tMem,
+      summary: `${t('diagnostics.trace.examples', { count: usedExamples, total: interactions.length })}${settings.memory?.rag && !similarity ? ` · ${t('diagnostics.trace.fallback')}` : ''}`,
+      groups: found,
+    });
     // Regole di stile apprese dall'allenamento (nel prompt di sistema).
     const snapshot = await getSnapshot(base.id);
     const portrait = snapshot ? { summary: snapshot.data.summary, rules: snapshot.data.rules, avoid: snapshot.data.avoid } : undefined;
@@ -191,12 +214,29 @@ async function processOne(now: () => number): Promise<boolean> {
     const withImages = settings.images?.send && provider.supportsImages && posts.some((p) => p.images?.length);
     if (withImages) await setPhase(batchUrns, 'images');
     const attach = withImages ? await attachmentsFor(posts, Math.max(1, settings.images.perPost)) : null;
+    if (attach) void addStep(run, { key: 'images', status: 'ok', summary: String(attach.images?.length ?? 0) });
     const profile = { ...base, memory: examples, styleRules: await styleRulesFor(base.id), portrait, attachments: attach?.counts, attachedImages: attach?.images };
     const t0 = now();
     await setPhase(batchUrns, 'model');
     await logEvent('batch', t('diagnostics.queue.batch', { count: posts.length, provider: providerId }));
     const { suggestions, model } = await provider.analyze(posts, profile);
     await logEvent('ok', t('diagnostics.queue.ok', { done: suggestions.length, total: posts.length, seconds: Math.round((now() - t0) / 1000), model }));
+    const authorOf = new Map(posts.map((p) => [p.urn, p.authorName]));
+    void addStep(run, {
+      key: 'model',
+      status: suggestions.length < posts.length ? 'warn' : 'ok',
+      ms: now() - t0,
+      summary: `${t('diagnostics.trace.suggestions', { count: suggestions.length, total: posts.length })} · ${model}`,
+      groups: [
+        {
+          title: 'results',
+          items: suggestions.map((s) => ({
+            text: `${s.action}${s.reaction ? ` (${s.reaction})` : ''} · ${s.relevance} — ${clip(s.reason, 160)}`,
+            meta: authorOf.get(s.postId) ?? '',
+          })),
+        },
+      ],
+    });
     const byUrn = new Map(suggestions.map((s) => [s.postId, s]));
     await setPhase(batchUrns, 'saving');
     await updatePosts(batchUrns, (rec) => {
@@ -209,11 +249,14 @@ async function processOne(now: () => number): Promise<boolean> {
     await inflightItem.setValue(null);
     await setPhase([], null);
     await syncStatus({ lastError: null, retrying: false });
+    void addStep(run, { key: 'saving', status: 'ok' });
+    void endRun(run, suggestions.length < posts.length ? 'warn' : 'ok');
     return true;
   } catch (err) {
     await inflightItem.setValue(null);
     await setPhase([], null);
     const message = err instanceof Error ? err.message : String(err);
+    void endRun(run, err instanceof RetryableError ? 'warn' : 'error', message);
     if (err instanceof ConfigError) {
       // I post restano in coda: si riparte quando l'utente sistema la configurazione.
       await logEvent('paused', message);

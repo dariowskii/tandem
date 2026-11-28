@@ -17,6 +17,8 @@ import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
 import { personKey } from '@/lib/relationships';
 import { trackPanels } from '@/lib/panel-presence';
+import { fullText } from '@/lib/types';
+import { addStep, clip, endRun, startRun, traceCapture, traceEvent, type TraceKind, type TraceStep } from '@/lib/trace';
 import { installLocalOriginRule } from '@/lib/local-origin';
 import { listOllamaModels } from '@/lib/ollama';
 import { generateCv } from '@/lib/cv';
@@ -88,14 +90,14 @@ export default defineBackground(() => {
       return true;
     }
     if (msg.type === 'persona:update') {
-      void updatePersona({ force: msg.force }).then(
+      void traced('persona', 'update', () => updatePersona({ force: msg.force }), (r) => (r.changed ? r.summary || 'changed' : 'unchanged')).then(
         (r) => sendResponse({ ok: true, ...r }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
       return true;
     }
     if (msg.type === 'ideas:generate') {
-      void generatePostIdeas({ hint: msg.hint }).then(
+      void traced('ideas', msg.hint?.trim() || 'ideas', () => generatePostIdeas({ hint: msg.hint }), (ideas) => ideas.map((i) => i.title).join(' · ')).then(
         (ideas) => sendResponse({ ok: true, ideas }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
@@ -106,21 +108,28 @@ export default defineBackground(() => {
       return true;
     }
     if (msg.type === 'draft:translate') {
-      void translateDraft(msg.urn, { revert: msg.revert }).then(
+      void traced('translate', msg.revert ? 'revert' : 'translate', () => translateDraft(msg.urn, { revert: msg.revert }), (r) => r.language).then(
         (r) => sendResponse({ ok: true, ...r }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
       return true;
     }
     if (msg.type === 'comment:advise') {
-      void adviseComment(msg.post, msg.comment).then(
+      void traced(
+        'comment',
+        msg.comment.authorName,
+        () => adviseComment(msg.post, msg.comment),
+        (a) => `${a.action}${a.reaction ? ` (${a.reaction})` : ''} — ${a.reason}`,
+        [{ title: clip(msg.comment.text, 200), items: [{ text: clip(msg.post.text, 160), meta: msg.post.authorName }] }],
+        (a) => (a.reply ? [{ title: 'reply', items: [{ text: a.reply }] }] : []),
+      ).then(
         (advice) => sendResponse({ ok: true, advice }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
       return true;
     }
-        if (msg.type === 'cv:generate') {
-      void generateCv().then(
+    if (msg.type === 'cv:generate') {
+      void traced('cv', 'cv', () => generateCv(), (d) => `${d.cv.theme.layout} · ${d.cv.sections.length}`).then(
         (draft) => sendResponse({ ok: true, draft }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
@@ -145,7 +154,7 @@ export default defineBackground(() => {
       return true;
     }
     if (msg.type === 'profile:synthesize') {
-      void synthesizeProfile({ force: msg.force }).then(
+      void traced('synthesis', 'synthesis', () => synthesizeProfile({ force: msg.force }), (snap) => (snap ? snap.data.headline : 'skipped')).then(
         (snapshot) => sendResponse({ ok: true, updated: !!snapshot }),
         (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
       );
@@ -238,6 +247,7 @@ async function onReaction(urn: string, reaction: import('@/lib/schema').Reaction
   const rec = await getPost(urn);
   if (!rec) return;
   await recordReaction(rec, reaction, await getActiveProfile());
+  void traceEvent('interaction', 'reaction', [{ key: 'saved', status: 'ok', summary: reaction, groups: [{ title: rec.post.authorName, items: [{ text: clip(fullText(rec.post), 160) }] }] }]);
   // Se l'AI aveva proposto proprio una reazione, il post è fatto.
   if (rec.suggestion?.action === 'react' && rec.userState === 'open') await updatePosts([urn], () => ({ userState: 'done' }));
 }
@@ -316,7 +326,8 @@ async function saveAnswer(urn: string, text: string, curated: boolean, via: 'pan
   if (!rec) return;
   // Risposte suggerite da Tandem ai commenti di questo post: se il testo pubblicato viene da lì, è un commento derivato dall'AI.
   const extraDrafts = via === 'linkedin' ? adviceDraftsFor(urn, commentUrn, await commentAdviceItem.getValue()) : [];
-  await recordText({ rec, text, profile: await getActiveProfile(), curated, via, extraDrafts });
+  const saved = await recordText({ rec, text, profile: await getActiveProfile(), curated, via, extraDrafts });
+  if (saved) void traceEvent('interaction', saved.type, [{ key: 'saved', status: 'ok', summary: `${saved.origin ?? ''} · ${via}`, groups: [{ title: clip(fullText(rec.post), 160), items: [{ text: clip(text, 240), meta: rec.post.authorName }] }] }]);
 }
 
 async function badgeStatuses(urns: string[]): Promise<PostBadgeStatus[]> {
@@ -374,6 +385,10 @@ async function onPostsCaptured(posts: import('@/lib/types').RawPost[]): Promise<
   if (Object.keys(filtered).length) {
     await updatePosts(Object.keys(filtered), (rec) => ({ state: 'filtered', error: filtered[rec.urn] }));
   }
+  void traceCapture(
+    fresh.filter((p) => !filtered[p.urn]).map((p) => ({ authorName: p.authorName, text: fullText(p) })),
+    fresh.filter((p) => filtered[p.urn]).map((p) => ({ author: p.authorName, reason: filtered[p.urn]! })),
+  );
   // In modalità manuale i post restano "raccolti" finché l'utente non sceglie di analizzarli.
   if (analysisMode !== 'auto') return;
   await enqueue(toAnalyze);
@@ -403,4 +418,30 @@ async function profileInsights(): Promise<ProfileInsights> {
   const profile = await getActiveProfile();
   const [list, snapshot] = await Promise.all([listInteractions(profile.id), getSnapshot(profile.id)]);
   return buildInsights(profile, list, snapshot);
+}
+
+/**
+ * Azione su richiesta nella timeline della sessione: inizio, esito (con un
+ * riepilogo e dettagli facoltativi) o errore. Il risultato passa invariato.
+ */
+async function traced<T>(
+  kind: TraceKind,
+  title: string,
+  fn: () => Promise<T>,
+  summarize: (r: T) => string,
+  input: TraceStep['groups'] = [],
+  details: (r: T) => NonNullable<TraceStep['groups']> = () => [],
+): Promise<T> {
+  const run = startRun(kind, title);
+  const t0 = Date.now();
+  if (input.length) void addStep(run, { key: 'input', status: 'ok', groups: input });
+  try {
+    const r = await fn();
+    void addStep(run, { key: 'result', status: 'ok', ms: Date.now() - t0, summary: clip(summarize(r), 240), groups: details(r) });
+    void endRun(run, 'ok');
+    return r;
+  } catch (err) {
+    void endRun(run, 'error', err instanceof Error ? err.message : String(err));
+    throw err;
+  }
 }

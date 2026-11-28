@@ -79,5 +79,16 @@
   "cv": {
     "start": "Genero il curriculum…",
     "done": "Curriculum pronto"
+  },
+  "trace": {
+    "examples": {
+      "one": "{count} esempio su {total} risposte salvate",
+      "other": "{count} esempi su {total} risposte salvate"
+    },
+    "fallback": "ricerca semantica non disponibile, per parole",
+    "suggestions": {
+      "one": "{count} proposta su {total} post",
+      "other": "{count} proposte su {total} post"
+    }
   }
 }

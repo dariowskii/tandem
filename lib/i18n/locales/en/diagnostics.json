@@ -79,5 +79,16 @@
   "cv": {
     "start": "Writing your CV…",
     "done": "CV ready"
+  },
+  "trace": {
+    "examples": {
+      "one": "{count} example out of {total} saved replies",
+      "other": "{count} examples out of {total} saved replies"
+    },
+    "fallback": "semantic search unavailable, keywords",
+    "suggestions": {
+      "one": "{count} suggestion for {total} posts",
+      "other": "{count} suggestions for {total} posts"
+    }
   }
 }

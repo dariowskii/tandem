@@ -56,7 +56,13 @@ export async function retrieveExamples(
   posts: RawPost[],
   profile: Profile,
   interactions: Interaction[],
-  opts: { k: number; similarity?: SimilarityFn; now?: number },
+  opts: {
+    k: number;
+    similarity?: SimilarityFn;
+    now?: number;
+    /** Per la timeline: esempi scelti per ogni post, col punteggio. */
+    report?: (post: RawPost, picked: { interaction: Interaction; score: number }[]) => void;
+  },
 ): Promise<Map<string, Interaction[]>> {
   const now = opts.now ?? Date.now();
   const candidates = interactions.filter((i) => i.text && (i.type === 'comment' || i.type === 'repost' || i.type === 'rating') && interactionWeight(i, now) > 0);
@@ -71,6 +77,10 @@ export async function retrieveExamples(
       .map((i) => ({ interaction: i, score: (sims.get(i.id) ?? 0) * interactionWeight(i, now) * contextBonus(i, { relation }) }))
       .filter((s) => s.score > 0);
     const picked = mmr(scored, opts.k);
+    if (opts.report) {
+      const byId = new Map(scored.map((s) => [s.interaction.id, s.score]));
+      opts.report(post, picked.map((i) => ({ interaction: i, score: byId.get(i.id) ?? 0 })));
+    }
     if (picked.length) out.set(post.urn, picked);
   }
   return out;

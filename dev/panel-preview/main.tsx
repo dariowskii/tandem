@@ -17,6 +17,10 @@ const [{ seed }, { createRoot }, { default: App }, { I18nRoot }] = await Promise
   import('@/lib/i18n/react'),
 ]);
 await seed(scenario);
+if (options) {
+  const [{ sampleTrace }, { traceItem }] = await Promise.all([import('./trace-sample'), import('@/lib/trace')]);
+  await traceItem.setValue(sampleTrace);
+}
 if (cv && !params.has('empty')) {
   const [{ sampleCv, sampleLinkedIn }, { cvDraftItem }, { linkedinProfilesItem }] = await Promise.all([import('./cv-sample'), import('@/lib/cv'), import('@/lib/linkedin-profile')]);
   await linkedinProfilesItem.setValue({ [sampleLinkedIn.key]: sampleLinkedIn });

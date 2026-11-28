@@ -26,6 +26,7 @@ import { btn, btnPrimary, cx, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
 import { MemorySettings } from './MemorySettings';
 import { ModelInput, useOllamaModels } from './ModelInput';
+import { SessionTimeline } from './SessionTimeline';
 import { PersonaEditor } from './PersonaEditor';
 import { HOST_INSTALL_CMD } from '@/lib/host';
 import { claudeCodeVersion } from '@/lib/providers/claude-code';
@@ -1026,6 +1027,7 @@ function Privacy() {
   return (
     <>
       <Title>{t('options.privacy.title')}</Title>
+      <SessionTimeline />
       <Diagnostics />
       {settings && (
         <Card>

@@ -324,5 +324,71 @@
     "noneEmbedding": "No embedding model installed in Ollama.",
     "noneChat": "No chat model installed in Ollama.",
     "missing": "Not installed. Pull it with"
+  },
+  "trace": {
+    "heading": "This session's activity",
+    "sub": "What Tandem did, step by step: collected posts, examples searched in memory (with the query and the results), model requests and outcomes. It's cleared when you close the browser: copy or download it to keep it.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "clear": "Clear the timeline",
+    "filterLabel": "Filter activity",
+    "empty": "Nothing yet this session. Scroll the feed or analyze a few posts.",
+    "query": "Query:",
+    "noItems": "No results.",
+    "filter": {
+      "all": "All",
+      "batch": "Analysis",
+      "capture": "Collected",
+      "comment": "Comments",
+      "other": "Other"
+    },
+    "status": {
+      "running": "running",
+      "ok": "ok",
+      "warn": "with warnings",
+      "error": "error"
+    },
+    "title": {
+      "batch": {
+        "one": "Analysis of {count} post",
+        "other": "Analysis of {count} posts"
+      },
+      "capture": {
+        "one": "{count} post collected",
+        "other": "{count} posts collected"
+      },
+      "comment": "Advice on {name}'s comment",
+      "persona": "Persona update",
+      "synthesis": "AI profile summary",
+      "cv": "CV",
+      "ideas": "Post ideas",
+      "ideasOn": "Post ideas: {hint}",
+      "translate": "Draft translation",
+      "interaction": {
+        "comment": "Comment saved to memory",
+        "repost": "Reshare saved to memory",
+        "reaction": "Reaction saved to memory"
+      }
+    },
+    "step": {
+      "posts": "Posts",
+      "memory": "Memory (keywords)",
+      "semantic": "Semantic search",
+      "images": "Images",
+      "model": "Model",
+      "saving": "Saving",
+      "capture": "Collected",
+      "input": "Request",
+      "result": "Result",
+      "saved": "Saved"
+    },
+    "group": {
+      "posts": "Posts sent",
+      "results": "Model answers",
+      "captured": "Collected",
+      "filtered": "Filtered out",
+      "reply": "Suggested reply"
+    }
   }
 }
