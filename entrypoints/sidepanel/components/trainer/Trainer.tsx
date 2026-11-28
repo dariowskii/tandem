@@ -11,6 +11,7 @@ import { dbVersionItem } from '@/lib/settings';
 import { btn, btnPrimary, cx, useStorageItem } from '@/lib/ui';
 import { SwipeCard, type StarValue, type SwipeCardHandle } from './SwipeCard';
 import { LevelCard } from './LevelCard';
+import { ReasonsBar } from './ReasonsBar';
 import { progressFor } from '@/lib/memory/gamification';
 
 /** Obiettivo giornaliero: abbastanza per insegnare qualcosa, poco per stancare. */
@@ -28,6 +29,8 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
   const [phase, setPhase] = useState<'idle' | 'stars' | 'leaving'>('idle');
   const [gen, setGen] = useState<GenState>({ kind: 'idle' });
   const [freshRule, setFreshRule] = useState<string | null>(null);
+  // Ultima proposta scartata: «Perché no?» resta aperto per qualche secondo.
+  const [rejected, setRejected] = useState<{ urn: string; text: string; at: number } | null>(null);
   const topRef = useRef<SwipeCardHandle>(null);
 
   // Tutto ciò che insegna a Tandem (non solo le valutazioni) conta per livello e badge.
@@ -88,6 +91,7 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
     setSession((s) => [...s, { key: top.key, at: Date.now() }]);
     setSkipped((s) => s.filter((k) => k !== top.key));
     setPhase('idle');
+    setRejected(liked ? null : { urn: top.urn, text: top.text, at: Date.now() });
     void sendToBackground({ type: 'train:rate', urn: top.urn, text: top.text, style: top.style, liked, stars, variant: !top.primary });
   };
 
@@ -233,6 +237,7 @@ export function Trainer({ records, profileId }: { records: PostRecord[]; profile
               <Heart size={22} strokeWidth={2.5} className="fill-current" />
             </button>
           </div>
+          {rejected && <ReasonsBar rejected={rejected} onClose={() => setRejected(null)} />}
           <p className="text-center text-[11px] text-neutral-500">
             {phase === 'stars' ? t('trainer.keys.stars') : t('trainer.keys.swipe', { count: queue.length })}
           </p>

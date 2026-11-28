@@ -159,5 +159,18 @@
       "name": "Curator",
       "desc": "Save {goal} replies as examples."
     }
+  },
+  "reasons": {
+    "title": "Why not?",
+    "hint": "tap one or more reasons",
+    "saved": "saved, thanks",
+    "long": "Too long",
+    "short": "Too short",
+    "formal": "Too formal",
+    "generic": "Generic",
+    "offTopic": "Off topic",
+    "enthusiastic": "Too enthusiastic",
+    "salesy": "Too salesy",
+    "notMe": "Doesn't sound like me"
   }
 }

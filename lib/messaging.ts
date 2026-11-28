@@ -42,6 +42,8 @@ export type BackgroundMessage =
   | { type: 'person:tag'; url: string; name: string; kind: import('./relationships').PersonKind | null }
   | { type: 'draft:translate'; urn: string; revert?: boolean }
   | { type: 'embedder:progress'; model: string; loaded: number; total: number }
+  /** «Perché no?»: motivi di uno scarto nell'allenamento. */
+  | { type: 'train:reasons'; urn: string; text: string; reasons: string[] }
   | { type: 'train:rate'; urn: string; text: string; style?: string | null; liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; variant?: boolean };
 
 /** Stato di un post per i badge in pagina (niente dati sensibili, solo ciò che serve a disegnare). */

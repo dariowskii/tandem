@@ -46,7 +46,7 @@ export interface Interaction {
   /** Valutazione di una variante (stile volutamente diverso), non della proposta principale. */
   variant?: boolean;
   /** Valutazione nell'allenamento a swipe. */
-  rating?: { liked: boolean; stars?: 1 | 2 | 3 | 4 | 5 };
+  rating?: { liked: boolean; stars?: 1 | 2 | 3 | 4 | 5; /** Perché no: motivi scelti dopo uno scarto (vedi REJECT_REASONS). */ reasons?: string[] };
   /** Stile dichiarato dal modello per la risposta (question, insight, praise…). */
   style?: string;
   /** Azione proposta per il post (comment/repost), utile al contesto. */

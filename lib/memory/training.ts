@@ -11,9 +11,65 @@ import { ratingKey } from './trainer-queue';
 import type { Interaction } from './types';
 import { t } from '@/lib/i18n';
 
-/** Regole di stile apprese, pronte per il prompt di sistema. */
+/** Motivi di uno scarto («Perché no?»): ognuno diventa una regola quando si ripete. */
+export const REJECT_REASONS = ['long', 'short', 'formal', 'generic', 'offTopic', 'enthusiastic', 'salesy', 'notMe'] as const;
+export type RejectReason = (typeof REJECT_REASONS)[number];
+
+const REASON_PROMPTS: Record<RejectReason, string> = {
+  long: 'Keep replies shorter and tighter.',
+  short: 'Replies can be a bit fuller: avoid one-liners.',
+  formal: 'Use a natural, conversational tone: less formal.',
+  generic: 'Avoid generic remarks: always reference a specific detail of the post.',
+  offTopic: "Stay strictly on the post's topic.",
+  enthusiastic: 'Tone down enthusiasm: no hype, no exclamation marks.',
+  salesy: 'Never sound promotional or pitch products or services.',
+  notMe: "Match the user's own voice in their past replies more closely.",
+};
+
+/** Caratteristiche del modello di preferenze che un motivo conferma (un «no» mirato). */
+const REASON_FEATURES: Partial<Record<RejectReason, Record<string, number>>> = {
+  long: { len_long: 1 },
+  short: { len_short: 1 },
+  enthusiastic: { exclamation: 1 },
+  generic: { style_praise: 1 },
+};
+
+/** Motivi ricorrenti tra le ultime valutazioni (almeno 2 volte) → istruzioni per il prompt, dal più frequente. */
+export function reasonRules(ratings: Pick<Interaction, 'rating' | 'updatedAt' | 'at'>[], recent = 60, min = 2): { reason: RejectReason; count: number; prompt: string }[] {
+  const counts = new Map<RejectReason, number>();
+  for (const r of [...ratings].sort((a, b) => (b.updatedAt ?? b.at) - (a.updatedAt ?? a.at)).slice(0, recent)) {
+    for (const reason of r.rating?.reasons ?? []) if ((REJECT_REASONS as readonly string[]).includes(reason)) counts.set(reason as RejectReason, (counts.get(reason as RejectReason) ?? 0) + 1);
+  }
+  return [...counts]
+    .filter(([, c]) => c >= min)
+    .sort((a, b) => b[1] - a[1])
+    .map(([reason, count]) => ({ reason, count, prompt: REASON_PROMPTS[reason] }));
+}
+
+/** Regole di stile apprese (modello di preferenze e motivi degli scarti), pronte per il prompt di sistema. */
 export async function styleRulesFor(profileId: string): Promise<string[]> {
-  return rulesFrom(await getModel(profileId)).map((r) => r.prompt);
+  const fromModel = rulesFrom(await getModel(profileId)).map((r) => r.prompt);
+  const fromReasons = reasonRules(await listInteractions(profileId, ['rating'])).map((r) => r.prompt);
+  return [...new Set([...fromReasons, ...fromModel])].slice(0, 8);
+}
+
+/** «Perché no?»: salva i motivi di uno scarto e li fa pesare sul modello di preferenze. */
+export async function setRejectReasons(params: { urn: string; text: string; reasons: string[] }): Promise<void> {
+  const profile = await getActiveProfile();
+  const reasons = params.reasons.filter((r): r is RejectReason => (REJECT_REASONS as readonly string[]).includes(r));
+  const find = async () => (await listInteractions(profile.id, ['rating'])).find((i) => ratingKey(i.urn, i.text ?? '') === ratingKey(params.urn, params.text));
+  // Il motivo può arrivare prima che la valutazione sia salvata: un secondo tentativo poco dopo.
+  const rating = (await find()) ?? (await new Promise((r) => setTimeout(r, 800)).then(find));
+  if (!rating || rating.rating?.liked) return;
+  const added = reasons.filter((r) => !rating.rating?.reasons?.includes(r));
+  await putInteraction({ ...rating, rating: { ...rating.rating!, reasons }, updatedAt: Date.now() });
+  let model = await getModel(profile.id);
+  for (const r of added) {
+    const f = REASON_FEATURES[r];
+    // Un motivo esplicito vale più di un semplice «no».
+    if (f) model = update(model, f, false, 1.5);
+  }
+  if (added.length) await saveModel(profile.id, model);
 }
 
 /**

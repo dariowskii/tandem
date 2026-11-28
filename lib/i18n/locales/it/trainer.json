@@ -159,5 +159,18 @@
       "name": "Curatore",
       "desc": "Salva {goal} risposte come esempio."
     }
+  },
+  "reasons": {
+    "title": "Perché no?",
+    "hint": "tocca uno o più motivi",
+    "saved": "salvato, grazie",
+    "long": "Troppo lunga",
+    "short": "Troppo corta",
+    "formal": "Troppo formale",
+    "generic": "Generica",
+    "offTopic": "Fuori tema",
+    "enthusiastic": "Troppo entusiasta",
+    "salesy": "Troppo commerciale",
+    "notMe": "Non sembro io"
   }
 }
