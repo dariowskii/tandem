@@ -11,6 +11,7 @@ import { ComposerIdeas } from './composer-ideas';
 import { HealthBubble } from './health-bubble';
 import { ProfileInsightsSection } from './profile-insights';
 import { RightRail } from './right-rail';
+import { CommentAdvisor } from './comment-advisor';
 
 /** Pagina con i tuoi commenti (Attività → Commenti). */
 const ACTIVITY_RE = /^\/in\/[^/]+\/recent-activity\/comments/;
@@ -28,6 +29,7 @@ export default defineContentScript({
     let picker: SelectorPicker | null = null;
     let badges: BadgeManager | null = null;
     let feedPast: PastCommentScanner | null = null;
+    let advisor: CommentAdvisor | null = null;
     let bubble: HealthBubble | null = null;
     let unwatchHealth: (() => void) | null = null;
     let activity: { scanner: PastCommentScanner; mo: MutationObserver; timer?: number } | null = null;
@@ -66,12 +68,19 @@ export default defineContentScript({
         feedPast = new PastCommentScanner('feed');
         const past = feedPast;
         void past.init();
+        advisor = new CommentAdvisor();
+        void advisor.start();
         observer.onPost = (card, post) => {
           badges?.attach(card, post);
+          // Commenti in anteprima sotto il post: consiglio su cosa farne.
+          advisor?.attach(card, post);
           // Un tuo commento già pubblicato sotto questo post: candidato per la memoria.
           past.scan([card]);
         };
-        observer.onCard = (card) => badges?.reattach(card);
+        observer.onCard = (card) => {
+          badges?.reattach(card);
+          advisor?.scan(card);
+        };
         observer.setSelectors(resolveSelectors(overrides));
         scroller = new AutoScroller(observer);
         observer.start();
@@ -87,6 +96,8 @@ export default defineContentScript({
         bubble = null;
         feedPast?.stop();
         feedPast = null;
+        advisor?.stop();
+        advisor = null;
         picker?.close();
         badges?.stop();
         badges = null;
@@ -174,6 +185,7 @@ export default defineContentScript({
       activity?.scanner.stop();
       picker?.close();
       badges?.stop();
+      advisor?.stop();
       void scroller?.stop();
       observer?.stop();
     });

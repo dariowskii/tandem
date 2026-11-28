@@ -31,6 +31,8 @@ export type BackgroundMessage =
   /** Etichetta a mano dell'autore di un post (null = torna alle regole). */
   /** Riepilogo per la sezione sul proprio profilo LinkedIn (risponde con ProfileInsights | null). Sola lettura. */
   | { type: 'insights:get' }
+  /** Consiglio su un commento in anteprima (risponde con { ok, advice } o { ok: false, error }). */
+  | { type: 'comment:advise'; post: import('./comment-advice').CommentPostContext; comment: import('./comment-advice').FeedComment }
   | { type: 'person:tag'; url: string; name: string; kind: import('./relationships').PersonKind | null }
   | { type: 'draft:translate'; urn: string; revert?: boolean }
   | { type: 'embedder:progress'; model: string; loaded: number; total: number }

@@ -71,5 +71,9 @@
   },
   "health": {
     "badgeTitle": "Tandem: posts are no longer recognized. Open the feed and select a card."
+  },
+  "commentAdvice": {
+    "start": "Advising on a comment…",
+    "done": "Comment advice ready"
   }
 }

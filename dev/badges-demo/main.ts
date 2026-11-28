@@ -11,6 +11,19 @@ const statuses = new Map<string, PostBadgeStatus>();
       ((window as unknown as { __msgs: unknown[] }).__msgs ??= []).push(m);
       if (m.type === 'posts:status') return (m.urns ?? []).flatMap((u) => (statuses.has(u) ? [statuses.get(u)!] : []));
       if (m.type === 'posts:analyze') for (const u of m.urns ?? []) statuses.set(u, { urn: u, state: 'pending', userState: 'open' });
+      if (m.type === 'comment:advise') {
+        await new Promise((r) => setTimeout(r, 1600));
+        return {
+          ok: true,
+          advice: {
+            action: 'reply',
+            reaction: 'insightful',
+            reason: 'Anna è una collega e fa una domanda concreta: rispondere apre una conversazione utile sotto un post visibile.',
+            reply: 'Sì, Anna: circa 40 ore al mese in meno di riconciliazioni manuali. Il dato più interessante però è il calo degli errori, ti racconto volentieri come l’abbiamo misurato.',
+            at: Date.now(),
+          },
+        };
+      }
       if (m.type === 'ideas:generate') {
         // Abbastanza lungo per vedere l'animazione della mano che scrive.
         await new Promise((r) => setTimeout(r, 7000));
@@ -94,8 +107,12 @@ const bump = async () => dbVersionItem.setValue((await dbVersionItem.getValue())
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Timeline: cattura → in coda → proposta.
+const { CommentAdvisor } = await import('@/entrypoints/linkedin.content/comment-advisor');
+const advisor = new CommentAdvisor();
+await advisor.start();
 for (const [card, post] of posts) {
   badges.attach(card, post);
+  advisor.attach(card, post);
   await wait(400);
 }
 await wait(5000);

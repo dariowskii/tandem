@@ -226,5 +226,28 @@
       "long": "Your comments are long (about {chars} characters): try shorter ones, they get read more in the feed.",
       "steady": "Nice pace: {count} interactions in the last two weeks. Keep it up."
     }
+  },
+  "commentAdvice": {
+    "ask": "What should I do?",
+    "busy": "Thinking…",
+    "retry": "Try again",
+    "aria": "Tandem advice on {name}'s comment",
+    "noResponse": "No response from the AI provider.",
+    "close": "Close",
+    "chip": {
+      "reply": "Reply",
+      "skip": "Let it go"
+    },
+    "verdict": {
+      "reply": "Reply",
+      "react": "React with “{reaction}”",
+      "skip": "Let it go"
+    },
+    "again": "Regenerate",
+    "copyReply": "Copy and reply",
+    "showMe": "Show me where",
+    "draftLabel": "Suggested reply",
+    "copied": "Copied: paste it into the reply",
+    "note": "Tandem never posts: you copy, review and post."
   }
 }

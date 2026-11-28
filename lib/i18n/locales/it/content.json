@@ -226,5 +226,28 @@
       "long": "I tuoi commenti sono lunghi (circa {chars} caratteri): prova versioni più brevi, nel feed si leggono di più.",
       "steady": "Bel ritmo: {count} interazioni nelle ultime due settimane. Continua così."
     }
+  },
+  "commentAdvice": {
+    "ask": "Che faccio?",
+    "busy": "Ci penso…",
+    "retry": "Riprova",
+    "aria": "Consiglio di Tandem sul commento di {name}",
+    "noResponse": "Nessuna risposta dal provider AI.",
+    "close": "Chiudi",
+    "chip": {
+      "reply": "Rispondi",
+      "skip": "Lascia stare"
+    },
+    "verdict": {
+      "reply": "Rispondi",
+      "react": "Metti «{reaction}»",
+      "skip": "Lascia stare"
+    },
+    "again": "Rigenera",
+    "copyReply": "Copia e rispondi",
+    "showMe": "Mostrami dove",
+    "draftLabel": "Risposta suggerita",
+    "copied": "Copiata: incollala nella risposta",
+    "note": "Tandem non pubblica niente: copi, rivedi e pubblichi tu."
   }
 }

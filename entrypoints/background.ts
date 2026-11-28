@@ -17,6 +17,7 @@ import { reportProgress } from '@/lib/memory/embedders';
 import { t } from '@/lib/i18n';
 import { personKey } from '@/lib/relationships';
 import { trackPanels } from '@/lib/panel-presence';
+import { adviseComment } from '@/lib/comment-advice';
 import { buildInsights, type ProfileInsights } from '@/lib/insights';
 import { normalizeProfile } from '@/lib/profiles';
 
@@ -106,7 +107,14 @@ export default defineBackground(() => {
       );
       return true;
     }
-    if (msg.type === 'insights:get') {
+    if (msg.type === 'comment:advise') {
+      void adviseComment(msg.post, msg.comment).then(
+        (advice) => sendResponse({ ok: true, advice }),
+        (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
+      );
+      return true;
+    }
+        if (msg.type === 'insights:get') {
       void profileInsights().then(sendResponse, () => sendResponse(null));
       return true;
     }

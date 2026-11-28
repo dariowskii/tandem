@@ -71,5 +71,9 @@
   },
   "health": {
     "badgeTitle": "Tandem: non riconosco più i post. Apri il feed e seleziona una card."
+  },
+  "commentAdvice": {
+    "start": "Consiglio su un commento…",
+    "done": "Consiglio sul commento pronto"
   }
 }
