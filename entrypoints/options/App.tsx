@@ -1,4 +1,4 @@
-import { ArrowDownToLine, Brain, Check, FileText, Filter, Lock, Plug, Plus, Star, Trash2, User, X } from 'lucide-react';
+import { ArrowDownToLine, Brain, Check, FileText, Filter, Lock, Plug, Plus, Server, Star, TerminalSquare, Trash2, User, X } from 'lucide-react';
 import { deleteInteraction, listInteractions, putInteraction } from '@/lib/memory/store';
 import { interactionWeight } from '@/lib/memory/score';
 import type { Interaction, Origin } from '@/lib/memory/types';
@@ -22,7 +22,7 @@ import {
   type ProviderId,
   type Settings,
 } from '@/lib/settings';
-import { btn, cx, input, useStorageItem } from '@/lib/ui';
+import { btn, btnPrimary, cx, input, useStorageItem } from '@/lib/ui';
 import { ensureNativeMessaging } from '@/lib/ui';
 import { MemorySettings } from './MemorySettings';
 import { ModelInput, useOllamaModels } from './ModelInput';
@@ -166,6 +166,60 @@ function Card({ children }: { children: React.ReactNode }) {
 
 type SaveSettings = (s: Settings) => Promise<void>;
 
+const PROVIDER_GROUPS: { id: 'cloud' | 'local'; ids: ProviderId[] }[] = [
+  { id: 'cloud', ids: ['anthropic', 'openai', 'gemini', 'openrouter'] },
+  { id: 'local', ids: ['custom', 'claudeCode'] },
+];
+
+/** Monogramma del provider, nei colori del marchio (senza loghi). */
+const PROVIDER_MARKS: Record<ProviderId, { text: string; bg: string; fg: string }> = {
+  anthropic: { text: 'A', bg: '#d97757', fg: '#fff' },
+  openai: { text: 'O', bg: '#0d0d0d', fg: '#fff' },
+  gemini: { text: 'G', bg: 'linear-gradient(135deg,#4285f4,#9b72cb 60%,#d96570)', fg: '#fff' },
+  openrouter: { text: 'R', bg: '#6467f2', fg: '#fff' },
+  custom: { text: '', bg: '#1b1f23', fg: '#fff' },
+  claudeCode: { text: '', bg: '#d97757', fg: '#fff' },
+};
+
+function ProviderMark({ id }: { id: ProviderId }) {
+  const m = PROVIDER_MARKS[id];
+  return (
+    <span className="grid size-9 shrink-0 place-items-center rounded-lg text-[15px] font-bold" style={{ background: m.bg, color: m.fg }} aria-hidden="true">
+      {id === 'custom' ? <Server size={17} /> : id === 'claudeCode' ? <TerminalSquare size={17} /> : m.text}
+    </span>
+  );
+}
+
+function StatusPill({ status }: { status: 'active' | 'configured' | 'none' }) {
+  return (
+    <span
+      className={cx(
+        'mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold',
+        status === 'active'
+          ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+          : status === 'configured'
+            ? 'bg-sky-50 text-sky-800 dark:bg-sky-950 dark:text-sky-300'
+            : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400',
+      )}
+    >
+      <span className={cx('size-1.5 rounded-full', status === 'active' ? 'bg-emerald-600' : status === 'configured' ? 'bg-sky-600' : 'bg-neutral-400')} />
+      {t(`options.providers.status.${status}`)}
+    </span>
+  );
+}
+
+/** In alto: quale provider sta lavorando adesso, e con quale modello. */
+function ActiveProviderSummary({ settings }: { settings: Settings }) {
+  const id = settings.activeProvider;
+  const model = settings.providers[id]?.model;
+  return (
+    <p className="-mt-1 text-[13px] text-neutral-600 dark:text-neutral-400">
+      {t('options.providers.inUse', { provider: PROVIDER_LABELS[id] })}
+      {model ? <code className="ml-1.5 rounded bg-neutral-100 px-1.5 py-0.5 text-xs dark:bg-neutral-800">{model}</code> : null}
+    </p>
+  );
+}
+
 function Providers({ settings, save }: { settings: Settings; save: SaveSettings }) {
   const [secrets, setSecrets] = useStorageItem(secretsItem);
   const [selected, setSelected] = useState<ProviderId>(settings.activeProvider);
@@ -208,24 +262,65 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
   return (
     <>
       <Title sub={t('options.providers.sub')}>{t('options.providers.title')}</Title>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2 text-[13px]">
-        {(Object.keys(PROVIDER_LABELS) as ProviderId[]).map((id) => (
-          <button
-            key={id}
-            onClick={() => {
-              setSelected(id);
-              setTest({ state: 'idle' });
-            }}
-            className={`rounded-md px-3 py-2 text-left ${selected === id ? 'border-2 border-sky-500' : 'border border-neutral-200 dark:border-neutral-800'}`}
-          >
-            <div className="font-medium">{PROVIDER_LABELS[id]}</div>
-            <div className={`text-xs ${settings.activeProvider === id ? 'text-green-700 dark:text-green-400' : 'text-neutral-500'}`}>
-              {settings.activeProvider === id ? t('options.providers.active') : configured(id) ? t('options.providers.configured') : t('options.providers.notConfigured')}
-            </div>
-          </button>
-        ))}
-      </div>
+      <ActiveProviderSummary settings={settings} />
+      {PROVIDER_GROUPS.map((group) => (
+        <section key={group.id} className="flex flex-col gap-2">
+          <h2 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">{t(`options.providers.group.${group.id}`)}</h2>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2">
+            {group.ids.map((id) => {
+              const status = settings.activeProvider === id ? 'active' : configured(id) ? 'configured' : 'none';
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={selected === id}
+                  onClick={() => {
+                    setSelected(id);
+                    setTest({ state: 'idle' });
+                  }}
+                  className={cx(
+                    'group flex items-start gap-3 rounded-lg p-3 text-left transition-[box-shadow,background-color] duration-150',
+                    selected === id
+                      ? 'bg-sky-50 shadow-[0_0_0_2px_var(--color-sky-600)] dark:bg-sky-950/40 dark:shadow-[0_0_0_2px_var(--color-sky-400)]'
+                      : 'bg-white shadow-[0_0_0_1px_rgba(140,140,140,0.25)] hover:shadow-[0_0_0_1px_rgba(140,140,140,0.6)] dark:bg-neutral-900 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1)] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.25)]',
+                  )}
+                >
+                  <ProviderMark id={id} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-[14px] font-semibold">{PROVIDER_LABELS[id]}</span>
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-neutral-500">{t(`options.providers.desc.${id}`)}</span>
+                    <StatusPill status={status} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
       <Card>
+        <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 pb-3 dark:border-neutral-800">
+          <ProviderMark id={selected} />
+          <div className="min-w-0 flex-1">
+            <div className="text-[15px] font-semibold">{PROVIDER_LABELS[selected]}</div>
+            <div className="text-xs text-neutral-500">{t(`options.providers.desc.${selected}`)}</div>
+          </div>
+          {settings.activeProvider === selected ? (
+            <StatusPill status="active" />
+          ) : (
+            <button
+              className={btnPrimary}
+              onClick={async () => {
+                if (!(await ensureNativePermission())) return;
+                await save({ ...settings, activeProvider: selected });
+                await resetBackoff();
+              }}
+            >
+              <Check size={13} /> {t('options.providers.use')}
+            </button>
+          )}
+        </div>
         {selected === 'custom' && (
           <label className={label}>
             <span className={hint}>{t('options.providers.baseUrl')}</span>
@@ -272,18 +367,6 @@ function Providers({ settings, save }: { settings: Settings; save: SaveSettings 
           <button className={btn} onClick={() => void runTest()} disabled={test.state === 'running'}>
             <Plug size={13} /> {test.state === 'running' ? t('options.providers.verifying') : t('options.providers.test')}
           </button>
-          {settings.activeProvider !== selected && (
-            <button
-              className={btn}
-              onClick={async () => {
-                if (!(await ensureNativePermission())) return;
-                await save({ ...settings, activeProvider: selected });
-                await resetBackoff();
-              }}
-            >
-              <Check size={13} /> {t('options.providers.use')}
-            </button>
-          )}
           {test.msg && <span className={test.state === 'ok' ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}>{test.msg}</span>}
         </div>
       </Card>

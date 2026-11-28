@@ -48,7 +48,25 @@
     "use": "Usa questo provider",
     "connected": "Connesso · {seconds} s",
     "nativeDenied": "Permesso \"native messaging\" negato",
-    "originDenied": "Permesso negato per {origin}"
+    "originDenied": "Permesso negato per {origin}",
+    "group": {
+      "cloud": "Nel cloud, con la tua chiave API",
+      "local": "Sul tuo computer"
+    },
+    "desc": {
+      "anthropic": "Claude, il più bravo con il tono e lo stile.",
+      "openai": "Modelli GPT, veloci ed economici.",
+      "gemini": "Modelli Google, con un piano gratuito.",
+      "openrouter": "Centinaia di modelli con un'unica chiave.",
+      "custom": "Ollama, LM Studio o qualsiasi API compatibile OpenAI. Gratis e privato.",
+      "claudeCode": "La CLI di Claude già installata, con il tuo abbonamento."
+    },
+    "status": {
+      "active": "In uso",
+      "configured": "Configurato",
+      "none": "Da configurare"
+    },
+    "inUse": "In uso adesso: {provider}"
   },
   "claudeCode": {
     "warning": "Usa il tuo login di Claude Code tramite la CLI {cli} installata su questo computer. Solo per uso personale e a tuo rischio: l’uso headless consuma il credito programmatico dell’abbonamento e non è chiaro se le regole di Anthropic consentano un wrapper come questo. Più lento delle API: ogni batch avvia un processo.",

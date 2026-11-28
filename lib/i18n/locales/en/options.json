@@ -48,7 +48,25 @@
     "use": "Use this provider",
     "connected": "Connected · {seconds} s",
     "nativeDenied": "\"Native messaging\" permission denied",
-    "originDenied": "Permission denied for {origin}"
+    "originDenied": "Permission denied for {origin}",
+    "group": {
+      "cloud": "In the cloud, with your API key",
+      "local": "On your computer"
+    },
+    "desc": {
+      "anthropic": "Claude, the best at tone and style.",
+      "openai": "GPT models, fast and cheap.",
+      "gemini": "Google models, with a free tier.",
+      "openrouter": "Hundreds of models with a single key.",
+      "custom": "Ollama, LM Studio or any OpenAI-compatible API. Free and private.",
+      "claudeCode": "The Claude CLI you already have, with your subscription."
+    },
+    "status": {
+      "active": "In use",
+      "configured": "Configured",
+      "none": "Not set up"
+    },
+    "inUse": "In use now: {provider}"
   },
   "claudeCode": {
     "warning": "Uses your Claude Code login through the {cli} CLI installed on this computer. For personal use only and at your own risk: headless use consumes your subscription’s programmatic credit, and it is unclear whether Anthropic’s rules allow a wrapper like this. Slower than the APIs: every batch starts a process.",
